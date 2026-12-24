@@ -193,6 +193,9 @@ details { margin-top: 1rem; } summary { cursor: pointer; font-weight: 620; paddi
   .bar nav { gap: 1rem; font-size: .95rem; } .bar .wide { display: none; }
   .bars td { white-space: nowrap; } .b { width: calc(var(--v) * .6); margin-right: .4rem; }
   .story pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .toc ol { columns: 2; column-gap: 1.2rem; } .toc li { break-inside: avoid; }
+  /* Six columns do not fit either. The ATT&CK numbers are on each rule's own page. */
+  .scroll tr:has(> :nth-child(6)) > :nth-child(2) { display: none; } .scroll tr:has(> :nth-child(6)) > * { padding-right: .7rem; font-size: .93rem; }
   .skills div { grid-template-columns: 1fr; gap: .2rem; } .shown { padding: 1.2rem 1.1rem; }
   /* Seven machine columns do not fit on a phone, so show the two totals instead. */
   .matrix .m { display: none; } .matrix .sum { display: table-cell; } .matrix td { min-width: 0; }

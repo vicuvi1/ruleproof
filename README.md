@@ -20,6 +20,17 @@
 - **The queries work in a real SIEM.** In Elasticsearch, every rule returned exactly the same events as my own test engine, out of 339,711.
 - **The weakness:** I locked the rules and tried them on data they had never seen. They caught 17 of 29 attacks, and one rule raised 6,246 alerts. I kept that result and wrote [a better version](docs/write-up.md#fixing-the-rule-that-broke).
 
+## Skills used, and where to see them
+
+| Skill | Evidence |
+|---|---|
+| Detection engineering | [16 Sigma rules](docs/rules/README.md), each with its first draft kept for comparison |
+| Log analysis | [Evidence files](cases) that name the exact Sysmon and Security records |
+| Alert triage | [First steps for an analyst](docs/rules/impacket-remote-exec.md#what-to-do-first), and ways around the rule, for every rule |
+| SIEM | [Every query run in Elasticsearch](results/elastic.json) and compared with a second engine |
+| Automation | [Tests on GitHub Actions](https://github.com/vicuvi1/ruleproof/actions) that stop a change if a rule loses an attack or gets noisier |
+| Reporting | [A write-up](docs/write-up.md) in plain language, with the failures included |
+
 ## One attack, from log to action
 
 **The input.** An attacker with a stolen password uses a toolkit called Impacket to run commands on another computer. This is a public recording of that, made in a test lab.
@@ -73,32 +84,24 @@ The same rule also runs in Elasticsearch, converted to [this query](queries/elas
 
 **Keep reading:** [all 16 rule pages](docs/rules/README.md), or [four more examples](docs/examples.md), including a false alarm and an attack it misses.
 
-## Two-minute walkthrough
+## Two-minute walkthrough: the rule that broke
 
-Writing a detection rule is easy. Knowing whether it works is hard, so I built a way to measure it.
+Writing a detection rule is easy. Knowing whether it works is hard. So I tuned my rules, locked them, and only then tried them on machines they had never seen.
 
-**First, does it catch the attack?** I wrote 12 rules in Sigma, a format that converts to many SIEMs. For each one I read public recordings of attacks and wrote down the exact log records it has to find. If I change a rule and it loses one of them, the build fails.
+My rule for password theft watches who opens LSASS, the part of Windows that holds the passwords. It had raised 4 alerts before. On the new machines it raised 6,246. Two harmless programs caused almost all of them: Process Explorer and an Avast installer.
 
-**Then, how often is it wrong?** My first drafts raised 1,802 alerts on three normal machines. I read what caused them and got that down to 5.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/two-versions-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="docs/images/two-versions-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/two-versions-dark.png">
+  <img src="docs/images/two-versions-light.png" alt="Bar chart of LSASS false alarms. Version 1 raised 4 on three tuning machines and 6,246 on four new machines. Version 2 raised 2 on all seven.">
+</picture>
 
-**Then I tried to break it.** I locked the rules, so I could not adjust them any more, and tested them on four new machines and a second attack lab. My rule for password theft from LSASS had raised 4 alerts before. On the new machines it raised 6,246. Two harmless programs caused almost all of them: Process Explorer and an Avast installer.
-
-**I kept that result, and then wrote version 2.** Version 1 trusted certain folders. Version 2 looks at how a program asks for the memory. It raised 2 alerts on the same machines and still caught all six LSASS attacks in the second lab. It is not perfect. It misses four recordings that version 1 caught, and PowerShell remoting can set it off.
+I kept that result, and then wrote version 2. Version 1 trusted certain folders. Version 2 looks at how a program asks for the memory. It raised 2 alerts on the same machines and still caught all six LSASS attacks in the second lab. It is not perfect. It was tuned on those machines, it misses four recordings that version 1 caught, and PowerShell remoting can set it off.
 
 > A rule that is quiet on the logs you tuned with has not been tested yet.
 
-The full story, with the charts, is in the [write-up](docs/write-up.md).
-
-## Skills used, and where to see them
-
-| Skill | Evidence |
-|---|---|
-| Detection engineering | [16 Sigma rules](docs/rules/README.md), each with its first draft kept for comparison |
-| Log analysis | [Evidence files](cases) that name the exact Sysmon and Security records |
-| Alert triage | [First steps for an analyst](docs/rules/impacket-remote-exec.md#what-to-do-first), and ways around the rule, for every rule |
-| SIEM | [Every query run in Elasticsearch](results/elastic.json) and compared with a second engine |
-| Automation | [Tests on GitHub Actions](https://github.com/vicuvi1/ruleproof/actions) that stop a change if a rule loses an attack or gets noisier |
-| Reporting | [A write-up](docs/write-up.md) in plain language, with the failures included |
+**[Read the full write-up](docs/write-up.md)**, about 7 minutes, with every chart and mistake.
 
 ## Run it yourself
 
@@ -125,7 +128,6 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` command. Antivi
 | `ruleproof elastic` | Compares with Elasticsearch. Run `docker compose up -d` first |
 | `ruleproof wintrace` | Compares with [WinTrace](https://github.com/vicuvi1/wintrace), my earlier tool. Needs Node.js |
 | `ruleproof lab` | Checks attacks you recorded in [your own lab](lab/README.md) |
-| `ruleproof site` | Builds all of this as a website on your computer. Then run `python -m http.server -d _site` and open `localhost:8000` |
 
 On 4 cores most of these take under 20 seconds. `measure --all` and `elastic` take one to two minutes.
 
@@ -188,4 +190,4 @@ The recordings are downloaded from their authors and are not copied into this re
 
 Fonts: Archivo and Red Hat Mono, SIL Open Font License. MITRE ATT&CK® is a registered trademark of The MITRE Corporation.
 
-**Built by Victor Barbuta with AI assistance.** The code is under the [MIT licence](LICENSE).
+**Built by [Victor Barbuta](https://github.com/vicuvi1) with AI assistance.** The code is under the [MIT licence](LICENSE).

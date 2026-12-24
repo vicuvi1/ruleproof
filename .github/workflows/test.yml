@@ -9,7 +9,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: test-${{ github.ref }}
+  # One group per commit on main. A cancelled run would turn the badge in the README red.
+  group: test-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:

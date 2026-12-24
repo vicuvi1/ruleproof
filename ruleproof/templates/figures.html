@@ -2,11 +2,12 @@
 {% macro finding_lsass() %}
       {% set s = by['lsass-memory-access'].sources %}
       {% set rest = s[2:] | sum(attribute=1) %}
+      {% set names = {'procexp64.exe': 'Process Explorer', 'avastinst4.exe': 'Avast installer'} %}
       <figure class="bars">
         <figcaption>LSASS alerts by program, all seven machines</figcaption>
         <table>
           {% for who, count in s[:2] + [(s[2:] | length ~ ' other programs', rest)] %}
-          <tr><th scope="row">{{ who }}</th><td><span class="b" style="--v:{{ (count / s[0][1] * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
+          <tr><th scope="row">{{ names.get(who, who) }}</th><td><span class="b" style="--v:{{ (count / s[0][1] * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
           {% endfor %}
         </table>
       </figure>

@@ -34,7 +34,7 @@
       <div class="prose">
         <h3>The rule that broke</h3>
         <p>Reading the memory of LSASS is how attackers steal passwords. My rule for it was quiet on the tuning machines, with {{ by['lsass-memory-access'].tuned }} alerts. On the unseen ones it raised {{ by['lsass-memory-access'].unseen | n }}.</p>
-        <p>Two harmless programs caused almost all of them. Someone had Process Explorer open, and someone was installing Avast. My tuning machines had neither.</p>
+        <p>Two harmless programs caused almost all of them. They were Process Explorer and an Avast installer. Neither had raised an alert on my tuning machines.</p>
         <p>I did not quietly fix the rule afterwards, because then the test would mean nothing. The locked result stays, and <a href="#round-two">version 2 came later</a>.</p>
       </div>
       {% set s = by['lsass-memory-access'].sources %}
@@ -116,7 +116,7 @@
   <h2>Round two: fix what broke</h2>
   <div class="split">
     <div class="prose">
-      <p>After the locked test I wrote version 2 of the LSASS rule. Version 1 trusted certain folders. Version 2 trusts nobody by name. It looks at how a program asked for the memory, which is much harder to fake.</p>
+      <p>After the locked test I wrote version 2 of the LSASS rule. Version 1 trusted certain folders. Version 2 trusts nobody by name. It looks at how a program asked for the memory.</p>
       <p>Alerts on the seven normal machines went from {{ v2.draft | n }} to {{ v2.alerts }}. It still catches {{ v2.caught | length }} of {{ v2.caught | length + v2.missed | length }} password theft attacks in the second lab, which was not used to write it.</p>
     </div>
     <div class="prose">
@@ -166,7 +166,7 @@
   <h2>How the test works</h2>
   <ol class="steps">
     <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
-    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. Every alert was read, not only counted.</p></li>
+    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. I looked at which programs caused the alerts.</p></li>
     <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
     <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
     <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. They are stored with the field names that Elastic’s own log shipper uses. Every rule returns exactly the same events there.</p></li>
@@ -189,7 +189,7 @@
     <ul>
       <li><a href="{{ repo }}#run-it-yourself">Run every test yourself</a></li>
       <li><a href="{{ repo }}/blob/main/docs/examples.md">Follow four examples</a>, including a false alarm and a miss</li>
-      <li><a href="{{ repo }}/tree/main/lab">Record your own attacks in a safe lab</a></li>
+      <li><a href="{{ repo }}/tree/main/lab">Record your own attacks in a safe lab</a> (these scripts have not been run on Windows yet)</li>
     </ul>
   </div>
 </section>

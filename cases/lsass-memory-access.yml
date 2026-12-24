@@ -23,8 +23,8 @@ tuning: The first draft had no exceptions and raised 69 false alerts on three ma
   Software Removal Tool, Windows Installer and Sysmon itself. I excluded those by full path, so a copy with the
   same name in another folder still alerts. Programs in Program Files are excluded only for 0x1410, not for full
   control.
-lesson: This is the rule that failed the unseen test. My tuning machines had no antivirus being installed and nobody
-  running Process Explorer. The unseen ones had both, and the rule matched 6,246 times. Counted by program it is
+lesson: This is the rule that failed the unseen test. On my tuning machines, no antivirus installer and no Process
+  Explorer had raised an alert. The unseen ones had both, and the rule matched 6,246 times. Counted by program it is
   22 things to review, but a SOC could not run it as it is. The rule stays frozen here so the result stays honest.
   The next version should group alerts by source program and lower the severity of signed security tools.
 evade:

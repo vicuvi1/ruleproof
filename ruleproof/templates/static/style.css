@@ -176,6 +176,7 @@ details { margin-top: 1rem; } summary { cursor: pointer; font-weight: 620; paddi
   .event time { margin-left: 0; }
   .cover > div { grid-template-columns: 1fr; gap: .4rem; } .cover dt { padding: 0; }
   .cover dd { grid-template-columns: 1fr 1fr; } .cover a { padding: .6rem; } .cover a span { font-size: .8rem; }
-  .three td:not(:first-child), .three th[scope=col] { width: 4.6rem; }
+  .three td:not(:first-child), .three th[scope=col] { width: 4.7rem; font-size: .85rem; }
+  .three td:nth-child(2), .three th:nth-child(2) { width: 2.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

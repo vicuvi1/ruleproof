@@ -16,7 +16,7 @@ from sigma.pipelines.splunk import splunk_windows_pipeline
 from sigma.pipelines.sysmon import sysmon_pipeline
 from sigma.processing.conditions import IncludeFieldCondition
 from sigma.processing.pipeline import ProcessingItem, ProcessingPipeline
-from sigma.processing.transformations import DropDetectionItemTransformation
+from sigma.processing.transformations import DropDetectionItemTransformation, FieldMappingTransformation
 
 from .data import ROOT
 from .engine import CompiledRule, load_rule
@@ -31,8 +31,20 @@ def _single(queries: list[str], path: Path) -> str:
     return queries[0]
 
 
+def winlogbeat_fields() -> ProcessingPipeline:
+    """Correct one field that the public ECS pipeline leaves behind.
+
+    Winlogbeat's Sysmon module moves the registry value from ``winlog.event_data.Details`` to
+    ``registry.data.strings`` and removes the original. A query on the old name finds nothing and
+    gives no error. The Elasticsearch check of this project found that.
+    """
+    mapping = {"winlog.event_data.Details": "registry.data.strings"}
+    return ProcessingPipeline(items=[ProcessingItem(FieldMappingTransformation(mapping))])
+
+
 def lucene_query(path: str | Path) -> str:
-    return _single(LuceneBackend(sysmon_pipeline() + ecs_windows()).convert_rule(load_rule(path)), path)
+    pipeline = sysmon_pipeline() + ecs_windows() + winlogbeat_fields()
+    return _single(LuceneBackend(pipeline).convert_rule(load_rule(path)), path)
 
 
 def splunk_query(path: str | Path) -> str:

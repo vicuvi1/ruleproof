@@ -1,0 +1,62 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Persistence
+recordings:
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    match: [3661, 3662]
+  "Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx":
+    match: [18851]
+  "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx":
+    match: [17286, 17287]
+ignored:
+  - reason: "The User Account Control window (consent.exe), started by the Appinfo service"
+    records:
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [3572, 4106]
+      "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx": [4886]
+      "Privilege Escalation/Sysmon_UACME_22.evtx": [5439, 5440, 5441, 5442, 5444, 5449, 5455]
+      "Privilege Escalation/Sysmon_UACME_23.evtx": [5430, 5432]
+      "Privilege Escalation/Sysmon_UACME_30.evtx": [5402, 5404]
+      "Privilege Escalation/Sysmon_UACME_32.evtx": [5306, 5307, 5310]
+      "Privilege Escalation/Sysmon_UACME_33.evtx": [5275]
+      "Privilege Escalation/Sysmon_UACME_36_FileCreate.evtx": [5496, 5499, 5502, 5504]
+      "Privilege Escalation/Sysmon_UACME_37_FileCreate.evtx": [5489, 5491]
+      "Privilege Escalation/Sysmon_UACME_38.evtx": [5519]
+      "Privilege Escalation/Sysmon_UACME_39.evtx": [5529]
+      "Privilege Escalation/Sysmon_UACME_41.evtx": [5535]
+      "Privilege Escalation/Sysmon_UACME_43.evtx": [5635, 5636]
+      "Privilege Escalation/Sysmon_UACME_45.evtx": [5665, 5667]
+      "Privilege Escalation/Sysmon_UACME_53.evtx": [5700]
+      "Privilege Escalation/Sysmon_UACME_54.evtx": [5768]
+      "Privilege Escalation/Sysmon_UACME_56.evtx": [5948]
+      "Privilege Escalation/Sysmon_uacme_58.evtx": [143176]
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [27958, 28050]
+      "Privilege Escalation/sysmon_11_7_1_uacbypass_windirectory_mocking.evtx": [4729]
+      "Privilege Escalation/sysmon_1_7_elevate_uacbypass_sysprep.evtx": [17719, 17726]
+  - reason: "A different attack: the Windows Update service is tricked into running a planted DLL"
+    records:
+      "Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx": [243512, 243514, 243516, 243520, 243523, 243527, 243532, 243534, 243538, 243540, 243544, 243547, 243550, 243552, 243556, 243558, 243562, 243565]
+  - reason: "A different attack: a scheduled task expands a changed windir variable (see the UAC bypass rule)"
+    records:
+      "Privilege Escalation/Sysmon_UACME_34.evtx": [5134]
+  - reason: "Normal Windows and scheduled task activity"
+    records:
+      "Defense Evasion/DE_remote_eventlog_svc_crash_byt3bl33d3r_sysmon_17_1_3.evtx": [7382]
+      "Execution/exec_wmic_xsl_internet_sysmon_3_1_11.evtx": [898]
+      "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx": [17292]
+      "Privilege Escalation/privesc_spoolsv_spl_file_write_sysmon11.evtx": [342406]
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [27528, 27727]
+      "Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx": [2362768]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx"
+    record: 17287
+    fields: [Image, CommandLine, ParentImage, ParentCommandLine]
+    highlight: ["svchost.exe -k netsvcs", "/i:https://raw.githubusercontent.com"]
+    note: "The job is finished and the BITS service runs the attached program. The parent is a Windows service host, so the process tree no longer leads to the attacker's shell."
+  - recording: "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx"
+    record: 3662
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["/setnotifycmdline"]
+    note: "The setup step with `bitsadmin`. The program is attached to a download job here."

@@ -19,21 +19,22 @@ def ids(hits: list) -> list[int]:
 
 
 def check_attack(d: Detection, scanned: dict[str, dict]) -> list[str]:
-    """The rule must match exactly the listed records, in all recordings, listed or not."""
+    """The rule must match exactly the listed records, in all recordings, listed or not.
+
+    The first, noisy version of the rule is used as a net: every event it matches must have been
+    read and labelled as caught, missed or not part of the attack.
+    """
     problems = []
-    for path in d.recordings:
-        if path not in scanned:
-            problems.append(f"{d.slug}: {path} is not in the pinned dataset")
     for path, result in scanned.items():
-        found = ids(result["tuned"].get(d.slug, []))
-        recording = d.recordings.get(path)
-        expected = sorted(recording.match) if recording else []
-        lost = sorted(set(expected) - set(found))
-        extra = sorted(set(found) - set(expected))
-        if lost:
-            problems.append(f"{d.slug}: no longer catches {path} records {lost}")
-        if extra:
-            problems.append(f"{d.slug}: unexpected match in {path} records {extra}")
+        found = set(ids(result["tuned"].get(d.slug, [])))
+        expected = d.expected(path)
+        if expected - found:
+            problems.append(f"{d.slug}: no longer catches {path} records {sorted(expected - found)}")
+        if found - expected:
+            problems.append(f"{d.slug}: unexpected match in {path} records {sorted(found - expected)}")
+        unread = set(ids(result["untuned"].get(d.slug, []))) - set(d.labelled(path))
+        if unread:
+            problems.append(f"{d.slug}: {path} records {sorted(unread)} have no label")
     return problems
 
 
@@ -48,18 +49,19 @@ def check_clean(d: Detection, scanned: dict[str, dict], which: str) -> list[str]
 
 
 def check_labels(d: Detection, root: Path) -> list[str]:
-    """Every record ID in the proof file must exist, and evidence fields must be present."""
+    """Every record ID in the proof file must exist and have one label."""
     problems = []
-    wanted: dict[str, set[int]] = {}
-    for path, r in d.recordings.items():
-        wanted[path] = {*r.match, *r.miss, *r.benign}
-        overlap = set(r.match) & (set(r.miss) | set(r.benign))
-        if overlap:
-            problems.append(f"{d.slug}: {path} records {sorted(overlap)} are labelled twice")
-    for path, records in wanted.items():
-        present = {int(e["EventRecordID"]) for e in read_file(root / path)}
-        if records - present:
-            problems.append(f"{d.slug}: {path} has no records {sorted(records - present)}")
+    paths = set(d.recordings).union(*(group.records for group in d.ignored))
+    for path in sorted(paths):
+        if path not in data.manifest():
+            problems.append(f"{d.slug}: {path} is not in the pinned dataset")
+            continue
+        labelled = d.labelled(path)
+        if len(labelled) != len(set(labelled)):
+            problems.append(f"{d.slug}: {path} has records with two labels")
+        absent = set(labelled) - {int(e["EventRecordID"]) for e in read_file(root / path)}
+        if absent:
+            problems.append(f"{d.slug}: {path} has no records {sorted(absent)}")
     return problems
 
 
@@ -146,9 +148,12 @@ def build_results(attack: dict[str, dict], clean: dict[str, dict], siem: dict | 
                     {
                         "path": r.path, "split": d.split(r), "sha256": data.manifest()[r.path],
                         "match": sorted(r.match), "miss": {str(k): v for k, v in r.miss.items()},
-                        "benign": {str(k): v for k, v in r.benign.items()},
                     }
                     for r in d.recordings.values()
+                ],
+                "ignored": [
+                    {"reason": g.reason, "fires": g.fires, "events": sum(map(len, g.records.values())), "records": g.records}
+                    for g in d.ignored
                 ],
                 "clean": clean_summary(d, clean),
                 "false_positive_limit": d.proof["false_positive_limit"],
@@ -157,7 +162,7 @@ def build_results(attack: dict[str, dict], clean: dict[str, dict], siem: dict | 
             }
         )  # fmt: skip
     return {
-        "generated_by": "ruleproof reproduce --clean full",
+        "generated_by": "ruleproof test --clean full --siem --write",
         "tools": {
             "python": platform.python_version(),
             **{p: version(p) for p in ("evtx", "pysigma", "pysigma-backend-elasticsearch")},

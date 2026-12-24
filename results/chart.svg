@@ -1,42 +1,218 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 192" role="img" font-family="Archivo, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1c2143">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 632" role="img" font-family="Archivo, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1c2143">
 <title>For each rule: recorded malicious events caught and missed, and false positives before and after tuning</title>
-<rect width="1080" height="192" fill="#f3f5f8"/>
+<rect width="1080" height="632" fill="#f3f5f8"/>
 <text x="24" y="40" font-size="21" font-weight="700">What each rule catches, what it misses, and how noisy it is</text>
 <text x="24" y="78" fill="#565c7c">Rule</text>
 <text x="330" y="78" fill="#565c7c">Malicious events in real recordings</text>
 <text x="760" y="78" fill="#565c7c">False positives, before and after tuning</text>
 <rect x="12" y="96" width="1056" height="40" fill="#e8ecf2"/>
-<text x="24" y="121" font-weight="600">LSASS memory read by a suspicious caller</text>
+<text x="24" y="121" font-weight="600">BITS job that starts a program</text>
 <rect x="334.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="350.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="366.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="345.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="361.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
 <rect x="377.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="393.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="409.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="420.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="436.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="447.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="458.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="469.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="480.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="491.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="502.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="514.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="529.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="546.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="557.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="568.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="583.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="600.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="616.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="631.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
-<rect x="648.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<rect x="664.0" y="112.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
-<text x="744" y="121" text-anchor="end" fill="#565c7c">17/25</text>
-<rect x="760" y="108" width="142.8" height="16" fill="#b9bfd3"/>
-<rect x="760" y="108" width="17.9" height="16" fill="#1c2143"/>
-<text x="922" y="121">6,439 to 2</text>
-<rect x="24" y="160" width="10" height="10" fill="#0b6b60"/><text x="40" y="170">Caught</text>
-<rect x="111" y="161" width="8" height="8" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/><text x="126" y="170">Missed</text>
-<text x="200" y="170" fill="#565c7c">Marks are grouped by recording. Bars use a log scale. Clean logs: 6,611,239 events.</text>
+<rect x="388.0" y="111.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="121" text-anchor="end" fill="#565c7c">5/5</text>
+<rect x="760" y="108" width="102.7" height="16" fill="#b9bfd3"/>
+<rect x="760" y="108" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="121">547 to 0</text>
+<text x="24" y="161" font-weight="600">Local account with a hidden name</text>
+<rect x="334.0" y="151.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="161" text-anchor="end" fill="#565c7c">1/1</text>
+<rect x="760" y="148" width="29.2" height="16" fill="#b9bfd3"/>
+<rect x="760" y="148" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="161">5 to 0</text>
+<rect x="12" y="176" width="1056" height="40" fill="#e8ecf2"/>
+<text x="24" y="201" font-weight="600">Scheduled task that runs a script host, a shell or a hidden file</text>
+<rect x="334.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="350.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="361.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="378.0" y="192.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="393.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="409.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="425.0" y="191.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="201" text-anchor="end" fill="#565c7c">6/7</text>
+<rect x="760" y="188" width="56.9" height="16" fill="#b9bfd3"/>
+<rect x="760" y="188" width="31.7" height="16" fill="#1c2143"/>
+<text x="922" y="201">32 to 6</text>
+<text x="24" y="241" font-weight="600">Service that runs a command, PsExec or a file from a user folder</text>
+<rect x="335.0" y="232.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="346.0" y="232.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="362.0" y="232.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="377.0" y="231.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="393.0" y="231.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="409.0" y="231.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="425.0" y="231.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="241" text-anchor="end" fill="#565c7c">4/7</text>
+<rect x="760" y="228" width="96.9" height="16" fill="#b9bfd3"/>
+<rect x="760" y="228" width="11.3" height="16" fill="#1c2143"/>
+<text x="922" y="241">382 to 1</text>
+<rect x="12" y="256" width="1056" height="40" fill="#e8ecf2"/>
+<text x="24" y="281" font-weight="600">WMI event subscription that runs a command or script</text>
+<rect x="334.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="345.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="361.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="372.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="388.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="399.0" y="271.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="281" text-anchor="end" fill="#565c7c">6/6</text>
+<text x="760" y="281" fill="#8a3a10">Not measurable: no such events</text>
+<text x="24" y="321" font-weight="600">UAC bypass through a hijacked registry key</text>
+<rect x="334.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="350.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="366.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="377.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="393.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="409.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="425.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="436.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="452.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="463.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="474.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="485.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="501.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="517.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="533.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="549.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="565.0" y="311.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="321" text-anchor="end" fill="#565c7c">17/17</text>
+<rect x="760" y="308" width="103.5" height="16" fill="#b9bfd3"/>
+<rect x="760" y="308" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="321">576 to 0</text>
+<rect x="12" y="336" width="1056" height="40" fill="#e8ecf2"/>
+<text x="24" y="361" font-weight="600">Security event log cleared</text>
+<rect x="335.0" y="352.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="350.0" y="351.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="361" text-anchor="end" fill="#565c7c">1/2</text>
+<rect x="760" y="348" width="11.3" height="16" fill="#b9bfd3"/>
+<rect x="760" y="348" width="11.3" height="16" fill="#1c2143"/>
+<text x="922" y="361">1 to 1</text>
+<text x="24" y="401" font-weight="600">regsvr32, mshta or rundll32 used to run a script</text>
+<rect x="335.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="346.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="357.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="368.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="379.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="395.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="410.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="421.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="433.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="444.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="455.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="470.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="481.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="492.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="503.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="515.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="526.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="542.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="558.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="574.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="585.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="596.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="607.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="618.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="629.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="640.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="651.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="662.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="673.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="684.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="695.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="706.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="717.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="728.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="739.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="750.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="761.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="777.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="792.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="803.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="819.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="830.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="841.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="852.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="863.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="874.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="890.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="906.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="922.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="938.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="954.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="970.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="987.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="998.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="1013.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="1029.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="1046.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="1061.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="1072.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="1088.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="1100.0" y="392.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="1115.0" y="391.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="401" text-anchor="end" fill="#565c7c">26/62</text>
+<rect x="760" y="388" width="90.2" height="16" fill="#b9bfd3"/>
+<rect x="760" y="388" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="401">254 to 0</text>
+<rect x="12" y="416" width="1056" height="40" fill="#e8ecf2"/>
+<text x="24" y="441" font-weight="600">Directory replication by a user account (DCSync)</text>
+<rect x="334.0" y="431.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="345.0" y="431.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="356.0" y="431.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="441" text-anchor="end" fill="#565c7c">3/3</text>
+<text x="760" y="441" fill="#8a3a10">Not measurable: no such events</text>
+<text x="24" y="481" font-weight="600">LSASS memory read by a suspicious caller</text>
+<rect x="334.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="350.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="366.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="377.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="393.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="409.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="420.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="436.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="447.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="458.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="469.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="480.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="491.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="502.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="514.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="529.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="546.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="557.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="568.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="583.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="600.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="616.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="631.0" y="471.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="648.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<rect x="664.0" y="472.5" width="7" height="7" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/>
+<text x="744" y="481" text-anchor="end" fill="#565c7c">17/25</text>
+<rect x="760" y="468" width="142.8" height="16" fill="#b9bfd3"/>
+<rect x="760" y="468" width="17.9" height="16" fill="#1c2143"/>
+<text x="922" y="481">6,439 to 2</text>
+<rect x="12" y="496" width="1056" height="40" fill="#e8ecf2"/>
+<text x="24" y="521" font-weight="600">Process memory dumped with comsvcs.dll</text>
+<rect x="334.0" y="511.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="521" text-anchor="end" fill="#565c7c">1/1</text>
+<rect x="760" y="508" width="0.0" height="16" fill="#b9bfd3"/>
+<rect x="760" y="508" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="521">0 to 0</text>
+<text x="24" y="561" font-weight="600">PsExec-style remote command pipes</text>
+<rect x="334.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="345.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="356.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="367.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="378.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="389.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="405.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="416.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<rect x="427.0" y="551.5" width="9" height="9" fill="#0b6b60"/>
+<text x="744" y="561" text-anchor="end" fill="#565c7c">9/9</text>
+<rect x="760" y="548" width="0.0" height="16" fill="#b9bfd3"/>
+<rect x="760" y="548" width="0.0" height="16" fill="#1c2143"/>
+<text x="922" y="561">0 to 0</text>
+<rect x="24" y="600" width="10" height="10" fill="#0b6b60"/><text x="40" y="610">Caught</text>
+<rect x="111" y="601" width="8" height="8" fill="#f3f5f8" stroke="#c2410c" stroke-width="2"/><text x="126" y="610">Missed</text>
+<text x="200" y="610" fill="#565c7c">Marks are grouped by recording. Bars use a log scale. Clean logs: 6,611,239 events.</text>
 </svg>

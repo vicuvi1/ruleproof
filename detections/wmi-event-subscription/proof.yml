@@ -1,0 +1,33 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Persistence
+recordings:
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    match: [4056, 4057]
+  "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx":
+    match: [16111, 16112]
+  "Persistence/wmighost_sysmon_20_21_1.evtx":
+    match: [7195, 7197]
+ignored:
+  - reason: "The subscription is removed again after the test"
+    records:
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [4058, 4059, 4060]
+      "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx": [16120, 16121, 16123]
+  - reason: "An event filter alone starts nothing. The consumer and the binding of the same subscription are caught"
+    records:
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [4055]
+      "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx": [16115]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx"
+    record: 16111
+    fields: [Operation, User, Name, Type, Destination]
+    highlight: ["Command Line", "cmd.exe"]
+    note: "The consumer is the part that acts. This one starts `cmd.exe`."
+  - recording: "Persistence/wmighost_sysmon_20_21_1.evtx"
+    record: 7195
+    fields: [Operation, User, Name, Type, Destination]
+    highlight: ["Script", "var sXmlUrl"]
+    note: "A consumer from the WMIGhost malware. The whole script is stored in WMI, so there is no file on disk to scan."

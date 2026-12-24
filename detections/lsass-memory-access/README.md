@@ -140,7 +140,12 @@ Converted queries: [Elasticsearch](../../converted/elasticsearch/lsass-memory-ac
 | [sysmon_privesc_from_admin_to_system_handle_inheritance.evtx](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/blob/4ceed2f4706daf601c212a8f91c113dd85349a2c/Privilege%20Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx) | tuning | none | 16149 |
 
 Elasticsearch 8.17.0 returned exactly the same events as the local test: 17 in the attack recordings and 2 in the clean logs.
-With a plain, case-sensitive keyword mapping the same query would have missed 1 of these events and returned 3 extra.
+With the standard ECS mapping, which is case-sensitive, the same query would have missed 1 of these events and returned 3 extra.
+
+Read, but not counted as this attack:
+
+- 2 events: PPLdump.exe asks only for limited query rights (0x1000), which cannot read memory.
+- 1 event: Normal services.exe activity through EventAggregation.dll.
 
 ## False positives and tuning
 

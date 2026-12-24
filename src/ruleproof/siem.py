@@ -19,10 +19,16 @@ URL = "http://127.0.0.1:9200"
 BULK_BYTES = 8_000_000
 MAX_TERM_CHARS = 8191  # Lucene refuses terms above 32766 bytes, which is 8191 four-byte characters
 
-# Sigma matching ignores case. A keyword field does not, unless it has a lowercase normalizer.
+# Sigma matching ignores case. A keyword field does not, unless it has a lowercase normalizer. The
+# public pySigma pipeline also expects a sub-field named "caseless" on program paths.
+_LOWER = {"type": "keyword", "normalizer": "lower", "ignore_above": MAX_TERM_CHARS, "doc_values": False}
+_STANDARD = {"type": "keyword", "ignore_above": 1024, "doc_values": False}  # what ECS defines
 MAPPINGS = {
-    "ruleproof": {"type": "keyword", "normalizer": "lower", "ignore_above": MAX_TERM_CHARS},
-    "ruleproof-plain": {"type": "keyword", "ignore_above": 1024},
+    "ruleproof": [
+        {"paths": {"match": "executable", "mapping": _LOWER | {"fields": {"caseless": _LOWER}}}},
+        {"strings": {"match_mapping_type": "string", "mapping": _LOWER}},
+    ],
+    "ruleproof-plain": [{"strings": {"match_mapping_type": "string", "mapping": _STANDARD}}],
 }
 
 
@@ -56,7 +62,7 @@ def down() -> None:
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True)
 
 
-def _create_index(name: str, string_mapping: dict) -> None:
+def _create_index(name: str, dynamic_templates: list[dict]) -> None:
     requests.delete(f"{URL}/{name}", timeout=60)
     keyword_only = {"type": "keyword"}
     body = {
@@ -64,6 +70,7 @@ def _create_index(name: str, string_mapping: dict) -> None:
             "number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "-1",
             "index.mapping.total_fields.limit": 10000,
             "index.max_result_window": 100000,
+            "index.translog.durability": "async",
             "analysis": {"normalizer": {"lower": {"type": "custom", "filter": ["lowercase"]}}},
         },
         "mappings": {
@@ -73,7 +80,7 @@ def _create_index(name: str, string_mapping: dict) -> None:
                 "ruleproof": {"properties": {"dataset": keyword_only, "source": keyword_only}},
                 "winlog": {"properties": {"record_id": keyword_only}},
             },
-            "dynamic_templates": [{"strings": {"match_mapping_type": "string", "mapping": string_mapping}}],
+            "dynamic_templates": dynamic_templates,
         },
     }  # fmt: skip
     response = requests.put(f"{URL}/{name}", json=body, timeout=60)

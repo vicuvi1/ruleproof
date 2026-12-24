@@ -1,0 +1,24 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Credential Access
+recordings:
+  "Credential Access/CA_DCSync_4662.evtx":
+    match: [202791, 202792, 202793]
+ignored:
+  - reason: "The domain controller DC1$ replicating, which is its normal job"
+    records:
+      "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx": [198238041, 198238291, 198238842]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Credential Access/CA_DCSync_4662.evtx"
+    record: 202793
+    fields: [SubjectUserName, ObjectServer, AccessMask, Properties]
+    highlight: ["Administrator", "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"]
+    note: "The user `Administrator`, not a domain controller, uses the right *Replicating Directory Changes All*. That right includes password hashes."
+  - recording: "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx"
+    record: 198238041
+    fields: [SubjectUserName, ObjectServer, AccessMask, Properties]
+    highlight: ["DC1$"]
+    note: "Normal replication for comparison. The account is `DC1$`, a domain controller, so the rule stays silent."

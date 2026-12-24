@@ -1,0 +1,30 @@
+title: Directory replication by a user account (DCSync)
+id: c51ef0ee-cb33-5005-9ff2-eb2a4a807dbe
+status: experimental
+description: |
+    Detects a user account, not a domain controller, that uses the directory replication rights
+    which reveal password hashes.
+references:
+    - https://attack.mitre.org/techniques/T1003/006/
+    - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1522b774-6464-41a3-87a5-1e5633c3fbbb
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.credential-access
+    - attack.t1003.006
+logsource:
+    product: windows
+    service: security
+detection:
+    replication:
+        EventID: 4662
+        Properties|contains:
+            - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+            - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+            - '89e95b76-444d-4c62-991a-0facbeda640c'
+    machine_account:
+        SubjectUserName|endswith: '$'
+    condition: replication and not machine_account
+falsepositives:
+    - Directory synchronisation products such as Microsoft Entra Connect, which use a user account
+level: high

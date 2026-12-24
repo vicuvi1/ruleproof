@@ -1,0 +1,26 @@
+title: Shell open command changed in the registry (untuned)
+id: 303d297f-c61f-51b0-8905-1fc3c43e8f8f
+status: deprecated
+description: |
+    First version of the rule, kept so that the effect of tuning can be measured. Fires when a shell
+    open or runas command is written in a user registry hive.
+references:
+    - https://attack.mitre.org/techniques/T1548/002/
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.002
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|startswith: 'HKU\'
+        TargetObject|contains:
+            - '\shell\open\command'
+            - '\shell\runas\command'
+    condition: selection
+falsepositives:
+    - Any application that registers a file type or link handler for one user
+level: medium

@@ -1,0 +1,3 @@
+```Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.```
+```UAC bypass through a hijacked registry key (detections/uac-bypass-registry/rule.yml)```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13 TargetObject="HKU\\*" TargetObject IN ("*\\ms-settings\\shell\\open\\command*", "*\\mscfile\\shell\\open\\command*", "*\\exefile\\shell\\open\\command*", "*\\exefile\\shell\\runas\\command*", "*\\Folder\\shell\\open\\command*", "*\\Launcher.SystemSettings\\shell\\open\\command*", "*\\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\\shell\\open\\command*") OR TargetObject IN ("*\\Environment\\windir", "*\\Environment\\systemroot", "*\\App Paths\\control.exe\\(Default)")

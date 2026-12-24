@@ -29,8 +29,16 @@ def test_every_rule_catches_at_least_one_real_attack(detection):
 
 def test_every_miss_has_a_reason(detection):
     for r in detection.recordings.values():
-        for reason in (*r.miss.values(), *r.benign.values()):
+        for reason in r.miss.values():
             assert len(reason) > 15
+    for group in detection.ignored:
+        assert len(group.reason) > 15 and group.records
+
+
+def test_every_record_has_one_label(detection):
+    for path in manifest():
+        labelled = detection.labelled(path)
+        assert len(labelled) == len(set(labelled))
 
 
 def test_held_out_set_follows_the_file_hash(detection):

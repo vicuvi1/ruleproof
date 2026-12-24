@@ -1,0 +1,8 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// BITS job that starts a program (detections/bits-job-persistence/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (1)
+| extend CommandLine = extract(@'<Data Name="CommandLine">([^<]*)</Data>', 1, EventData)
+| extend ParentCommandLine = extract(@'<Data Name="ParentCommandLine">([^<]*)</Data>', 1, EventData)
+| extend Image = extract(@'<Data Name="Image">([^<]*)</Data>', 1, EventData)
+| where CommandLine contains "SetNotifyCmdLine" or ParentCommandLine contains "-s BITS" or (ParentCommandLine endswith "svchost.exe -k netsvcs" and (Image endswith "\\cmd.exe" or Image endswith "\\powershell.exe" or Image endswith "\\regsvr32.exe" or Image endswith "\\rundll32.exe" or Image endswith "\\mshta.exe" or Image endswith "\\wscript.exe" or Image endswith "\\cscript.exe"))

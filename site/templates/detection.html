@@ -50,7 +50,11 @@
     </table></div>
     {% if d.siem %}
     <p>{% if d.siem.tuned_attack.identical and d.siem.tuned_clean.identical %}Elasticsearch {{ r.siem.version }} returned exactly the same events: {{ d.siem.tuned_attack.elasticsearch }} in the attack recordings and {{ d.siem.tuned_clean.elasticsearch }} in the clean logs.{% else %}<strong>Elasticsearch returned different events.</strong>{% endif %}
-    {% if d.siem.plain_mapping.missed or d.siem.plain_mapping.extra %}With a plain, case-sensitive keyword mapping, the same query misses {{ d.siem.plain_mapping.missed }} of these events and returns {{ d.siem.plain_mapping.extra }} extra.{% endif %}</p>
+    {% if d.siem.plain_mapping.missed or d.siem.plain_mapping.extra %}With the standard ECS mapping, which is case-sensitive, the same query misses {{ d.siem.plain_mapping.missed }} of these events and returns {{ d.siem.plain_mapping.extra }} extra.{% endif %}</p>
+    {% endif %}
+    {% if d.ignored %}
+    <h3>Read, but not counted as this attack</h3>
+    <ul>{% for g in d.ignored %}<li>{{ g.events }} {{ g.events | plural("event") }}: {{ g.reason }}.</li>{% endfor %}</ul>
     {% endif %}
     {% if not d.attack.holdout.recordings %}<p>There are too few recordings of this technique to hold any out. The rule was written with all of them in view.</p>{% endif %}
   </div></section>

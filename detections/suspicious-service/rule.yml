@@ -1,0 +1,45 @@
+title: Service that runs a command, PsExec or a file from a user folder
+id: 949772ec-e0ed-5550-ae43-8396261060e6
+status: experimental
+description: |
+    Detects a service whose program is a command interpreter, the PsExec service, or a file in a
+    folder that normal users can write to.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+    - https://attack.mitre.org/techniques/T1569/002/
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.persistence
+    - attack.t1543.003
+    - attack.t1569.002
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    service_program:
+        TargetObject|contains: '\Services\'
+        TargetObject|endswith: '\ImagePath'
+    command_interpreter:
+        Details|contains:
+            - 'COMSPEC'
+            - 'cmd.exe'
+            - 'cmd /c'
+            - 'powershell'
+            - 'mshta'
+            - 'rundll32'
+    psexec:
+        Details|contains: 'PSEXESVC'
+    user_writable_folder:
+        Details|startswith:
+            - 'C:\Users\'
+            - '"C:\Users\'
+            - 'C:\Windows\Temp\'
+            - '"C:\Windows\Temp\'
+            - 'C:\PerfLogs\'
+            - '"C:\PerfLogs\'
+    condition: service_program and (command_interpreter or psexec or user_writable_folder)
+falsepositives:
+    - Administrators who use PsExec
+    - Installers that run a temporary service from the user's Temp folder
+level: high

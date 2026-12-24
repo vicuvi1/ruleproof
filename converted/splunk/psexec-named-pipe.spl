@@ -1,0 +1,3 @@
+```Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.```
+```PsExec-style remote command pipes (detections/psexec-named-pipe/rule.yml)```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode IN (17, 18) PipeName="\\PSEXESVC*" OR PipeName IN ("*-stdin", "*-stdout", "*-stderr")

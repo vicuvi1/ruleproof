@@ -1,0 +1,24 @@
+title: Security event log cleared
+id: 369bf431-1b9c-5e3f-8a0c-135cd9b5eb32
+status: experimental
+description: |
+    Detects that the Windows Security log was cleared. Windows writes this event itself and it is
+    the first entry in the empty log.
+references:
+    - https://attack.mitre.org/techniques/T1070/001/
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.defense-evasion
+    - attack.t1070.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 1102
+    condition: selection
+falsepositives:
+    - Administrators or imaging tools that clear logs before a machine is delivered
+level: high

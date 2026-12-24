@@ -1,0 +1,6 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// Local account with a hidden name (detections/hidden-local-account/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (13)
+| extend TargetObject = extract(@'<Data Name="TargetObject">([^<]*)</Data>', 1, EventData)
+| where TargetObject contains "\\SAM\\SAM\\Domains\\Account\\Users\\Names\\" and TargetObject endswith "$\\(Default)"

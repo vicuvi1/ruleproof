@@ -8,6 +8,149 @@
  "description": "Techniques with at least one tested rule. The score is the share of recorded malicious events the rule catches in this dataset. It is not the share of the technique that is covered.",
  "techniques": [
   {
+   "techniqueID": "T1197",
+   "score": 100,
+   "comment": "BITS job that starts a program: 5 of 5 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/bits-job-persistence"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1136.001",
+   "score": 100,
+   "comment": "Local account with a hidden name: 1 of 1 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/hidden-local-account"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1564.002",
+   "score": 100,
+   "comment": "Local account with a hidden name: 1 of 1 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/hidden-local-account"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1053.005",
+   "score": 86,
+   "comment": "Scheduled task that runs a script host, a shell or a hidden file: 6 of 7 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/scheduled-task-creation"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1543.003",
+   "score": 57,
+   "comment": "Service that runs a command, PsExec or a file from a user folder: 4 of 7 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/suspicious-service"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1569.002",
+   "score": 57,
+   "comment": "Service that runs a command, PsExec or a file from a user folder: 4 of 7 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/suspicious-service"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1546.003",
+   "score": 100,
+   "comment": "WMI event subscription that runs a command or script: 6 of 6 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/wmi-event-subscription"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1548.002",
+   "score": 100,
+   "comment": "UAC bypass through a hijacked registry key: 17 of 17 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/uac-bypass-registry"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1070.001",
+   "score": 50,
+   "comment": "Security event log cleared: 1 of 2 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/log-cleared"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1218.005",
+   "score": 42,
+   "comment": "regsvr32, mshta or rundll32 used to run a script: 26 of 62 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/script-proxy-execution"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1218.010",
+   "score": 42,
+   "comment": "regsvr32, mshta or rundll32 used to run a script: 26 of 62 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/script-proxy-execution"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1218.011",
+   "score": 42,
+   "comment": "regsvr32, mshta or rundll32 used to run a script: 26 of 62 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/script-proxy-execution"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1003.006",
+   "score": 100,
+   "comment": "Directory replication by a user account (DCSync): 3 of 3 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/dcsync"
+    }
+   ]
+  },
+  {
    "techniqueID": "T1003.001",
    "score": 68,
    "comment": "LSASS memory read by a suspicious caller: 17 of 25 recorded malicious events caught",
@@ -15,6 +158,39 @@
     {
      "label": "Proof",
      "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/lsass-memory-access"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1003.001",
+   "score": 100,
+   "comment": "Process memory dumped with comsvcs.dll: 1 of 1 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/comsvcs-minidump"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1021.002",
+   "score": 100,
+   "comment": "PsExec-style remote command pipes: 9 of 9 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/psexec-named-pipe"
+    }
+   ]
+  },
+  {
+   "techniqueID": "T1569.002",
+   "score": 100,
+   "comment": "PsExec-style remote command pipes: 9 of 9 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/psexec-named-pipe"
     }
    ]
   }

@@ -1,0 +1,46 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Privilege Escalation
+recordings:
+  "Privilege Escalation/Sysmon_13_1_UACBypass_SDCLTBypass.evtx":
+    match: [11122]
+  "Privilege Escalation/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx":
+    match: [11112]
+  "Privilege Escalation/Sysmon_UACME_33.evtx":
+    match: [5272, 5273]
+  "Privilege Escalation/Sysmon_UACME_34.evtx":
+    match: [5132]
+  "Privilege Escalation/Sysmon_UACME_45.evtx":
+    match: [5664]
+  "Privilege Escalation/Sysmon_UACME_53.evtx":
+    match: [5696, 5698]
+  "Privilege Escalation/Sysmon_UACME_56.evtx":
+    match: [5944, 5946, 5953, 5955]
+  "Privilege Escalation/Sysmon_uacme_58.evtx":
+    match: [143174]
+  "Privilege Escalation/UACME_61_Changepk.evtx":
+    match: [112814]
+  "Privilege Escalation/sysmon_13_1_compmgmtlauncherUACBypass.evtx":
+    match: [15676]
+  "Privilege Escalation/sysmon_1_13_UACBypass_AppPath_Control.evtx":
+    match: [11264]
+  "Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx":
+    match: [2362767]
+ignored:
+  - reason: "Windows saves the program that the user chose for .sdb files. No elevated program reads this key"
+    records:
+      "Persistence/persistence_sysmon_11_13_1_shime_appfix.evtx": [1966543]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Privilege Escalation/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx"
+    record: 11112
+    fields: [Image, TargetObject, Details]
+    highlight: ["mscfile\\shell\\open\\command", "powershell.exe"]
+    note: "Event Viewer starts with high rights and looks up `mscfile` to open its console. This key makes it start PowerShell instead."
+  - recording: "Privilege Escalation/Sysmon_UACME_34.evtx"
+    record: 5132
+    fields: [Image, TargetObject, Details]
+    highlight: ["Environment\\windir"]
+    note: "The same idea with an environment variable. A scheduled task with high rights expands `%windir%` and starts `cmd.exe`."

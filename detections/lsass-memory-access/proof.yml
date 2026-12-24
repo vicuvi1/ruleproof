@@ -10,10 +10,6 @@ recordings:
     match: [22, 30]
   "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx":
     match: [564598]
-    benign:
-      564590: "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory"
-      564591: "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory"
-      564597: "Normal services.exe activity through EventAggregation.dll"
   "Credential Access/sysmon_10_11_lsass_memdump.evtx":
     match: [4434, 4442]
   "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx":
@@ -43,6 +39,13 @@ recordings:
   "Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx":
     miss:
       16149: "python.exe opens LSASS to inherit its SYSTEM token, not to read its memory"
+ignored:
+  - reason: "PPLdump.exe asks only for limited query rights (0x1000), which cannot read memory"
+    records:
+      "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx": [564590, 564591]
+  - reason: "Normal services.exe activity through EventAggregation.dll"
+    records:
+      "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx": [564597]
 false_positive_limit:
   subset: 0
   full: 2

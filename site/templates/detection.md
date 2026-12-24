@@ -50,10 +50,18 @@ Converted queries: [Elasticsearch](../../converted/elasticsearch/{{ d.slug }}.lu
 
 {% if d.siem %}
 Elasticsearch {{ r.siem.version }} returned {% if d.siem.tuned_attack.identical and d.siem.tuned_clean.identical %}exactly the same events as the local test: {{ d.siem.tuned_attack.elasticsearch }} in the attack recordings and {{ d.siem.tuned_clean.elasticsearch }} in the clean logs{% else %}**different events from the local test**{% endif %}.
-{% if d.siem.plain_mapping.missed or d.siem.plain_mapping.extra %}With a plain, case-sensitive keyword mapping the same query would have missed {{ d.siem.plain_mapping.missed }} of these events and returned {{ d.siem.plain_mapping.extra }} extra.
+{% if d.siem.plain_mapping.missed or d.siem.plain_mapping.extra %}With the standard ECS mapping, which is case-sensitive, the same query would have missed {{ d.siem.plain_mapping.missed }} of these events and returned {{ d.siem.plain_mapping.extra }} extra.
 {% endif %}
 {% endif %}
 
+{% if d.ignored %}
+Read, but not counted as this attack:
+
+{% for g in d.ignored %}
+- {{ g.events }} {{ g.events | plural("event") }}: {{ g.reason | safe }}.
+{% endfor %}
+
+{% endif %}
 ## False positives and tuning
 
 {{ d.notes.tuning }}

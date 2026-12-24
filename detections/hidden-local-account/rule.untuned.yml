@@ -1,0 +1,24 @@
+title: Local account key created (untuned)
+id: b0675863-1a1e-56fd-b40b-36fce022c550
+status: deprecated
+description: |
+    First version of the rule, kept so that the effect of tuning can be measured. Fires when an
+    account name is written to the SAM registry hive.
+references:
+    - https://attack.mitre.org/techniques/T1564/002/
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.persistence
+    - attack.t1136.001
+    - attack.t1564.002
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|contains: '\SAM\SAM\Domains\Account\Users\Names\'
+    condition: selection
+falsepositives:
+    - Every new local account
+level: medium

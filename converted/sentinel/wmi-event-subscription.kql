@@ -1,0 +1,8 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// WMI event subscription that runs a command or script (detections/wmi-event-subscription/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (19, 20, 21)
+| extend Type = extract(@'<Data Name="Type">([^<]*)</Data>', 1, EventData)
+| extend Consumer = extract(@'<Data Name="Consumer">([^<]*)</Data>', 1, EventData)
+| extend Operation = extract(@'<Data Name="Operation">([^<]*)</Data>', 1, EventData)
+| where ((Type in~ ("Command Line", "Script")) or (Consumer contains "CommandLineEventConsumer" or Consumer contains "ActiveScriptEventConsumer")) and (not(Operation =~ "Deleted"))

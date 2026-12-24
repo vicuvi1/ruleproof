@@ -1,0 +1,45 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Defense Evasion
+recordings:
+  "Defense Evasion/DE_104_system_log_cleared.evtx":
+    miss:
+      27736: "The System log was cleared. Windows records that as event 104 in the System log, which this rule does not read"
+  "Defense Evasion/DE_1102_security_log_cleared.evtx":
+    match: [452811]
+ignored:
+  - reason: "The author cleared the Security log before starting the recording. The rule fires correctly, but this is not the attack that was recorded, so it is not counted"
+    fires: true
+    records:
+      "Command and Control/DE_RDP_Tunnel_5156.evtx": [227693]
+      "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx": [198238040]
+      "Credential Access/CA_chrome_firefox_opera_4663.evtx": [4987]
+      "Credential Access/Zerologon_VoidSec_CVE-2020-1472_4626_LT3_Anonym_follwedby_4742_DC_Anony_DC.evtx": [768617]
+      "Credential Access/kerberos_pwd_spray_4771.evtx": [887106]
+      "Credential Access/remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC.evtx": [769792]
+      "Credential Access/remote_sam_registry_access_via_backup_operator_priv.evtx": [2988521]
+      "Defense Evasion/DE_suspicious_remote_eventlog_svc_access_5145.evtx": [772605]
+      "Discovery/dicovery_4661_net_group_domain_admins_target.evtx": [565591]
+      "Discovery/discovery_bloodhound.evtx": [32853]
+      "Discovery/discovery_psloggedon.evtx": [32950]
+      "Lateral Movement/LM_4624_mimikatz_sekurlsa_pth_source_machine.evtx": [432901]
+      "Lateral Movement/LM_ScheduledTask_ATSVC_target_host.evtx": [566821]
+      "Lateral Movement/LM_WMIC_4648_rpcss.evtx": [433307]
+      "Lateral Movement/net_share_drive_5142.evtx": [6272]
+      "Lateral Movement/remote task update 4624 4702 same logonid.evtx": [2171289]
+      "Persistence/DACL_DCSync_Right_Powerview_ Add-DomainObjectAcl.evtx": [198242566]
+      "Persistence/persistence_security_dcshadow_4742.evtx": [203050]
+      "Privilege Escalation/4624 LT3 AnonymousLogon Localhost - JuicyPotato.evtx": [25048]
+      "Privilege Escalation/NTLM2SelfRelay-med0x2e-security_4624_4688.evtx": [21365]
+      "Privilege Escalation/Runas_4624_4648_Webshell_CreateProcessAsUserA.evtx": [161471]
+      "Privilege Escalation/samaccount_spoofing_CVE-2021-42287_CVE-2021-42278_DC_securitylogs.evtx": [2982081]
+      "Privilege Escalation/security_4624_4673_token_manip.evtx": [18195]
+false_positive_limit:
+  subset: 0
+  full: 1
+evidence:
+  - recording: "Defense Evasion/DE_1102_security_log_cleared.evtx"
+    record: 452811
+    fields: [SubjectUserName, SubjectDomainName, SubjectLogonId, Computer]
+    highlight: ["user01"]
+    note: "The event names the account that cleared the log and its logon session."

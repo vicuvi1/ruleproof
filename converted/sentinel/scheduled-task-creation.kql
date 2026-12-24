@@ -1,0 +1,7 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// Scheduled task that runs a script host, a shell or a hidden file (detections/scheduled-task-creation/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (1)
+| extend Image = extract(@'<Data Name="Image">([^<]*)</Data>', 1, EventData)
+| extend CommandLine = extract(@'<Data Name="CommandLine">([^<]*)</Data>', 1, EventData)
+| where (Image endswith "\\schtasks.exe" and CommandLine contains "/create") and ((CommandLine contains "mshta" or CommandLine contains "powershell" or CommandLine contains "cmd.exe" or CommandLine contains "cmd /c" or CommandLine contains "wscript" or CommandLine contains "cscript" or CommandLine contains "rundll32" or CommandLine contains "regsvr32" or CommandLine contains "http:" or CommandLine contains "https:" or CommandLine contains "GLOBALROOT" or CommandLine contains ":\\Users\\Public\\" or CommandLine contains ":\\Windows\\Temp\\") or (CommandLine contains "/xml" and CommandLine contains "\\AppData\\Local\\Temp\\"))

@@ -1,0 +1,19 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Persistence
+recordings:
+  "Persistence/persistence_hidden_local_account_sysmon.evtx":
+    match: [596571]
+ignored:
+  - reason: "Accounts with normal names. They may be malicious too, but this rule is only about hidden names"
+    records:
+      "Persistence/sysmon_local_account_creation_and_added_admingroup_12_13.evtx": [2134365, 2134385, 2134399, 2134408, 2134411]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Persistence/persistence_hidden_local_account_sysmon.evtx"
+    record: 596571
+    fields: [Image, TargetObject, Details]
+    highlight: ["hideme0007$"]
+    note: "LSASS writes the new account into the account database. The `$` at the end hides it from `net user`."

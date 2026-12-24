@@ -1,0 +1,38 @@
+title: WMI event subscription that runs a command or script
+id: 03af590c-fdc3-55f4-adfa-46aae4337674
+status: experimental
+description: |
+    Detects a new or changed WMI consumer that starts a command or a script, or the binding that
+    activates one.
+references:
+    - https://attack.mitre.org/techniques/T1546/003/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon#event-id-20-wmievent-wmieventconsumer-activity-detected
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.persistence
+    - attack.t1546.003
+logsource:
+    product: windows
+    category: wmi_event
+detection:
+    consumer:
+        EventID: 20
+        Type:
+            - 'Command Line'
+            - 'Script'
+    binding:
+        EventID: 21
+        Consumer|contains:
+            - 'CommandLineEventConsumer'
+            - 'ActiveScriptEventConsumer'
+    event_type:
+        EventID:
+            - 20
+            - 21
+    removed:
+        Operation: 'Deleted'
+    condition: event_type and (consumer or binding) and not removed
+falsepositives:
+    - Management and monitoring software that installs command line consumers
+level: high

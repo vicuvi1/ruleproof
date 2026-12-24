@@ -1,0 +1,1 @@
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND ((event.code:(19 OR 20 OR 21)) AND ((event.code:(20 OR 21)) AND ((event.code:20 AND (winlog.event_data.Type:("Command Line" OR Script))) OR (event.code:21 AND (winlog.event_data.Consumer:(*CommandLineEventConsumer* OR *ActiveScriptEventConsumer*)))) AND (NOT winlog.event_data.Operation:Deleted)))

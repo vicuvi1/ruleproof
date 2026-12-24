@@ -1,0 +1,3 @@
+```Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.```
+```Security event log cleared (detections/log-cleared/rule.yml)```
+source="WinEventLog:Security" EventCode=1102

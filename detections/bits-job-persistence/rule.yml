@@ -1,0 +1,37 @@
+title: BITS job that starts a program
+id: 8311d9d2-c952-5aa1-94eb-523355c41806
+status: experimental
+description: |
+    Detects the command that attaches a program to a BITS job, and the moment when the BITS service
+    starts that program.
+references:
+    - https://attack.mitre.org/techniques/T1197/
+    - https://learn.microsoft.com/en-us/windows/win32/api/bits1_5/nf-bits1_5-ibackgroundcopyjob2-setnotifycmdline
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.persistence
+    - attack.t1197
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    bitsadmin:
+        CommandLine|contains: 'SetNotifyCmdLine'
+    shared_service_host:
+        ParentCommandLine|endswith: 'svchost.exe -k netsvcs'
+    bits_service_host:
+        ParentCommandLine|contains: '-s BITS'
+    script_or_shell:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\regsvr32.exe'
+            - '\rundll32.exe'
+            - '\mshta.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+    condition: bitsadmin or bits_service_host or (shared_service_host and script_or_shell)
+falsepositives:
+    - On Windows 8.1 and older Windows 10, scheduled tasks that start a script share this parent process
+level: high

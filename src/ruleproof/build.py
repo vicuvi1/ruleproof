@@ -78,11 +78,7 @@ def load() -> dict:
             {"recording": r["path"], "split": r["split"], "record": int(k), "why": v}
             for r in d["recordings"] for k, v in r["miss"].items()
         ]  # fmt: skip
-        d["ignored"] = [
-            {"recording": r["path"], "record": int(k), "why": v}
-            for r in d["recordings"] for k, v in r["benign"].items()
-        ]  # fmt: skip
-        d["notes"] = notes(d["slug"])
+        d["notes"] = {k: jinja2.Template(v).render(d=d) for k, v in notes(d["slug"]).items()}
         folder = DETECTIONS / d["slug"]
         d["rule_yaml"] = (folder / "rule.yml").read_text(encoding="utf-8")
         d["untuned_yaml"] = (folder / "rule.untuned.yml").read_text(encoding="utf-8")

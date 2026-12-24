@@ -1,0 +1,31 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Persistence
+recordings:
+  "AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx":
+    match: [424079]
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    match: [4086, 4090]
+  "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx":
+    miss:
+      5002: "The task starts calc.exe from System32. Nothing in the action is suspicious, only the test itself is"
+  "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx":
+    match: [4129]
+  "Execution/sysmon_exec_from_vss_persistence.evtx":
+    match: [6195]
+  "Privilege Escalation/sysmon_1_11_exec_as_system_via_schedtask.evtx":
+    match: [16243]
+false_positive_limit:
+  subset: 1
+  full: 6
+evidence:
+  - recording: "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx"
+    record: 4129
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["mshta.exe https://hotelesms.com/Injection.txt"]
+    note: "Every 60 minutes the task downloads a script and runs it. The name `MSOFFICE_` is meant to look like Office."
+  - recording: "Execution/sysmon_exec_from_vss_persistence.evtx"
+    record: 6195
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["GLOBALROOT\\Device\\HarddiskVolumeShadowCopy7"]
+    note: "The program lives in a volume shadow copy, where a normal file search does not look."

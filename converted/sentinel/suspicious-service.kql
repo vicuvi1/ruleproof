@@ -1,0 +1,7 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// Service that runs a command, PsExec or a file from a user folder (detections/suspicious-service/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (13)
+| extend TargetObject = extract(@'<Data Name="TargetObject">([^<]*)</Data>', 1, EventData)
+| extend Details = extract(@'<Data Name="Details">([^<]*)</Data>', 1, EventData)
+| where (TargetObject contains "\\Services\\" and TargetObject endswith "\\ImagePath") and ((Details contains "COMSPEC" or Details contains "cmd.exe" or Details contains "cmd /c" or Details contains "powershell" or Details contains "mshta" or Details contains "rundll32") or Details contains "PSEXESVC" or (Details startswith "C:\\Users\\" or Details startswith "\"C:\\Users\\" or Details startswith "C:\\Windows\\Temp\\" or Details startswith "\"C:\\Windows\\Temp\\" or Details startswith "C:\\PerfLogs\\" or Details startswith "\"C:\\PerfLogs\\"))

@@ -1,0 +1,3 @@
+```Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.```
+```Scheduled task that runs a script host, a shell or a hidden file (detections/scheduled-task-creation/rule.yml)```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Image="*\\schtasks.exe" CommandLine="*/create*" CommandLine IN ("*mshta*", "*powershell*", "*cmd.exe*", "*cmd /c*", "*wscript*", "*cscript*", "*rundll32*", "*regsvr32*", "*http:*", "*https:*", "*GLOBALROOT*", "*:\\Users\\Public\\*", "*:\\Windows\\Temp\\*") OR (CommandLine="*/xml*" CommandLine="*\\AppData\\Local\\Temp\\*")

@@ -1,0 +1,6 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// PsExec-style remote command pipes (detections/psexec-named-pipe/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (17, 18)
+| extend PipeName = extract(@'<Data Name="PipeName">([^<]*)</Data>', 1, EventData)
+| where PipeName startswith "\\PSEXESVC" or (PipeName endswith "-stdin" or PipeName endswith "-stdout" or PipeName endswith "-stderr")

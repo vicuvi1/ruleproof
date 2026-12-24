@@ -1,0 +1,38 @@
+title: UAC bypass through a hijacked registry key
+id: ff246784-64c7-5b5b-9826-c4e80dbad2e2
+status: experimental
+description: |
+    Detects changes to per-user registry keys that Windows programs with automatic elevation read
+    before they start another program.
+references:
+    - https://attack.mitre.org/techniques/T1548/002/
+    - https://github.com/hfiref0x/UACME
+author: vicuvi1
+date: 2026-12-24
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.002
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    user_hive:
+        TargetObject|startswith: 'HKU\'
+    class_used_by_elevated_program:
+        TargetObject|contains:
+            - '\ms-settings\shell\open\command'
+            - '\mscfile\shell\open\command'
+            - '\exefile\shell\open\command'
+            - '\exefile\shell\runas\command'
+            - '\Folder\shell\open\command'
+            - '\Launcher.SystemSettings\shell\open\command'
+            - '\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\shell\open\command'
+    path_used_by_elevated_program:
+        TargetObject|endswith:
+            - '\Environment\windir'
+            - '\Environment\systemroot'
+            - '\App Paths\control.exe\(Default)'
+    condition: user_hive and (class_used_by_elevated_program or path_used_by_elevated_program)
+falsepositives:
+    - Unusual, software that replaces the handler for folders or for Windows settings
+level: high

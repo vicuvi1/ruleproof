@@ -1,0 +1,20 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Credential Access
+recordings:
+  "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx":
+    match: [32154]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx"
+    record: 32154
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["comsvcs.dll, MiniDump 4868"]
+    note: "`rundll32` asks `comsvcs.dll` to dump process 4868. The parent is the WMI provider host, so the command came in through WMI."
+  - recording: "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx"
+    record: 32156
+    fields: [SourceImage, TargetImage, GrantedAccess, CallTrace]
+    highlight: ["notepad.exe", "dbgcore.DLL"]
+    note: "The matching access event shows that process 4868 was Notepad. The author practised on a harmless process, not on LSASS."

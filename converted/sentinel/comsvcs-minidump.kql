@@ -1,0 +1,6 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// Process memory dumped with comsvcs.dll (detections/comsvcs-minidump/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (1)
+| extend CommandLine = extract(@'<Data Name="CommandLine">([^<]*)</Data>', 1, EventData)
+| where CommandLine contains "comsvcs" and (CommandLine contains "minidump" or (CommandLine contains "#24" or CommandLine contains "#+24"))

@@ -1,0 +1,33 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Persistence
+recordings:
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    miss:
+      3579: "A service program in C:\\AtomicRedTeam, an unusual folder that is not on the rule's list"
+      3590: "The same service is changed again, with the same path"
+  "Defense Evasion/DSE_bypass_BYOV_TDL_dummydriver_sysmon_6_7_13.evtx":
+    miss:
+      18765: "A vulnerable VirtualBox driver, installed under the normal drivers folder. The path looks legitimate"
+  "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx":
+    match: [4860]
+  "Lateral Movement/LM_sysmon_psexec_smb_meterpreter.evtx":
+    match: [9806]
+  "Persistence/persist_valid_account_guest_rid_hijack.evtx":
+    match: [38295]
+  "Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx":
+    match: [8574]
+false_positive_limit:
+  subset: 0
+  full: 1
+evidence:
+  - recording: "Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx"
+    record: 8574
+    fields: [Image, TargetObject, Details]
+    highlight: ["cmd.exe /c echo msdhch > \\\\.\\pipe\\msdhch"]
+    note: "Meterpreter `getsystem`. The service writes one word into a pipe. The pipe's owner then copies the SYSTEM identity of the service."
+  - recording: "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+    record: 4860
+    fields: [Image, TargetObject, Details]
+    highlight: ["C:\\Users\\IEUser\\Desktop"]
+    note: "A service with an innocent name, `HxUpdateServiceInfo`, that starts a program from a user's desktop."

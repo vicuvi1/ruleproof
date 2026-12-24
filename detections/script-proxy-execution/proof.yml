@@ -1,0 +1,110 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Defense Evasion
+recordings:
+  "AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx":
+    miss:
+      423994: "A local DLL is started. The rule only covers scripts and remote files"
+      424081: "A DLL is opened as a control panel item"
+      424115: "A DLL is opened as a control panel item"
+      424175: "A local DLL is started. The rule only covers scripts and remote files"
+      424261: "A local DLL is started. The rule only covers scripts and remote files"
+  "AutomatedTestingTools/Malware/sideloading_uacbypass_rundll32_injection_c2.evtx":
+    miss:
+      417079: "rundll32 without arguments, started only to inject code into it"
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    match: [4033, 4038]
+    miss:
+      4044: "A local DLL is started. The rule only covers scripts and remote files"
+      4045: "A local DLL is started. The rule only covers scripts and remote files"
+      4047: "A local DLL is started. The rule only covers scripts and remote files"
+  "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx":
+    match: [4904, 4931, 4971, 4977]
+    miss:
+      4967: "A local DLL is started. The rule only covers scripts and remote files"
+      4968: "A local DLL is started. The rule only covers scripts and remote files"
+  "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx":
+    miss:
+      238378: "A local DLL is started. The rule only covers scripts and remote files"
+  "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx":
+    miss:
+      32154: "A memory dump with comsvcs.dll, which has its own rule here"
+  "Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx":
+    miss:
+      243512: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243514: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243516: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243520: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243523: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243527: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243532: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243534: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243538: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243540: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243544: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243547: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243550: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243552: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243556: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243558: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243562: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+      243565: "rundll32 runs a planted DLL by name. The rule only covers scripts and remote files"
+  "Execution/Sysmon_meterpreter_ReflectivePEInjection_to_notepad_.evtx":
+    miss:
+      8352: "rundll32 without arguments, started only to inject code into it"
+  "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx":
+    match: [4126, 4127]
+  "Execution/exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx":
+    match: [16388, 16390, 16391, 16392, 16395, 16396]
+  "Execution/exec_sysmon_1_11_lolbin_rundll32_shdocvw_openurl.evtx":
+    match: [16438]
+  "Execution/exec_sysmon_1_11_lolbin_rundll32_zipfldr_RouteTheCall.evtx":
+    match: [16443]
+  "Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx":
+    match: [18851]
+  "Execution/exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx":
+    match: [16452]
+  "Execution/exec_sysmon_1_rundll32_pcwutl_LaunchApplication.evtx":
+    match: [16507]
+  "Execution/exec_sysmon_lobin_regsvr32_sct.evtx":
+    match: [16792]
+  "Execution/sysmon_1_11_rundll32_cpl_ostap.evtx":
+    miss:
+      4863: "A malicious control panel file from the Downloads folder"
+      4864: "A malicious control panel file from the Downloads folder"
+  "Execution/sysmon_lolbas_rundll32_zipfldr_routethecall_shell.evtx":
+    match: [10674]
+  "Execution/sysmon_mshta_sharpshooter_stageless_meterpreter.evtx":
+    match: [7648]
+  "Lateral Movement/LM_DCOM_MSHTA_LethalHTA_Sysmon_3_1.evtx":
+    miss:
+      17589: "mshta is started remotely through DCOM. The command line says only -Embedding, the script address is not in it"
+  "Lateral Movement/LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx":
+    match: [336, 340]
+  "Other/maldoc_mshta_via_shellbrowserwind_rundll32.evtx":
+    match: [556720]
+    miss:
+      556863: "A local DLL is started. The rule only covers scripts and remote files. It is named .jpg"
+  "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx":
+    match: [17287]
+ignored:
+  - reason: "Windows itself uses rundll32 to open a settings page, an Open With window or a maintenance task"
+    records:
+      "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx": [4135]
+      "Defense Evasion/sysmon_13_rdp_settings_tampering.evtx": [5275]
+      "Persistence/persistence_sysmon_11_13_1_shime_appfix.evtx": [1966541]
+      "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx": [27803]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Execution/exec_sysmon_lobin_regsvr32_sct.evtx"
+    record: 16792
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["/i:http://pastebin.com/raw/H4A4iDTA scrobj.dll"]
+    note: "`regsvr32` is meant to register local libraries. Here it downloads a script from Pastebin and `scrobj.dll` runs it."
+  - recording: "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx"
+    record: 4126
+    fields: [Image, CommandLine, ParentImage, User]
+    highlight: ["javascript:"]
+    note: "`rundll32` runs JavaScript, which starts `mshta` with a web address. Both programs are signed by Microsoft."

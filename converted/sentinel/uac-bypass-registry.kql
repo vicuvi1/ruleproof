@@ -1,0 +1,6 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// UAC bypass through a hijacked registry key (detections/uac-bypass-registry/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (13)
+| extend TargetObject = extract(@'<Data Name="TargetObject">([^<]*)</Data>', 1, EventData)
+| where TargetObject startswith "HKU\\" and ((TargetObject contains "\\ms-settings\\shell\\open\\command" or TargetObject contains "\\mscfile\\shell\\open\\command" or TargetObject contains "\\exefile\\shell\\open\\command" or TargetObject contains "\\exefile\\shell\\runas\\command" or TargetObject contains "\\Folder\\shell\\open\\command" or TargetObject contains "\\Launcher.SystemSettings\\shell\\open\\command" or TargetObject contains "\\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\\shell\\open\\command") or (TargetObject endswith "\\Environment\\windir" or TargetObject endswith "\\Environment\\systemroot" or TargetObject endswith "\\App Paths\\control.exe\\(Default)"))

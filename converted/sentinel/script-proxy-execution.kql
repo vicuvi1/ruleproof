@@ -1,0 +1,7 @@
+// Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.
+// regsvr32, mshta or rundll32 used to run a script (detections/script-proxy-execution/rule.yml)
+Event
+| where EventLog == "Microsoft-Windows-Sysmon/Operational" and EventID in (1)
+| extend Image = extract(@'<Data Name="Image">([^<]*)</Data>', 1, EventData)
+| extend CommandLine = extract(@'<Data Name="CommandLine">([^<]*)</Data>', 1, EventData)
+| where (Image endswith "\\regsvr32.exe" and (CommandLine contains "scrobj" or CommandLine contains "/i:http" or CommandLine contains "/i:\\\\")) or (Image endswith "\\mshta.exe" and (CommandLine contains "http:" or CommandLine contains "https:" or CommandLine contains "javascript:" or CommandLine contains "vbscript:" or CommandLine contains ":\\Users\\" or CommandLine contains ":\\ProgramData\\")) or (Image endswith "\\rundll32.exe" and (CommandLine contains "javascript:" or CommandLine contains "vbscript:" or CommandLine contains "RunHTMLApplication")) or (Image endswith "\\rundll32.exe" and (CommandLine contains "url.dll,OpenURL" or CommandLine contains "url.dll,FileProtocolHandler" or CommandLine contains "ieframe.dll,OpenURL" or CommandLine contains "shdocvw.dll,OpenURL" or CommandLine contains "zipfldr.dll,RouteTheCall" or CommandLine contains "advpack.dll,RegisterOCX" or CommandLine contains "pcwutl.dll,LaunchApplication"))

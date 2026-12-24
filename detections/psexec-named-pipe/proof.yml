@@ -1,0 +1,22 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Lateral Movement
+recordings:
+  "Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx":
+    match: [409647, 409648, 409649, 409650, 409651, 409652]
+  "Privilege Escalation/sysmon_privesc_psexec_dwell.evtx":
+    match: [549481, 549483, 549486]
+false_positive_limit:
+  subset: 0
+  full: 0
+evidence:
+  - recording: "Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx"
+    record: 409647
+    fields: [EventType, Image, PipeName, ProcessId]
+    highlight: ["-stdin"]
+    note: "PsExec with its service renamed to `svchost`. The name is false but the pipe still ends in `-stdin`."
+  - recording: "Privilege Escalation/sysmon_privesc_psexec_dwell.evtx"
+    record: 549481
+    fields: [EventType, Image, PipeName, ProcessId]
+    highlight: ["psexecprivesc.exe", "\\PSEXESVC"]
+    note: "A different attack on the same pipe. An exploit creates `PSEXESVC` before the real service does and waits for it to connect."

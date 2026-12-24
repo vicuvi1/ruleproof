@@ -28,10 +28,11 @@ dev = ["pytest>=8", "ruff>=0.8"]
 ruleproof = "ruleproof.cli:main"
 
 [tool.setuptools]
-packages = ["ruleproof"]
+packages = ["ruleproof", "ruleproof.templates", "ruleproof.templates.static"]
 
 [tool.setuptools.package-data]
-ruleproof = ["templates/*", "templates/static/*"]
+"ruleproof.templates" = ["*"]
+"ruleproof.templates.static" = ["*"]
 
 [tool.ruff]
 line-length = 120

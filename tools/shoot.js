@@ -66,9 +66,13 @@ section{background:#fff;color:#10173f;border-radius:4px;padding:20px 22px}h2{mar
   await page.goto(`${base}/index.html`);
   await ready(page);
   await page.locator(".hero").screenshot({ path: `${out}/results.png` });
-  const findings = page.locator(".finding");
-  await findings.nth(0).screenshot({ path: `${out}/finding-lsass.png` });
-  await findings.nth(4).screenshot({ path: `${out}/finding-missed.png` });
+  // Only the chart from each finding, because the README already has the text.
+  const chart = await open(760, 900);
+  await chart.goto(`${base}/index.html`);
+  await chart.addStyleTag({ content: ".finding figure{padding:28px 32px;background:var(--tint)}.finding{padding:0!important}" });
+  await ready(chart);
+  await chart.locator(".finding figure").nth(0).screenshot({ path: `${out}/finding-lsass.png` });
+  await chart.locator(".finding figure").nth(4).screenshot({ path: `${out}/finding-missed.png` });
 
   const rule = await open(1180, 950);
   await rule.goto(`${base}/rules/dcsync.html`);

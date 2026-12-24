@@ -1,6 +1,6 @@
 # RuleProof
 
-**12 detection rules for Windows attacks. Each one is tested on real recorded attacks and on normal computers, and the failures are left in.**
+**12 detection rules for Windows attacks. Each one is tested on recordings of real attack techniques and on normal computers, and the failures are left in.**
 
 [**See the results website**](https://vicuvi1.github.io/ruleproof/)
 
@@ -63,7 +63,7 @@ Some attacks change which program Windows opens for a link type, so that it star
 TargetObject|contains: '\shell\open\command'     # 4,970 false alerts, 2 attacks missed
 ```
 
-Every normal installer does the same thing. The final rule looks only in the user's own settings, at a short list of keys known to be abused. On the same seven machines it raised **0 false alerts**, and it finds the two attacks the draft missed. Both versions are in the repo: [draft](rules/drafts/uac-bypass-registry-hijack.yml) and [final](rules/uac-bypass-registry-hijack.yml).
+Normal installers do the same thing. The final rule looks only in the user's own settings, at a short list of keys known to be abused. On the same seven machines it raised **0 false alerts**, and it finds the two attacks the draft missed. Both versions are in the repo: [draft](rules/drafts/uac-bypass-registry-hijack.yml) and [final](rules/uac-bypass-registry-hijack.yml).
 
 ### 3. Zero alerts can mean zero logs
 
@@ -83,7 +83,7 @@ In that language `=~` means "equals", so the `*` is just a star, and no registry
 
 ![One dot for each recording from the second lab. 17 are filled and 12 are empty. Most empty dots are remote execution.](docs/images/finding-missed.png)
 
-Eleven of the 12 misses are remote execution. My rule finds one toolkit, and this lab used two others. Having a rule for a technique is not the same as covering it, so I did not colour in a whole ATT&CK column and call it done.
+Eleven of the 12 misses are remote execution. My rule finds one toolkit, and this lab used two others. Having a rule for a technique is not the same as covering it, and a coverage chart alone would have hidden this.
 
 ## The 12 rules
 
@@ -150,6 +150,7 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` command. The re
 
 ## What this does not prove
 
+- The attacks are real techniques recorded in test labs, not break-ins at real companies.
 - The normal machines are lab computers, not an office. The real number of false alerts would be different.
 - Four rules have no matching attack in the second lab, so their attack side was only tested on recordings I had already seen.
 - Only Elasticsearch was tested live. The Splunk and Microsoft queries were converted but never run.

@@ -18,7 +18,7 @@
   <div class="prose">
     <h2>What one alert looks like</h2>
     {% set r = by['script-proxy-execution'] %}
-    <p>This is a real recorded attack. A program called jabber.exe runs on a Windows computer. It looks like a chat app.</p>
+    <p>This attack was recorded in a test lab. A program called jabber.exe runs on a Windows computer. It looks like a chat app.</p>
     <p>It is really a copy of regsvr32, a Windows tool, with a new name. The attacker uses it to download a script from Pastebin and run it, because security software tends to trust Windows tools.</p>
     <p>My first draft looked for the name regsvr32.exe, so it saw nothing. The final rule looks at what the program is told to do, and catches it.</p>
     <p><a class="go" href="rules/script-proxy-execution.html">See the rule and how to investigate it</a></p>
@@ -126,6 +126,7 @@
   <div class="prose">
     <h2>What this does not prove</h2>
     <ul>
+      <li>The attacks are real techniques recorded in test labs, not break-ins at real companies.</li>
       <li>The normal machines are lab computers, not an office with thousands of users. Real false alert numbers would be different.</li>
       <li>{{ rules | selectattr('case.heldout.none_because', 'defined') | list | length }} rules have no attack in the second lab that they were made to find.</li>
       <li>The Splunk and Microsoft queries were converted but never run. Only Elasticsearch was tested live.</li>

@@ -1,0 +1,87 @@
+"""The README and docs are written by hand, so these tests compare every number and link in them with the results."""
+
+import re
+
+import pytest
+
+from ruleproof import cli, data, site
+
+PAGES = ["README.md", "docs/examples.md", "docs/findings.md", "lab/README.md"]
+
+
+def read(name):
+    return (data.ROOT / name).read_text()
+
+
+@pytest.mark.parametrize("name", ["README.md", "docs/findings.md"])
+def test_tables_are_up_to_date(name):
+    assert site.with_table(read(name)) == read(name), "run `ruleproof convert`"
+
+
+def test_numbers_in_the_text_match_the_results():
+    ctx, wintrace = site.context(), cli._load("wintrace")
+    lsass, second = ctx["by"]["lsass-memory-access"], ctx["second"][0]
+    top = [count for _, count in lsass["sources"][:2]]
+    missed = len(ctx["exam"]) - ctx["caught"]
+    never = [t for tactic in ctx["coverage"] for t in tactic["cells"] if not t["total"]]
+    newer = wintrace["rules"][second["slug"]]
+    facts = {
+        "README.md": [
+            f"run on {ctx['recordings']} public attack recordings",
+            f"went from {ctx['draft_tuned']:,} alerts to {ctx['tuned']}.",
+            f"out of {ctx['elastic']['events']:,}",
+            f"caught {ctx['caught']} of {len(ctx['exam'])} attacks, and one rule raised {lsass['unseen']:,} alerts",
+            f"The {ctx['caught']} of {len(ctx['exam'])} above",
+            f"had raised {lsass['tuned']} alerts before. On the new machines it raised {lsass['unseen']:,}",
+            f"It raised {second['alerts']} alerts on the same machines",
+        ],
+        "docs/findings.md": [
+            f"raised {lsass['tuned']} alerts on the machines I tuned on. On four new machines it raised {lsass['unseen']:,}",
+            f"Process Explorer caused {top[0]:,} LSASS alerts, an Avast installer {top[1]:,}",
+            f"caused {sum(top) / lsass['alerts']:.0%} of the alerts",
+            f"{ctx['by']['uac-bypass-registry-hijack']['draft']:,} false alarms",
+            f"{ctx['caught']} are filled and {missed} are empty",
+            f"raised {sum(second['known']['other_matches'].values())} alerts outside",
+            f"{len(ctx['attack']['techniques'])} techniques.",
+            f"{ {7: 'Seven'}[len(never)] } techniques were only tested in the first lab",
+            f"| Both raised an alert | {wintrace['both']} |",
+            f"| Only RuleProof | {wintrace['only_ruleproof']} |",
+            f"| Only WinTrace | {wintrace['only_wintrace']} |",
+            f"| Neither | {wintrace['neither']} |",
+            f"{newer['wintrace']} of {newer['recordings']}, against {newer['ruleproof']} for version 2",
+        ],
+        "docs/examples.md": [
+            f"It also raised {lsass['alerts']:,} alerts on seven normal machines",
+            f"raised {second['alerts']} on the same machines",
+        ],
+    }
+    assert [(page, fact) for page, wanted in facts.items() for fact in wanted if fact not in read(page)] == []
+    for slug in ("uac-bypass-registry-hijack", "impacket-remote-exec", "psexec-named-pipe"):
+        assert wintrace["rules"][slug]["wintrace"] == 0
+
+
+def anchors(text):
+    """The names GitHub gives to headings."""
+    titles = re.findall(r"^#+ (.+)$", re.sub(r"```.*?```", "", text, flags=re.S), re.M)
+    return {re.sub(r"[^\w\- ]", "", t.lower()).replace(" ", "-") for t in titles}
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_links_and_pictures_work(name):
+    page, text = data.ROOT / name, re.sub(r"```.*?```", "", read(name), flags=re.S)
+    for link in re.findall(r"\]\(([^)\s]+)\)|(?:src|srcset)=\"([^\"]+)", text):
+        target, _, anchor = "".join(link).partition("#")
+        if target.startswith("http"):
+            continue
+        file = (page.parent / target).resolve() if target else page
+        assert file.exists(), target
+        if anchor:
+            assert anchor in anchors(file.read_text()), f"{target}#{anchor}"
+    pictures = re.findall(r"!\[([^\]]*)\]", text) + re.findall(r"<img [^>]*alt=\"([^\"]*)", text)
+    assert all(len(alt) > 40 for alt in pictures), "every picture needs a real description"
+
+
+def test_no_picture_is_left_over():
+    used = set(re.findall(r"images/([\w-]+\.\w+)", "".join(map(read, PAGES))))
+    saved = {p.name for p in (data.ROOT / "docs" / "images").iterdir()}
+    assert saved - used == {"social-preview.png"}

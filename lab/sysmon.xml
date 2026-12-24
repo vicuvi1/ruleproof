@@ -1,18 +1,33 @@
-<!-- A small Sysmon configuration that records only what the 12 rules read.
+<!-- A small Sysmon configuration that records only what the rules read. Not for production use.
      An empty "exclude" means: record everything of this type. -->
 <Sysmon schemaversion="4.50">
+  <HashAlgorithms>SHA256</HashAlgorithms>
   <EventFiltering>
-    <ProcessCreate onmatch="exclude"/>
-    <ProcessAccess onmatch="include">
-      <TargetImage condition="end with">\lsass.exe</TargetImage>
-    </ProcessAccess>
-    <RegistryEvent onmatch="include">
-      <TargetObject condition="contains">\command\</TargetObject>
-      <TargetObject condition="contains">App Paths</TargetObject>
-      <TargetObject condition="contains">Environment\</TargetObject>
-      <TargetObject condition="end with">\ImagePath</TargetObject>
-      <TargetObject condition="contains">\SAM\Domains\Account\Users\Names\</TargetObject>
-    </RegistryEvent>
-    <WmiEvent onmatch="exclude"/>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude"/>
+    </RuleGroup>
+    <!-- Every program that opens LSASS. Too noisy for a busy computer, fine for a lab. -->
+    <RuleGroup name="" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">\lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+    <!-- Services, file type handlers, environment variables and account names. -->
+    <RuleGroup name="" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\command\</TargetObject>
+        <TargetObject condition="contains">App Paths</TargetObject>
+        <TargetObject condition="contains">Environment\</TargetObject>
+        <TargetObject condition="end with">\ImagePath</TargetObject>
+        <TargetObject condition="contains">\SAM\Domains\Account\Users\Names\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+    <!-- Named pipes, for the PsExec rule. -->
+    <RuleGroup name="" groupRelation="or">
+      <PipeEvent onmatch="exclude"/>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <WmiEvent onmatch="exclude"/>
+    </RuleGroup>
   </EventFiltering>
 </Sysmon>

@@ -59,7 +59,7 @@
   <div class="split evidence">
     <div>
       <h3>Found in the first lab</h3>
-      <ul class="files">{% for d in r.case.development %}<li><span class="log">{{ d.recording | file }}</span><small>{{ d.records | length }} event{{ 's' if d.records | length > 1 }}{% if d.note is defined %}. {{ d.note }}{% endif %}</small></li>{% endfor %}</ul>
+      <ul class="files">{% for d in r.case.development %}<li><span class="log">{{ d.recording | file }}</span><small>{{ 'Records' if d.records | length > 1 else 'Record' }} {{ d.records | join(', ') }}{% if d.note is defined %}. {{ d.note }}{% endif %}</small></li>{% endfor %}</ul>
     </div>
     <div>
       <h3>Found in the second lab</h3>

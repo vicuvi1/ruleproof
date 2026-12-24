@@ -1,0 +1,159 @@
+{
+  "both": 22,
+  "commit": "272b9b0947dd20fdb2885b5b7df823e24ccd89c0",
+  "neither": 190,
+  "only_ruleproof": 38,
+  "only_wintrace": 28,
+  "only_wintrace_alerts": {
+    "admin_share": 5,
+    "audit_policy": 1,
+    "defender_detection": 1,
+    "lsass_access": 3,
+    "office_child": 1,
+    "priv_group_add": 1,
+    "pth_seclogo": 4,
+    "remote_thread": 3,
+    "run_key": 5,
+    "rundll32_script": 1,
+    "startup_folder": 3,
+    "task_created": 3
+  },
+  "recordings": 278,
+  "rules": {
+    "bits-job-persistence": {
+      "events": 5,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [],
+      "recordings": 3,
+      "ruleproof": 3,
+      "wintrace": 2
+    },
+    "dcsync": {
+      "events": 3,
+      "events_wintrace_cites": 3,
+      "only_wintrace": [
+        "Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx"
+      ],
+      "recordings": 2,
+      "ruleproof": 1,
+      "wintrace": 2
+    },
+    "event-log-cleared": {
+      "events": 26,
+      "events_wintrace_cites": 26,
+      "only_wintrace": [],
+      "recordings": 27,
+      "ruleproof": 26,
+      "wintrace": 26
+    },
+    "hidden-local-account": {
+      "events": 3,
+      "events_wintrace_cites": 2,
+      "only_wintrace": [],
+      "recordings": 3,
+      "ruleproof": 2,
+      "wintrace": 1
+    },
+    "impacket-remote-exec": {
+      "events": 9,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [],
+      "recordings": 4,
+      "ruleproof": 3,
+      "wintrace": 0
+    },
+    "lolbin-memory-dump": {
+      "events": 3,
+      "events_wintrace_cites": 2,
+      "only_wintrace": [
+        "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx"
+      ],
+      "recordings": 4,
+      "ruleproof": 3,
+      "wintrace": 4
+    },
+    "lsass-memory-access-v2": {
+      "events": 17,
+      "events_wintrace_cites": 15,
+      "only_wintrace": [
+        "Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx",
+        "Credential Access/tutto_malseclogon.evtx",
+        "Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
+        "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx"
+      ],
+      "recordings": 14,
+      "ruleproof": 9,
+      "wintrace": 12
+    },
+    "psexec-named-pipe": {
+      "events": 9,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [],
+      "recordings": 2,
+      "ruleproof": 2,
+      "wintrace": 0
+    },
+    "scheduled-task-creation": {
+      "events": 6,
+      "events_wintrace_cites": 5,
+      "only_wintrace": [
+        "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx"
+      ],
+      "recordings": 6,
+      "ruleproof": 5,
+      "wintrace": 5
+    },
+    "script-proxy-execution": {
+      "events": 32,
+      "events_wintrace_cites": 11,
+      "only_wintrace": [],
+      "recordings": 21,
+      "ruleproof": 17,
+      "wintrace": 5
+    },
+    "server-process-spawns-shell": {
+      "events": 3,
+      "events_wintrace_cites": 1,
+      "only_wintrace": [],
+      "recordings": 4,
+      "ruleproof": 3,
+      "wintrace": 1
+    },
+    "service-runs-shell": {
+      "events": 5,
+      "events_wintrace_cites": 3,
+      "only_wintrace": [
+        "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+      ],
+      "recordings": 6,
+      "ruleproof": 4,
+      "wintrace": 3
+    },
+    "uac-bypass-registry-hijack": {
+      "events": 14,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [],
+      "recordings": 11,
+      "ruleproof": 9,
+      "wintrace": 0
+    },
+    "user-environment-hijack": {
+      "events": 4,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [
+        "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx"
+      ],
+      "recordings": 5,
+      "ruleproof": 4,
+      "wintrace": 1
+    },
+    "wmi-event-subscription": {
+      "events": 6,
+      "events_wintrace_cites": 0,
+      "only_wintrace": [],
+      "recordings": 3,
+      "ruleproof": 3,
+      "wintrace": 2
+    }
+  }
+}

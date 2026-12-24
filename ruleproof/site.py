@@ -45,6 +45,19 @@ ORDER = [
 SECOND = ["lsass-memory-access-v2", "scheduled-task-creation", "psexec-named-pipe", "bits-job-persistence"]
 
 
+# MITRE's order. "Stealth" and "Defense Impairment" replaced "Defense Evasion" in newer versions of ATT&CK.
+TACTICS = [
+    "initial-access",
+    "execution",
+    "persistence",
+    "privilege-escalation",
+    "stealth",
+    "defense-impairment",
+    "credential-access",
+    "lateral-movement",
+]
+
+
 def _result(name: str) -> dict:
     return json.loads((data.ROOT / "results" / f"{name}.json").read_text())
 
@@ -148,20 +161,48 @@ def _rows(loaded: list[Rule], development: dict, clean: dict, titles: dict, atta
     return rules
 
 
+def coverage(rows: list[dict], loaded: list[Rule], exam: list[dict], attack: dict) -> list[dict]:
+    """Every technique once, under one tactic, with how many of the second lab's recordings of it were caught."""
+    tactics = {r.slug: r.tactics for r in loaded}
+    cells: dict[str, dict] = {}
+    for row in rows:
+        for t in row["techniques"]:
+            cell = cells.setdefault(t["id"], {**t, "rules": [], "tactic": ""})
+            cell["rules"].append(row)
+            named = [x for x in tactics[row["slug"]] if x in attack["techniques"][t["id"]]["tactics"]]
+            cell["tactic"] = cell["tactic"] or (named or t["tactics"])[0]
+    for technique, cell in cells.items():
+        tried = [i for i in exam if technique in i["techniques"]]
+        if tried:
+            cell["caught"], cell["total"] = sum(bool(i["caught_by"]) for i in tried), len(tried)
+        else:  # the exam covers the locked rules only, so round two is counted from its own cases
+            later = [r for r in cell["rules"] if r["slug"] in SECOND]
+            cell["caught"] = sum(len(r["caught"]) for r in later)
+            cell["total"] = cell["caught"] + sum(len(r["missed"]) for r in later)
+    return [
+        {
+            "name": tactic.replace("-", " ").capitalize(),
+            "cells": [c for _, c in sorted(cells.items()) if c["tactic"] == tactic],
+        }
+        for tactic in TACTICS
+    ]
+
+
 def context() -> dict:
-    development, holdout, clean, kql, later = (
-        _result(n) for n in ("development", "holdout", "clean", "kql", "next")
-    )
+    development, holdout, clean, kql, later = (_result(n) for n in ("development", "holdout", "clean", "kql", "next"))
     attack = json.loads((data.ROOT / "data" / "attack.json").read_text())
     rules = _rows(load_rules(), development, clean, holdout["titles"], attack, kql)
     second = _rows(load_next(), later, later["clean"], later["titles"], attack, kql)
     second["lsass-memory-access-v2"]["draft"] = rules["lsass-memory-access"]["alerts"]
     ordered = [rules[s] for s in ORDER]
+    newer = [second[s] for s in SECOND]
     exam = holdout["exam"]
     split = {s: sum(m["events"] for m in clean["machines"].values() if m["split"] == s) for s in ("tuning", "unseen")}
     return {
         "rules": ordered,
-        "second": [second[s] for s in SECOND],
+        "second": newer,
+        "coverage": coverage(ordered + newer, load_rules() + load_next(), holdout["exam"], attack),
+        "wintrace": _result("wintrace"),
         "by": rules,
         "repo": REPO,
         "attack": attack,
@@ -257,6 +298,7 @@ def readme_table(ctx: dict) -> str:
 
 
 def second_table(ctx: dict) -> str:
+    """The round two table in docs/findings.md."""
     rows = [
         "| Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |",
         "|---|---|---:|---:|---:|---:|",
@@ -266,14 +308,14 @@ def second_table(ctx: dict) -> str:
         techniques = "<br>".join(f"[{t['id']}]({t['url']})" for t in r["techniques"])
         lab = f"{len(r['caught'])} of {total}" if total else "no attack to test"
         rows.append(
-            f"| [{r['short']}](rules/next/{r['slug']}.yml) | {techniques} | {r['known']['recordings']} | {lab} | "
+            f"| [{r['short']}](../rules/next/{r['slug']}.yml) | {techniques} | {r['known']['recordings']} | {lab} | "
             f"{r['draft']:,} | {r['alerts']:,} |"
         )
     return "\n".join(rows)
 
 
 def with_table(text: str) -> str:
-    """README.md with fresh rule tables."""
+    """A document with fresh rule tables."""
     ctx = context()
     for name, table in (("rules", readme_table(ctx)), ("next", second_table(ctx))):
         text = re.sub(

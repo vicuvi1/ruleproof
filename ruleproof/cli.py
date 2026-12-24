@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -141,13 +143,31 @@ def elastic(args) -> int:
     return _verdict(problems, "both engines returned exactly the same events for every rule")
 
 
+def compare_wintrace(args) -> int:
+    from . import wintrace
+
+    result = wintrace.compare()
+    _table(
+        [(s, r["recordings"], r["ruleproof"], r["wintrace"]) for s, r in result["rules"].items()],
+        ("rule", "recordings of it", "RuleProof", "WinTrace, any alert"),
+    )
+    print(
+        f"\n  Of {result['recordings']} recordings: both alert in {result['both']}, only RuleProof in "
+        f"{result['only_ruleproof']}, only WinTrace in {result['only_wintrace']}, neither in {result['neither']}"
+    )
+    if args.save:
+        _save("wintrace", result)
+    problems = [] if result == _load("wintrace") else ["the comparison differs from results/wintrace.json"]
+    return _verdict(problems, "the comparison matches its recorded results")
+
+
 def convert(args) -> int:
     from .site import with_table
 
     print(f"  wrote {queries.write()} queries to queries/")
-    readme = data.ROOT / "README.md"
-    readme.write_text(with_table(readme.read_text()))
-    print("  updated the rule table in README.md")
+    for path in (data.ROOT / "README.md", data.ROOT / "docs" / "findings.md"):
+        path.write_text(with_table(path.read_text()))
+        print(f"  updated the rule table in {path.name}")
     return 0
 
 
@@ -156,6 +176,7 @@ SHOW = (
     "SourceImage",
     "TargetImage",
     "GrantedAccess",
+    "CallTrace",
     "CommandLine",
     "ParentImage",
     "TargetObject",
@@ -164,11 +185,29 @@ SHOW = (
     "ImagePath",
     "SubjectUserName",
     "TargetUserName",
-    "ObjectName",
+    "AccessMask",
+    "Properties",
     "User",
     "Name",
     "Destination",
 )
+
+
+def _some(count: int, what: str) -> str:
+    return f"{count:,} {what}{'s' * (count != 1)}"
+
+
+def _find(path: Path) -> list[Path]:
+    """The files to scan. A name on its own also finds that recording among the downloaded ones."""
+    if path.is_dir():
+        return sorted(path.rglob("*.evtx"))
+    if path.exists():
+        return [path]
+    if path.name == str(path):
+        for folder in (data.CACHE / "development", data.HOLDOUT / "windows"):
+            if found := sorted(folder.rglob(glob.escape(path.name))):
+                return found[:1]
+    raise SystemExit(f"There is no file {path}. To use a recording from this project, run `ruleproof fetch` first.")
 
 
 def scan(args) -> int:
@@ -179,10 +218,10 @@ def scan(args) -> int:
     keep = required_events(rules)
     colour = sys.stdout.isatty() or "FORCE_COLOR" in os.environ
     bold, red, dim, off = ("\033[1m", "\033[31m", "\033[2m", "\033[0m") if colour else ("",) * 4
-    paths = [p for a in args.path for p in (sorted(a.rglob("*.evtx")) if a.is_dir() else [a])]
+    paths = [p for a in args.path for p in _find(a)]
     stats: dict = {}
     for path in paths:
-        reader = events.read_otrf(path) if path.suffix == ".zip" else events.read_evtx(path, keep, stats)
+        reader = events.read_otrf(path, stats) if path.suffix == ".zip" else events.read_evtx(path, keep, stats)
         for slug, found in engine.run(reader, rules).items():
             if not found:
                 continue
@@ -191,14 +230,14 @@ def scan(args) -> int:
             print(
                 f"\n{red}{bold}{rule.raw['level'].upper()}{off}  {bold}{rule.title}{off}  {', '.join(rule.techniques)}"
             )
-            print(f"{dim}{path.name}, {len(found)} matching event(s){off}")
+            print(f"{dim}{path.name}, {_some(len(found), 'matching event')}{off}")
             for event in found[: args.limit]:
                 print(
                     f"\n  record {event['RecordID']}  event {event['EventID']}  {event['Computer']}  {event['Time'][:19]}"
                 )
                 for name in SHOW:
                     if event.get(name):
-                        value = event[name].replace("\n", " ")
+                        value = re.sub(r"\s*\n\s*", " ", event[name]).strip()
                         print(
                             f"    {dim}{name:16}{off}{value[: args.width] + ('...' if len(value) > args.width else '')}"
                         )
@@ -207,8 +246,39 @@ def scan(args) -> int:
             print(f"\n  {bold}What to do first{off}")
             for step, text in enumerate(rule.case["triage"], 1):
                 print(f"    {step}. {text}")
-    print(f"\n{alerts} alert(s) in {len(paths)} file(s)")
+    read = _some(stats.get("events", 0), "event")
+    print(f"\n{_some(alerts, 'alert') if alerts else 'No alerts'} in {_some(len(paths), 'file')}, {read} read")
+    if not alerts:
+        print("That does not prove the logs are clean. It only means that none of these rules matched.")
     return 0
+
+
+def lab(args) -> int:
+    """Check your own recordings against the ten attacks in lab/atomic-tests.json."""
+    paths = sorted(args.folder.rglob("*.evtx"))
+    if not paths:
+        raise SystemExit(f"There are no .evtx files in {args.folder}. See lab/README.md for how to record them.")
+    tests = json.loads((data.ROOT / "lab" / "atomic-tests.json").read_text())["tests"]
+    wanted = {t["rule"] for t in tests}
+    rules = [r for r in load_rules() + load_next() if r.slug in wanted]
+    keep = required_events(rules)
+    rows = [event for path in paths for event in events.read_evtx(path, keep)]
+    seen, found = {(e["Channel"], e["EventID"]) for e in rows}, engine.run(rows, rules)
+    table, silent = [], []
+    for test in tests:
+        rule = next(r for r in rules if r.slug == test["rule"])
+        records = [str(e["RecordID"]) for e in found[rule.slug]]
+        if records:
+            outcome = "alert, record " + ", ".join(records[:3]) + (" ..." if len(records) > 3 else "")
+        elif seen & required_events([rule]):
+            outcome = "NO ALERT"
+        else:
+            outcome = "not tested, no such events in the logs"
+        if not records:
+            silent.append(f"{rule.slug}: {outcome}")
+        table.append((rule.slug, test["technique"], outcome))
+    _table(table, ("rule", "test", "result"))
+    return _verdict(silent, "every attack you ran raised its alert")
 
 
 def site(args) -> int:
@@ -241,11 +311,14 @@ def main() -> int:
     sub.add_argument("--all", action="store_true", help="on all seven clean machines")
     sub = command("elastic", elastic, "compare with a running Elasticsearch", save=True)
     sub.add_argument("--url", default="http://localhost:9200")
-    command("convert", convert, "write the Elasticsearch and Splunk queries and the README table")
+    command("wintrace", compare_wintrace, "compare with WinTrace, an earlier project (needs Node.js)", save=True)
+    command("convert", convert, "write the Elasticsearch and Splunk queries and the rule tables")
     sub = command("scan", scan, "run the rules on your own EVTX files")
     sub.add_argument("path", type=Path, nargs="+")
     sub.add_argument("--limit", type=int, default=3, help="events to print per rule")
     sub.add_argument("--width", type=int, default=150, help="characters to print per field")
+    sub = command("lab", lab, "check the attacks you recorded yourself, see lab/README.md")
+    sub.add_argument("folder", type=Path, nargs="?", default=data.ROOT / "lab" / "captures")
     sub = command("site", site, "build the website from results/")
     sub.add_argument("--out", type=Path, default=data.ROOT / "_site")
     args = parser.parse_args()

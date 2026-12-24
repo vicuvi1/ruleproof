@@ -114,25 +114,5 @@ def test_site_builds_and_every_link_works(tmp_path):
                 assert (page.parent / link).resolve().exists(), f"{page.name} links to {link}"
 
 
-def test_readme_matches_the_results():
-    text = (data.ROOT / "README.md").read_text()
-    assert site.with_table(text) == text, "run `ruleproof convert`"
-    ctx = site.context()
-    lsass = ctx["by"]["lsass-memory-access"]
-    top = [count for _, count in lsass["sources"][:2]]
-    facts = [
-        f"{ctx['draft_tuned']:,} alerts to {ctx['tuned']} on three",
-        f"caught {ctx['caught']} of {len(ctx['exam'])} attacks",
-        f"it raised {lsass['unseen']:,}",
-        f"Process Explorer caused {top[0]:,} LSASS alerts, an Avast installer {top[1]:,}",
-        f"{ctx['by']['uac-bypass-registry-hijack']['draft']:,} false alerts",
-        f"{ctx['recordings']} recordings",
-        f"from {lsass['alerts']:,} alerts to {ctx['second'][0]['alerts']} on the same seven",
-    ]
-    assert [f for f in facts if f not in text] == []
-    for link in re.findall(r"\]\(([^)#]+)\)", text):
-        assert link.startswith("http") or (data.ROOT / link).exists(), link
-
-
 def test_log_values_are_escaped():
     assert str(site.highlight("<script>cmd</script>", ["cmd"])) == "&lt;script&gt;<mark>cmd</mark>&lt;/script&gt;"

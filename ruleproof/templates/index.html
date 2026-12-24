@@ -127,6 +127,41 @@
   {{ matrix(second, machines, true, true) }}
 </section>
 
+<section class="tint" id="coverage">
+  <div class="wrap">
+    <h2>Which attack techniques the rules look for</h2>
+    <div class="split">
+      <p class="prose">MITRE ATT&amp;CK is the common list of attack techniques. These 16 rules touch {{ attack.techniques | length }} of them. The numbers show how many of the second lab’s recordings of each technique were caught.</p>
+      <p class="prose">A filled box does not mean a technique is covered. The rules for remote execution show why. There are no rules at all for discovery, collection, command and control, exfiltration or impact.</p>
+    </div>
+    <dl class="cover">
+    {% for tactic in coverage %}
+      <div><dt>{{ tactic.name }}</dt><dd>{% for c in tactic.cells %}<a class="{{ 'full' if c.total and c.caught == c.total else 'some' if c.total else 'open' }}" href="rules/{{ c.rules[0].slug }}.html"><b>{{ c.name }}</b><span>{{ c.id }}</span><span>{% if c.total %}{{ c.caught }} of {{ c.total }}{% else %}first lab only{% endif %}</span></a>{% endfor %}</dd></div>
+    {% endfor %}
+    </dl>
+    <p><a class="go" href="attack-navigator-layer.json" download>Download this as an ATT&amp;CK Navigator layer</a></p>
+  </div>
+</section>
+
+<section class="wrap split" id="wintrace">
+  <div class="prose">
+    <h2>Compared with my earlier tool</h2>
+    <p><a href="https://github.com/vicuvi1/wintrace">WinTrace</a> is a Windows log tool I built before this. I ran it on the same {{ wintrace.recordings }} recordings. Both raised an alert in {{ wintrace.both }}, only RuleProof in {{ wintrace.only_ruleproof }}, and only WinTrace in {{ wintrace.only_wintrace }}.</p>
+    <p>WinTrace notices things no rule here looks for, such as programs added to startup and logons with a stolen password hash. It also alerts on {{ wintrace.rules['lsass-memory-access-v2'].wintrace }} of the {{ wintrace.rules['lsass-memory-access-v2'].recordings }} LSASS recordings, more than version 2 does.</p>
+    <p>The comparison is not neutral. I wrote these rules while looking at these recordings, which helps RuleProof. Any WinTrace alert counts as a hit, whatever it is about, which helps WinTrace. I did not measure its false alarms.</p>
+  </div>
+  <figure class="bars">
+    <figcaption>Recordings of each behaviour in which the tool raised an alert</figcaption>
+    <table class="pairs three">
+      <tr><td></td><th scope="col">Total</th><th scope="col">RuleProof</th><th scope="col">WinTrace</th></tr>
+      {% for r in rules + second if r.slug in wintrace.rules %}
+      {% set w = wintrace.rules[r.slug] %}
+      <tr><th scope="row">{{ r.short }}</th><td>{{ w.recordings }}</td><td>{{ w.ruleproof }}</td><td>{{ w.wintrace }}</td></tr>
+      {% endfor %}
+    </table>
+  </figure>
+</section>
+
 <section class="wrap" id="method">
   <h2>How the test works</h2>
   <ol class="steps">
@@ -153,7 +188,7 @@
     <h2>Take it further</h2>
     <ul>
       <li><a href="{{ repo }}#run-it-yourself">Run every test yourself</a></li>
-      <li><a href="attack-navigator-layer.json" download>Download the ATT&amp;CK Navigator layer</a>, {{ attack.techniques | length }} techniques</li>
+      <li><a href="{{ repo }}/blob/main/docs/examples.md">Follow four examples</a>, including a false alarm and a miss</li>
       <li><a href="{{ repo }}/tree/main/lab">Record your own attacks in a safe lab</a></li>
     </ul>
   </div>

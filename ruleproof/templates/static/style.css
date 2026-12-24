@@ -88,7 +88,7 @@ main > section:not(.hero) .quiet::after { background: var(--soft) !important; }
 main > section:not(.hero) .void { background-image: repeating-linear-gradient(135deg, var(--soft) 0 1px, transparent 1px 7px) !important; }
 
 main > section:not(.hero) { padding-block: clamp(2.6rem, 6vw, 4.6rem); }
-main > section.wrap + section.wrap:not(.limits, #method) { padding-top: 0; }
+main > section.wrap + section.wrap:not(.limits, #method, #wintrace) { padding-top: 0; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.6rem); align-items: start; }
 
 figure { margin: 0; min-width: 0; }
@@ -116,6 +116,16 @@ figure { margin: 0; min-width: 0; }
 .pairs td:not(:first-child), .pairs th[scope=col] { text-align: right; width: 5.5rem; }
 .pairs tr + tr > * { border-top: 1px solid var(--line); }
 .pairs td:last-child { font-weight: 680; }
+.three th[scope=col] { padding-right: 0; } .three td:last-child { font-weight: 480; } .three td:nth-child(3) { font-weight: 680; }
+.cover { margin: 1.6rem 0 2rem; }
+.cover > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.cover dt { font-weight: 640; padding-top: .55rem; }
+.cover dd { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 4px; }
+.cover a { display: grid; grid-template-columns: 1fr auto; align-content: space-between; gap: .3rem .8rem; padding: .6rem .8rem; min-height: 4.6rem; color: var(--ink); text-decoration: none; font-size: .92rem; line-height: 1.25; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); }
+.cover a:hover b { text-decoration: underline; }
+.cover b { grid-column: 1 / -1; font-weight: 620; }
+.cover .full { background: var(--yes); color: light-dark(#fff, var(--navy)); box-shadow: none; }
+.cover .some { box-shadow: inset 0 0 0 2px var(--yes); }
 .exam > ul:first-of-type { list-style: none; margin: 0; padding: 0; }
 .exam li > span:first-child { flex: 1; line-height: 1.25; }
 .exam > ul:first-of-type li { display: flex; gap: 1rem; padding: .42rem 0; align-items: center; }
@@ -157,12 +167,15 @@ details { margin-top: 1rem; } summary { cursor: pointer; font-weight: 620; paddi
 }
 @media (max-width: 620px) {
   .wrap { width: calc(100% - 2.2rem); }
-  .bar nav { gap: 1rem; font-size: .95rem; } .bar nav a:nth-child(4) { display: none; }
+  .bar nav { gap: 1rem; font-size: .95rem; } .bar nav a:is(:nth-child(4), :nth-child(5)) { display: none; }
   /* Seven machine columns do not fit on a phone, so show the two totals instead. */
   .matrix .m { display: none; } .matrix .sum { display: table-cell; } .matrix td { min-width: 0; }
   .matrix .heads th { font-size: .8rem; }
   .matrix tbody th { white-space: normal;  font-size: .93rem; line-height: 1.2; padding-right: .5rem; }
   .matrix .groups th { font-size: .85rem; }
   .event time { margin-left: 0; }
+  .cover > div { grid-template-columns: 1fr; gap: .4rem; } .cover dt { padding: 0; }
+  .cover dd { grid-template-columns: 1fr 1fr; } .cover a { padding: .6rem; } .cover a span { font-size: .8rem; }
+  .three td:not(:first-child), .three th[scope=col] { width: 4.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

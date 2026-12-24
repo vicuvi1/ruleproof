@@ -1,121 +1,133 @@
 # RuleProof
 
-**12 detection rules for Windows attacks. Each one is tested on recordings of real attack techniques and on normal computers, and the failures are left in.**
+**RuleProof tests Windows detection rules on recorded attacks and on normal computers, so a security team can see what each rule catches, what it misses, and how often it raises a false alarm.**
 
-[**See the results website**](https://vicuvi1.github.io/ruleproof/)
+[Website](https://vicuvi1.github.io/ruleproof/) | [Four examples](docs/examples.md) | [What testing taught me](docs/findings.md) | [Run it](#run-it-yourself)
 
-![Results table for 12 rules. Most cells for normal machines are empty. The LSASS rule shows 2,483 and 3,760 alerts on two machines it had never seen.](docs/images/results.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/results-phone.png">
+  <img src="docs/images/results.png" alt="Results for 12 rules. White cells show attacks found in two labs. Most cells for normal machines are empty, but the LSASS rule shows 2,483 and 3,760 alerts on two machines it had never seen.">
+</picture>
 
-*White is attacks found. Yellow is alerts on computers where nothing bad was happening, so less yellow is better. Striped means there were no logs to test on.*
+*White is attacks found. Yellow is alerts on computers where nothing bad happened, so less yellow is better. Striped means there were no logs to test on. Look at the top row: that rule broke.*
 
-## In 30 seconds
+## What it proves in 30 seconds
 
-A detection rule tells a security team when something looks like an attack. Writing one is easy. Knowing whether it works is the hard part, so I built a way to measure it.
-
-- **It finds real attacks.** Every rule is checked against 278 recordings of real attack techniques, down to the exact log record.
-- **It stays quiet.** Tuning took the rules from 1,802 alerts to 5 on three normal machines.
-- **It was tested fairly.** I locked the rules, then tried four more machines and a second attack lab. They caught 17 of 29 attacks there.
-- **It shows what broke.** One rule raised 6,246 alerts on the new machines. That result stays in.
-- **It got better.** [Version 2 of that rule](#round-two-fix-what-broke) went from 6,250 alerts to 2 on the same seven machines, and still catches 6 of 6 attacks in the second lab.
+- **The rules find real attack techniques.** They run on 278 public attack recordings, down to the exact log record. If a rule misses one it should find, the build fails.
+- **Tuning worked.** On three normal machines, the rules went from 1,802 alerts to 5.
+- **The queries work in a real SIEM.** In Elasticsearch, every rule returned exactly the same events as my own test engine, out of 339,711.
+- **The weakness:** I locked the rules and tried them on data they had never seen. They caught 17 of 29 attacks, and one rule raised 6,246 alerts. I kept that result and wrote [a better version](docs/findings.md#5-fixing-the-rule-that-broke).
 
 ## One attack, from log to action
 
-An attacker with a stolen password can use a toolkit called Impacket to run commands on another computer. To read the answer, Impacket saves it to a hidden shared folder on that computer, then downloads it. That leaves an odd command in the logs:
+**The input.** An attacker with a stolen password uses a toolkit called Impacket to run commands on another computer. This is a public recording of that, made in a test lab.
 
-```
-cmd.exe /Q /c whoami /all 1> \\127.0.0.1\ADMIN$\__1556656369.7 2>&1
-```
+**What RuleProof finds:**
 
-In plain words: run `whoami /all` quietly, and write everything it says to a share on this same machine. Normal software does not do this, so [the rule](rules/impacket-remote-exec.yml) looks for exactly that:
+```console
+$ ruleproof scan LM_wmiexec_impacket_sysmon_whoami.evtx --limit 1
 
-```yaml
-detection:
-  selection:
-    CommandLine|contains|all:
-      - '/Q /c '
-      - '\\\\127.0.0.1\\'
-      - '2>&1'
-  condition: selection
-```
+CRITICAL  Impacket-style Remote Command Execution  T1047, T1021.002
+LM_wmiexec_impacket_sysmon_whoami.evtx, 3 matching events
 
-Run it on a recording and you get the evidence and the first steps of the investigation:
+  record 9826  event 1  IEWIN7  2019-04-30T20:32:51
+    Image           C:\Windows\System32\cmd.exe
+    CommandLine     cmd.exe /Q /c cd \ 1> \\127.0.0.1\ADMIN$\__1556656369.7 2>&1
+    ParentImage     C:\Windows\System32\wbem\WmiPrvSE.exe
+    User            IEWIN7\IEUser
 
-![Terminal output. A critical alert for Impacket with three matching records, their command lines, and four steps to take first.](docs/images/terminal.png)
+  and 2 more
 
-The same rule, converted for Elasticsearch and running in Kibana. It finds 9 events across three recordings, the same 9 my own test engine finds:
+  What to do first
+    1. Find the network logon just before it. Its source IP is where the attacker is.
+    2. List every command from the same parent. They are typed one at a time.
+    3. Assume the account is stolen. Disable it if your process allows.
+    4. Search other hosts for the same pattern and the same account.
 
-![Kibana Discover showing the converted query and nine matching events with the suspicious command lines highlighted.](docs/images/kibana.png)
-
-## What testing taught me
-
-### 1. A quiet rule can still be a bad rule
-
-Attackers steal passwords by reading the memory of a Windows process called LSASS. My rule for this raised 4 alerts on the machines I tuned on. On four new machines it raised 6,246.
-
-![Bar chart. Process Explorer caused 3,750 LSASS alerts, an Avast installer 2,379, and 16 other programs 121 together.](docs/images/finding-lsass.png)
-
-Two harmless programs caused 98% of them, and neither was on my tuning machines. If I had tested only on the logs I tuned with, I would have called this rule finished. That result stays as it is. I fixed the rule afterwards, as [a separate version](#round-two-fix-what-broke), so the first test still means something.
-
-### 2. The noisy version also missed more
-
-Some attacks change which program Windows opens for a link type, so that it starts as administrator. The first draft watched for any change like that:
-
-```yaml
-TargetObject|contains: '\shell\open\command'     # 4,970 false alerts, 2 attacks missed
+3 alerts in 1 file, 7 events read
 ```
 
-Normal installers do the same thing. The final rule looks only in the user's own settings, at a short list of keys known to be abused. On the same seven machines it raised **0 false alerts**, and it finds the two attacks the draft missed. Both versions are in the repo: [draft](rules/drafts/uac-bypass-registry-hijack.yml) and [final](rules/uac-bypass-registry-hijack.yml).
+**The evidence.** Read the `CommandLine`. It runs a command quietly and writes the answer to a shared folder on the same computer, where the attacker picks it up. The rule looks for that pattern, and nothing on the normal machines did this. Here is the same rule running in Kibana, the search screen of Elasticsearch:
 
-### 3. Zero alerts can mean zero logs
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/kibana-phone.png">
+  <img src="docs/images/kibana.png" alt="Kibana with the converted query and nine matching events. The suspicious command lines are highlighted in yellow.">
+</picture>
 
-The DCSync rule has never raised a false alert. It sounds perfect, but the seven normal machines contain **0** events of the type it reads. That is not a good result, it is no result. RuleProof counts how many events each rule could check, and marks these cells as untested.
+*Nine events from three recordings. My own test engine finds the same nine.*
 
-### 4. A query can look right and never work
+**What to do next.** Follow the four steps in the output. Find where the logon came from, treat the account as stolen, and search the other computers for the same pattern. Every rule has a page with its alert, its first steps, and how an attacker could avoid it:
 
-I converted the rules for Microsoft Defender. For the UAC rule, the converter gave me this with no error:
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/rule-page-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="docs/images/rule-page-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/rule-page-dark.png">
+  <img src="docs/images/rule-page-light.png" alt="The page for the Impacket rule. It explains the attack in plain words, shows the real log record with the suspicious parts marked, and lists what to do first and how an attacker could avoid the rule.">
+</picture>
 
-```kusto
-RegistryKey =~ "HKEY_USERS*"
+*The yellow marks show which part of the log gave the attack away.*
+
+There are [four more examples](docs/examples.md), including a false alarm and an attack it misses.
+
+## Two-minute walkthrough
+
+> Writing a detection rule is easy. Knowing whether it works is hard, so I built a way to measure it, with the help of an AI assistant.
+>
+> I wrote 12 rules in Sigma, a format that converts to many SIEMs. For each one I read public recordings of attacks and wrote down the exact log records it has to find. If I change a rule and it loses one of them, the build fails.
+>
+> Then I measured false alarms. My first drafts raised 1,802 alerts on three normal machines. I read what caused them and got that down to 5.
+>
+> The part I am most proud of is the part that failed. I locked the rules, so I could not adjust them any more, and tested them on four new machines and a second attack lab. My rule for password theft from LSASS had raised 4 alerts before. On the new machines it raised 6,246. Two harmless programs caused almost all of them: Process Explorer and an Avast installer.
+>
+> I kept that result, and then wrote version 2. Version 1 trusted certain folders. Version 2 looks at how a program asks for the memory. It raised 2 alerts on the same machines and still caught all six LSASS attacks in the second lab. It is not perfect. It misses four recordings that version 1 caught, and PowerShell remoting can set it off.
+>
+> What I took from it: a rule that is quiet on the logs you tuned with has not been tested yet.
+
+## Run it yourself
+
+You need Python 3.11 or newer and Git. The recordings take about 400 MB on disk.
+
+```bash
+git clone https://github.com/vicuvi1/ruleproof && cd ruleproof
+python -m venv .venv && source .venv/bin/activate
+pip install -e . && ruleproof fetch && ruleproof test
 ```
 
-In that language `=~` means "equals", so the `*` is just a star, and no registry key contains one. The query would run every day and never find anything. [The converter script](tools/convert_kql.py) now rejects queries like this and builds a different one for Sentinel. Ten of the 12 rules have a usable Microsoft version, and [the reasons for the rest](results/kql.json) are saved.
+On Windows, use `.venv\Scripts\activate` instead of the `source` command. Antivirus may complain about the recordings, because they contain traces of attack tools. They are logs, not programs.
 
-## Round two: fix what broke
+![A terminal recording. All rules pass. Then one word is added to a rule, and the test fails and names the three records it lost.](docs/images/break-a-rule.gif)
 
-Version 1 of the LSASS rule trusted certain folders. Version 2 trusts nobody by name, because an attacker can copy a name. It looks at how the program asked for the memory. Normal software goes in through a Windows file called `ntdll.dll`, and password stealers often do not:
+*Why the exact record numbers matter: one word makes a rule too strict, and the test names the three records it lost.*
 
-```
-SourceImage   C:\Users\administrator\Desktop\x64\Outflank-Dumpert.exe
-TargetImage   C:\Windows\system32\lsass.exe
-CallTrace     C:\Users\administrator\Desktop\x64\Outflank-Dumpert.exe+134da|...
-```
+| Command | What it does | Time on 4 cores |
+|---|---|---|
+| `ruleproof scan file.evtx` | Runs the rules on your own Windows logs | under 20 seconds |
+| `ruleproof holdout` | Scores the rules on the second attack lab | under 20 seconds |
+| `ruleproof next` | Scores the four newer rules | under 20 seconds |
+| `ruleproof measure --all` | Counts alerts on all seven normal machines. Run `ruleproof fetch --all` first: 620 MB to download, 9 GB on disk | 1 minute |
+| `ruleproof elastic` | Compares with Elasticsearch. Run `docker compose up -d` first | 1 to 2 minutes |
+| `ruleproof wintrace` | Compares with [WinTrace](https://github.com/vicuvi1/wintrace), my earlier tool. Needs Node.js | under 20 seconds |
+| `ruleproof lab` | Checks attacks you recorded in [your own lab](lab/README.md) | under 20 seconds |
 
-The call trace starts inside the tool itself, so it skipped Windows on the way in. Three new rules came with this round:
+## How it works
 
-<!-- next -->
-| Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |
-|---|---|---:|---:|---:|---:|
-| [LSASS memory access, version 2](rules/next/lsass-memory-access-v2.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 9 | 6 of 6 | 6,250 | 2 |
-| [Suspicious scheduled task](rules/next/scheduled-task-creation.yml) | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | 5 | 3 of 4 | 32 | 6 |
-| [PsExec, even when renamed](rules/next/psexec-named-pipe.yml) | [T1021.002](https://attack.mitre.org/techniques/T1021/002/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 2 | 1 of 1 | 0 | 0 |
-| [BITS job starts a program](rules/next/bits-job-persistence.yml) | [T1197](https://attack.mitre.org/techniques/T1197/) | 3 | no attack to test | 547 | 0 |
-<!-- /next -->
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/architecture-phone.png">
+  <img src="docs/images/architecture.png" alt="Diagram. Recordings from two attack labs and seven normal machines go to 16 Sigma rules, each with a file of expected records. The rules run in a Python test engine and in Elasticsearch, which must return the same events. The build fails if a rule loses an attack, matches something new or gets noisier. The results feed the website and tables.">
+</picture>
 
-![Results for the four round two rules on two attack labs and seven normal machines.](docs/images/round-two.png)
+*Every rule runs in two engines. If they disagree, the build fails.*
 
-This is a weaker test than the first one. I had already seen all seven normal machines, so only the second lab is new data here. Version 2 also misses four recordings in the first lab that version 1 caught. I think that is a good trade, because nobody keeps a rule switched on that raises 6,246 alerts.
+| Folder | What is in it |
+|---|---|
+| [`rules/`](rules) | The 12 locked rules, their first drafts, and four newer rules in `rules/next/` |
+| [`cases/`](cases) | For each rule: the records it must find, known misses and first steps |
+| [`queries/`](queries) | The rules converted for Elasticsearch, Splunk and Microsoft |
+| [`results/`](results) | The measured numbers behind the website and these tables |
+| [`docs/`](docs) | Examples, findings and pictures |
+| [`lab/`](lab) | How to record your own attacks in a virtual machine |
 
-The second lab also showed where version 2 is still noisy. It raised 16 more alerts there, outside the six attacks: nine from PowerShell remoting, six from an Azure log collector and one from PowerShell in a password theft recording. PowerShell and .NET compile code in memory, which looks like injected code to this rule. The clean machines did not show this.
-
-## What it misses
-
-![One dot for each recording from the second lab. 17 are filled and 12 are empty. Most empty dots are remote execution.](docs/images/finding-missed.png)
-
-Eleven of the 12 misses are remote execution. My rule finds one toolkit, and this lab used two others. Having a rule for a technique is not the same as covering it, and a coverage chart alone would have hidden this.
-
-## The 12 locked rules
-
-Each page on the website shows a real alert, how to investigate it, how an attacker could avoid the rule, and every recording it was tested on.
+## Results for the 12 locked rules
 
 <!-- rules -->
 | Rule | ATT&CK | Second lab | Alerts, tuned machines | Alerts, new machines |
@@ -134,66 +146,26 @@ Each page on the website shows a real alert, how to investigate it, how an attac
 | [Web or SQL server starts a shell](rules/server-process-spawns-shell.yml) | [T1505.003](https://attack.mitre.org/techniques/T1505/003/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | 1 of 1 | 0 | 0 |
 <!-- /rules -->
 
-"Second lab" counts the attacks each rule was made to find, as I judged them. The 17 of 29 above is stricter: it uses the lab's own ATT&CK labels, so it also counts attacks no rule of mine was built for.
-
-![The DCSync rule page. It explains the attack in plain words and shows the real log record with the important parts marked.](docs/images/rule-page.png)
-
-*The page for DCSync, an attack where someone pretends to be a domain controller and asks for everyone's password hashes.*
-
-## How it works
-
-![Three steps: tune the rules, lock them, try unseen data. Below: checked in a real SIEM.](docs/images/how-it-works.png)
-
-The rules are written in [Sigma](https://sigmahq.io), a format that converts to many security tools. A Python program reads the recordings, runs the rules and compares every match with a list of expected record numbers. The build fails if a rule misses one, or matches anything that is not on the list.
-
-| Folder | What is in it |
-|---|---|
-| [`rules/`](rules) | The 12 locked rules, their first drafts, and round two in `rules/next/` |
-| [`cases/`](cases) | For each rule: expected records, known misses, investigation steps |
-| [`queries/`](queries) | The same rules for Elasticsearch, Splunk and Microsoft |
-| [`results/`](results) | The measured numbers used on the website and in this file |
-| [`lab/`](lab) | How to record your own attacks in a safe virtual machine |
-
-## Run it yourself
-
-You need Python 3.11 or newer and Git.
-
-```bash
-git clone https://github.com/vicuvi1/ruleproof && cd ruleproof
-python -m venv .venv && source .venv/bin/activate
-pip install -e .
-ruleproof fetch      # downloads the public recordings
-ruleproof test       # checks all 12 rules on 278 recordings
-```
-
-On Windows, use `.venv\Scripts\activate` instead of the `source` command. The recordings contain traces of real attack tools, so antivirus may complain about them. They are logs, not programs.
-
-| Command | What it does |
-|---|---|
-| `ruleproof scan file.evtx` | Runs the rules on your own Windows logs |
-| `ruleproof holdout` | Scores the rules on the second lab |
-| `ruleproof measure` | Counts alerts on normal machines. Run `ruleproof fetch --all` first (620 MB, 9 GB unpacked) |
-| `ruleproof next` | Scores the round two rules |
-| `ruleproof elastic` | Compares with Elasticsearch. Start it with `docker compose up -d` |
-| `ruleproof site` | Builds the website |
+"Second lab" counts the attacks each rule was made to find, as I judged them. The 17 of 29 above is stricter. It uses the lab's own ATT&CK labels, so it also counts attacks no rule of mine was built for. The four newer rules are in [the findings](docs/findings.md#5-fixing-the-rule-that-broke).
 
 ## What this does not prove
 
-- The attacks are real techniques recorded in test labs, not break-ins at real companies.
-- The normal machines are lab computers, not an office. The real number of false alerts would be different.
-- Four rules have no matching attack in the second lab, so their attack side was only tested on recordings I had already seen.
-- Only Elasticsearch was tested live, with the field names its own log shipper uses and an index that ignores upper and lower case. The Splunk and Microsoft queries were converted but never run.
-- I read the second lab's alerts and decided which ones were about the attack. Those decisions are in `cases/`, and all other matches are counted in [`results/holdout.json`](results/holdout.json).
-- I did not carry out these attacks. The recordings are public, and the authors are credited below.
+- **The attacks are lab recordings.** I did not carry them out, and they are not break-ins at real companies.
+- **The normal machines are lab computers.** An office would give a different number of false alarms.
+- **Two rules have no false alarm result.** The normal machines never logged the events that the DCSync and WMI rules read.
+- **Four rules were only tested on attacks I had already seen,** because the second lab has none for them.
+- **Only Elasticsearch was run.** The Splunk and Microsoft queries are converted, not executed. The Elasticsearch index ignores upper and lower case, and yours may need the same setting.
+- **I judged the second lab's alerts myself.** My decisions are in `cases/`, and all other matches are counted in [`results/holdout.json`](results/holdout.json).
+- **The scripts in `lab/` have never run on Windows.**
 
-## Credits
+## Credits and licences
 
 The recordings are downloaded from their authors and are not copied into this repository:
 
-- [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) by Samir Bousseaden, GPL-3.0
-- [Security-Datasets](https://github.com/OTRF/Security-Datasets) by the Open Threat Research Forge, MIT
-- [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) by Nextron Systems, Apache-2.0
+- [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) by Samir Bousseaden, GPL-3.0 (first attack lab)
+- [Security-Datasets](https://github.com/OTRF/Security-Datasets) by the Open Threat Research Forge, MIT (second attack lab)
+- [evtx-baseline](https://github.com/NextronSystems/evtx-baseline) by Nextron Systems, Apache-2.0 (normal machines)
 
 Fonts: Archivo and Red Hat Mono, SIL Open Font License. MITRE ATT&CK® is a registered trademark of The MITRE Corporation.
 
-Built by Victor Barbuta with AI assistance. The code is under the [MIT licence](LICENSE).
+**Built by Victor Barbuta with AI assistance.** The code is under the [MIT licence](LICENSE).

@@ -50,6 +50,10 @@ jobs:
         run: ruleproof next
       - name: One normal machine
         run: ruleproof measure --machine win7-x86
+      - name: The examples show what the commands really print
+        run: python tools/examples.py --check
+      - name: The comparison with WinTrace still holds
+        run: ruleproof wintrace
       - name: Same results in Elasticsearch
         run: ruleproof elastic
 

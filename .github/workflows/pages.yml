@@ -29,10 +29,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
+          answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1 | tr '\n' ' ') || true
+          # Started by hand: always try to publish, so that a real problem is shown as an error.
+          if [ "$answer" = "workflow " ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::The website was built but not published. Turn it on in Settings, Pages, Source: GitHub Actions."
+            echo "::notice::The website was built but not published. Turn it on in Settings, Pages, Source: GitHub Actions. GitHub answered: $answer"
           fi
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outputs.enabled == 'true'

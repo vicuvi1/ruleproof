@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markdown_it import MarkdownIt
 from markupsafe import Markup, escape
 
 from . import data
@@ -18,6 +19,7 @@ from .rules import DRAFTS, NEXT, RULES, Rule, load_next, load_rules
 
 HERE = Path(__file__).parent / "templates"
 REPO = os.environ.get("RULEPROOF_REPO", "https://github.com/vicuvi1/ruleproof")
+URL = os.environ.get("RULEPROOF_SITE", "https://vicuvi1.github.io/ruleproof")
 MACHINES = {
     "win10-client": ("Windows 10", "Win 10"),
     "win2022-ad": ("Server 2022, domain controller", "2022 DC"),
@@ -43,20 +45,6 @@ ORDER = [
     "server-process-spawns-shell",
 ]
 SECOND = ["lsass-memory-access-v2", "scheduled-task-creation", "psexec-named-pipe", "bits-job-persistence"]
-# For the list in docs/rules/: what the attacker wants, in plain words.
-GOALS = {
-    "Steal passwords": ["lsass-memory-access", "lsass-memory-access-v2", "lolbin-memory-dump", "dcsync"],
-    "Hide": ["event-log-cleared", "script-proxy-execution"],
-    "Become administrator": ["uac-bypass-registry-hijack", "user-environment-hijack"],
-    "Stay on the computer": [
-        "wmi-event-subscription",
-        "scheduled-task-creation",
-        "bits-job-persistence",
-        "hidden-local-account",
-    ],
-    "Move to other computers": ["impacket-remote-exec", "service-runs-shell", "psexec-named-pipe"],
-    "Get in through a server": ["server-process-spawns-shell"],
-}
 
 
 # MITRE's order. "Stealth" and "Defense Impairment" replaced "Defense Evasion" in newer versions of ATT&CK.
@@ -84,8 +72,7 @@ def highlight(value: object, terms: list[str], limit: int = 420) -> Markup:
         return escape(text)
     pattern = re.compile("(" + "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True)) + ")", re.I)
     parts = pattern.split(text)
-    html = Markup("").join(Markup("<mark>{}</mark>").format(p) if n % 2 else escape(p) for n, p in enumerate(parts))
-    return html.replace("|", Markup("|<wbr>"))  # a call trace is a list, so let it break between items
+    return Markup("").join(Markup("<mark>{}</mark>").format(p) if n % 2 else escape(p) for n, p in enumerate(parts))
 
 
 def yaml_colour(text: str) -> Markup:
@@ -106,15 +93,11 @@ def _ordered(event: dict, fields: list[str]) -> dict:
     return {k: event[k] for k in ("Channel", "EventID", "Computer", "RecordID", "Time", *fields) if k in event}
 
 
-def _rule_path(slug: str) -> Path:
-    return (NEXT if slug in SECOND else RULES) / f"{slug}.yml"
-
-
-def _draft_path(path: Path) -> Path:
-    if path.parent == RULES:
-        return DRAFTS / path.name
+def _draft_path(rule: Rule) -> Path:
+    if rule.path.parent == RULES:
+        return DRAFTS / rule.path.name
     # Version 2 of a rule replaces the locked version 1, so that is its "before".
-    return NEXT / "drafts" / path.name if "-v2" not in path.stem else RULES / f"{path.stem[:-3]}.yml"
+    return NEXT / "drafts" / rule.path.name if "-v2" not in rule.slug else RULES / f"{rule.slug[:-3]}.yml"
 
 
 def _rows(loaded: list[Rule], development: dict, clean: dict, titles: dict, attack: dict, kql: dict) -> dict:
@@ -169,7 +152,7 @@ def _rows(loaded: list[Rule], development: dict, clean: dict, titles: dict, atta
             "eligible": sum(c["eligible"] for c in cells),
             "sources": sorted(sources.items(), key=lambda kv: -kv[1]),
             "yaml": yaml_colour(yaml_logic(rule.path.read_text())),
-            "draft_yaml": yaml_colour(yaml_logic(_draft_path(rule.path).read_text())),
+            "draft_yaml": yaml_colour(yaml_logic(_draft_path(rule).read_text())),
             "lucene": (QUERIES / "elasticsearch" / f"{rule.slug}.lucene").read_text(),
             "spl": (QUERIES / "splunk" / f"{rule.slug}.spl").read_text(),
             "kql": kql[rule.slug],
@@ -273,6 +256,65 @@ def navigator(ctx: dict) -> dict:
     }
 
 
+# Pictures in docs/write-up.md, and the macro in figures.html that draws each of them.
+FIGURES = {
+    "finding-lsass": "finding_lsass",
+    "two-versions": "two_versions",
+    "finding-missed": "finding_missed",
+    "coverage": "coverage_chart",
+}
+PICTURE = re.compile(r"<picture>.*?src=\"images/([\w-]+)-light\.png.*?</picture>\n\n\*(.+?)\*(?=[ \n])", re.S)
+
+
+def anchor(title: str) -> str:
+    """The name GitHub gives to a heading, so that links work on both."""
+    return re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+
+
+def _site_link(link: str) -> str:
+    """Links in docs/ point at files in the repository. A rule has a page here, and the rest is on GitHub."""
+    if link.startswith(("http", "#")):
+        return link
+    if rule := re.fullmatch(r"\.\./rules/(?:next/)?([\w-]+)\.yml", link):
+        return f"rules/{rule[1]}.html"
+    target, _, part = link.partition("#")
+    path = (data.ROOT / "docs" / target).resolve().relative_to(data.ROOT)
+    return f"{REPO}/{'tree' if (data.ROOT / path).is_dir() else 'blob'}/main/{path}" + (f"#{part}" if part else "")
+
+
+def write_up() -> dict:
+    """docs/write-up.md as a page. Its pictures are replaced by the live charts they were taken from."""
+    text = (data.ROOT / "docs" / "write-up.md").read_text()
+    title, intro, body = re.match(r"# (.+?)\n\n(.+?)\n\n(.*)", text, re.S).groups()
+    markdown = MarkdownIt("commonmark").enable("table")
+    sections, parts = [], []
+    # With two groups in the pattern, split gives: text, picture name, caption, text, and so on.
+    pieces = PICTURE.split(body)
+    for n in range(0, len(pieces), 3):
+        tokens = markdown.parse(pieces[n])
+        for i, token in enumerate(tokens):
+            if token.type == "heading_open":
+                name = tokens[i + 1].content
+                token.attrSet("id", anchor(name))
+                if token.tag == "h2":
+                    sections.append({"id": anchor(name), "name": name})
+            for child in token.children or []:
+                if child.type == "link_open":
+                    child.attrSet("href", _site_link(child.attrGet("href")))
+        html = markdown.renderer.render(tokens, markdown.options, {})
+        html = html.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+        parts.append({"html": Markup(html), "figure": None})  # noqa: S704 - our own file
+        if n + 2 < len(pieces):
+            parts.append({"figure": FIGURES[pieces[n + 1]], "caption": pieces[n + 2]})
+    return {
+        "title": title,
+        "intro": intro,
+        "parts": parts,
+        "sections": sections,
+        "words": len(re.sub(r"<[^>]*>|\]\([^)]*\)|[|*#`-]", " ", body).split()),
+    }
+
+
 def build(out: Path) -> int:
     env = Environment(
         loader=FileSystemLoader(HERE),
@@ -286,86 +328,24 @@ def build(out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(HERE / "static", out / "static", dirs_exist_ok=True)
     (out / "attack-navigator-layer.json").write_text(json.dumps(navigator(ctx), indent=2))
-    (out / "index.html").write_text(env.get_template("index.html").render(ctx, root=""))
+    shutil.copy(data.ROOT / "docs" / "images" / "social-preview.png", out / "social-preview.png")
+    ctx |= {"site": URL, "write_up": write_up()}
+    (out / "index.html").write_text(env.get_template("index.html").render(ctx, root="", page=""))
+    (out / "write-up.html").write_text(env.get_template("write-up.html").render(ctx, root="", page="write-up.html"))
     (out / "rules").mkdir(exist_ok=True)
     rules = ctx["rules"] + ctx["second"]
     for n, rule in enumerate(rules):
         page = env.get_template("rule.html").render(
-            ctx, root="../", r=rule, later=rule in ctx["second"], prev=rules[n - 1], next=rules[(n + 1) % len(rules)]
-        )
-        (out / "rules" / f"{rule['slug']}.html").write_text(page)
-    return len(rules) + 1
-
-
-def md(text: str) -> str:
-    """Plain text for a Markdown page: log text is full of characters that Markdown would eat."""
-    text = re.sub(r"([\\`*_\[\]<>|~])", r"\\\1", " ".join(str(text).split()))
-    return text.replace("$", "<span>$</span>") if text.count("$") > 1 else text  # GitHub reads $...$ as maths
-
-
-def _lab(r: dict) -> str:
-    total = len(r["caught"]) + len(r["missed"])
-    return f"{len(r['caught'])} of {total}" if total else "no attack to test"
-
-
-def _noise(r: dict, later: bool) -> str:
-    if not r["eligible"]:
-        return "no logs"
-    if later:
-        return f"{r['alerts']:,} on seven machines"
-    return f"{r['tuned']:,} on tuned machines, {r['unseen']:,} on new ones" if r["alerts"] else "0 on seven machines"
-
-
-def rule_pages() -> dict[str, str]:
-    """docs/rules/: one page for each rule that can be read on GitHub, and a list of them."""
-    env = Environment(  # noqa: S701  (Markdown, escaped by md)
-        loader=FileSystemLoader(HERE), undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True
-    )
-    env.filters |= {
-        "n": lambda v: f"{v:,}",
-        "esc": md,
-        "file": lambda p: Path(p).name,
-        "line": lambda v: re.sub(r"\s*\n\s*", "  ", str(v)).strip(),
-    }
-    ctx = context()
-    rules = ctx["rules"] + ctx["second"]
-    by = {r["slug"]: r for r in rules}
-    pages = {"attack-navigator-layer.json": json.dumps(navigator(ctx), indent=2) + "\n"}
-    for n, r in enumerate(rules):
-        later = r in ctx["second"]
-        path = _rule_path(r["slug"])
-        text = env.get_template("rule.md").render(
             ctx,
-            r=r,
-            later=later,
-            lab=_lab(r),
-            noise=_noise(r, later),
-            width=max(map(len, r["example"])),
-            logic=yaml_logic(path.read_text()).rstrip(),
-            draft_logic=yaml_logic(_draft_path(path).read_text()).rstrip(),
-            path=f"../../{path.relative_to(data.ROOT)}",
+            root="../",
+            page=f"rules/{rule['slug']}.html",
+            r=rule,
+            later=rule in ctx["second"],
             prev=rules[n - 1],
             next=rules[(n + 1) % len(rules)],
         )
-        pages[f"{r['slug']}.md"] = re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
-    pages["README.md"] = (
-        env.get_template("rules.md")
-        .render(
-            goals=[
-                (
-                    goal,
-                    [
-                        (r, _lab(r), f"{r['alerts']:,}" if r["eligible"] else "no logs")
-                        for r in (by[slug] for slug in slugs)
-                    ],
-                )
-                for goal, slugs in GOALS.items()
-            ]
-        )
-        .strip()
-        + "\n"
-    )
-    return pages
+        (out / "rules" / f"{rule['slug']}.html").write_text(page)
+    return len(rules) + 2
 
 
 def readme_table(ctx: dict) -> str:
@@ -379,16 +359,16 @@ def readme_table(ctx: dict) -> str:
         silent = "" if r["eligible"] else "no logs"
         techniques = "<br>".join(f"[{t['id']}]({t['url']})" for t in r["techniques"])
         rows.append(
-            f"| [{r['short']}](docs/rules/{r['slug']}.md) | {techniques} | {len(r['caught'])} of {total} | "
+            f"| [{r['short']}](rules/{r['slug']}.yml) | {techniques} | {len(r['caught'])} of {total} | "
             if total
-            else f"| [{r['short']}](docs/rules/{r['slug']}.md) | {techniques} | no attack to test | "
+            else f"| [{r['short']}](rules/{r['slug']}.yml) | {techniques} | no attack to test | "
         )
         rows[-1] += f"{silent or format(r['tuned'], ',')} | {silent or format(r['unseen'], ',')} |"
     return "\n".join(rows)
 
 
 def second_table(ctx: dict) -> str:
-    """The round two table in docs/findings.md."""
+    """The round two table in docs/write-up.md."""
     rows = [
         "| Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |",
         "|---|---|---:|---:|---:|---:|",
@@ -398,7 +378,7 @@ def second_table(ctx: dict) -> str:
         techniques = "<br>".join(f"[{t['id']}]({t['url']})" for t in r["techniques"])
         lab = f"{len(r['caught'])} of {total}" if total else "no attack to test"
         rows.append(
-            f"| [{r['short']}](rules/{r['slug']}.md) | {techniques} | {r['known']['recordings']} | {lab} | "
+            f"| [{r['short']}](../rules/next/{r['slug']}.yml) | {techniques} | {r['known']['recordings']} | {lab} | "
             f"{r['draft']:,} | {r['alerts']:,} |"
         )
     return "\n".join(rows)

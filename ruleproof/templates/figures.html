@@ -1,0 +1,45 @@
+{# The charts. The home page and the write-up share them, and tools/shoot.js takes the pictures for GitHub. #}
+{% macro finding_lsass() %}
+      {% set s = by['lsass-memory-access'].sources %}
+      {% set rest = s[2:] | sum(attribute=1) %}
+      <figure class="bars">
+        <figcaption>LSASS alerts by program, all seven machines</figcaption>
+        <table>
+          {% for who, count in s[:2] + [(s[2:] | length ~ ' other programs', rest)] %}
+          <tr><th scope="row">{{ who }}</th><td><span class="b" style="--v:{{ (count / s[0][1] * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
+          {% endfor %}
+        </table>
+      </figure>
+{% endmacro %}
+
+{% macro two_versions() %}
+      {% set v1 = by['lsass-memory-access'] %}
+      <figure class="bars">
+        <figcaption>False alarms from the LSASS rule</figcaption>
+        <table>
+          {% for name, note, count in [('Version 1', 'three tuning machines', v1.tuned), ('Version 1', 'four new machines', v1.unseen), ('Version 2', 'all seven machines', second[0].alerts)] %}
+          <tr><th scope="row">{{ name }}<small>{{ note }}</small></th><td><span class="b" style="--v:{{ (count / v1.unseen * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
+          {% endfor %}
+        </table>
+      </figure>
+{% endmacro %}
+
+{% macro finding_missed() %}
+      <figure class="exam">
+        <figcaption>One mark for each recording in the second lab</figcaption>
+        <ul>
+        {% for group, items in exam | groupby(attribute='techniques.0') %}
+          <li><span>{{ attack.techniques[group].name if group != 'T1003.001' else 'LSASS memory' }}</span><span class="dots">{% for i in items | sort(attribute='caught_by', reverse=true) %}<i class="{{ 'yes' if i.caught_by else 'no' }}" data-tip="{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}"><span class="vh">{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}</span></i>{% endfor %}</span></li>
+        {% endfor %}
+        </ul>
+        <ul class="key"><li><i class="yes"></i>Caught</li><li><i class="no"></i>Missed</li></ul>
+      </figure>
+{% endmacro %}
+
+{% macro coverage_chart() %}
+    <dl class="cover">
+    {% for tactic in coverage %}
+      <div><dt>{{ tactic.name }}</dt><dd>{% for c in tactic.cells %}<a class="{{ 'full' if c.total and c.caught == c.total else 'some' if c.total else 'open' }}" href="rules/{{ c.rules[0].slug }}.html"><b>{{ c.name }}</b><span>{{ c.id }}</span><span>{% if c.total %}{{ c.caught }} of {{ c.total }}{% else %}first lab only{% endif %}</span></a>{% endfor %}</dd></div>
+    {% endfor %}
+    </dl>
+{% endmacro %}

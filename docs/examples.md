@@ -143,4 +143,4 @@ The request goes in through `ntdll.dll` and asks for `0x1410`, just like some or
 
 **The trade.** [Version 1](../rules/lsass-memory-access.yml) of the rule catches this one. It also raised 6,250 alerts on seven normal machines. [Version 2](../rules/next/lsass-memory-access-v2.yml) raised 2 on the same machines, and pays for it with misses like this.
 
-**What would catch it.** Something other than LSASS access. [WinTrace](findings.md#compared-with-my-earlier-tool), an earlier project of mine, also notices the odd logon that this tool creates a moment before (record 329918).
+**What would catch it.** Something other than LSASS access. [WinTrace](write-up.md#compared-with-my-earlier-tool), an earlier project of mine, also notices the odd logon that this tool creates a moment before (record 329918).

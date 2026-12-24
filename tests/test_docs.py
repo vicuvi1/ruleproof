@@ -6,24 +6,16 @@ import pytest
 
 from ruleproof import cli, data, site
 
-RULE_PAGES = sorted(f"docs/rules/{p.name}" for p in (data.ROOT / "docs" / "rules").glob("*.md"))
-PAGES = ["README.md", "docs/examples.md", "docs/findings.md", "lab/README.md", *RULE_PAGES]
+PAGES = ["README.md", "docs/examples.md", "docs/write-up.md", "lab/README.md"]
 
 
 def read(name):
     return (data.ROOT / name).read_text()
 
 
-@pytest.mark.parametrize("name", ["README.md", "docs/findings.md"])
+@pytest.mark.parametrize("name", ["README.md", "docs/write-up.md"])
 def test_tables_are_up_to_date(name):
     assert site.with_table(read(name)) == read(name), "run `ruleproof convert`"
-
-
-def test_rule_pages_are_up_to_date():
-    saved = {p.name: p.read_text() for p in (data.ROOT / "docs" / "rules").iterdir()}
-    assert saved == site.rule_pages(), "run `ruleproof convert`"
-    assert len(saved) == len(site.ORDER + site.SECOND) + 2
-    assert sorted(slug for slugs in site.GOALS.values() for slug in slugs) == sorted(site.ORDER + site.SECOND)
 
 
 def test_numbers_in_the_text_match_the_results():
@@ -32,6 +24,7 @@ def test_numbers_in_the_text_match_the_results():
     top = [count for _, count in lsass["sources"][:2]]
     missed = len(ctx["exam"]) - ctx["caught"]
     never = [t for tactic in ctx["coverage"] for t in tactic["cells"] if not t["total"]]
+    remote = sum(not i["caught_by"] and {"T1047", "T1021.002"} & set(i["techniques"]) != set() for i in ctx["exam"])
     newer = wintrace["rules"][second["slug"]]
     facts = {
         "README.md": [
@@ -43,12 +36,23 @@ def test_numbers_in_the_text_match_the_results():
             f"had raised {lsass['tuned']} alerts before. On the new machines it raised {lsass['unseen']:,}",
             f"It raised {second['alerts']} alerts on the same machines",
         ],
-        "docs/findings.md": [
-            f"raised {lsass['tuned']} alerts on the machines I tuned on. On four new machines it raised {lsass['unseen']:,}",
+        "docs/write-up.md": [
+            f"caught {ctx['caught']} of {len(ctx['exam'])}. |",
+            f"from {ctx['draft_tuned']:,} to {ctx['tuned']} on three normal machines",
+            f"one rule raised {lsass['unseen']:,}",
+            f"Version 2 raised {second['alerts']} false alarms on all seven",
+            f"for all {len(ctx['elastic']['rules'])} rules",
+            f"| {ctx['recordings']} recordings | Writing",
+            f"| {ctx['events']['tuning']:,} events | Tuning",
+            f"| {ctx['events']['unseen']:,} events | Testing",
+            f"| {ctx['holdout']['recordings']} recordings | Testing",
+            f"raised {lsass['tuned']} alerts on the machines I tuned on",
+            f"This one rule raised {lsass['unseen']:,} alerts",
             f"Process Explorer caused {top[0]:,} LSASS alerts, an Avast installer {top[1]:,}",
             f"caused {sum(top) / lsass['alerts']:.0%} of the alerts",
             f"{ctx['by']['uac-bypass-registry-hijack']['draft']:,} false alarms",
             f"{ctx['caught']} are filled and {missed} are empty",
+            f"{ {11: 'Eleven'}[remote] } of the {missed} misses are remote execution",
             f"raised {sum(second['known']['other_matches'].values())} alerts outside",
             f"{len(ctx['attack']['techniques'])} techniques.",
             f"{ {7: 'Seven'}[len(never)] } techniques were only tested in the first lab",
@@ -90,7 +94,14 @@ def test_links_and_pictures_work(name):
 
 
 def test_no_picture_is_left_over():
-    used = set(re.findall(r"images/([\w/-]+\.\w+)", "".join(map(read, PAGES))))
-    folder = data.ROOT / "docs" / "images"
-    saved = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+    used = set(re.findall(r"images/([\w-]+\.\w+)", "".join(map(read, PAGES))))
+    saved = {p.name for p in (data.ROOT / "docs" / "images").iterdir()}
     assert saved - used == {"social-preview.png"}
+
+
+def test_the_write_up_page_has_every_section_and_chart():
+    page = site.write_up()
+    assert [p["figure"] for p in page["parts"] if p["figure"]] == list(site.FIGURES.values())
+    html = "".join(p.get("html", "") for p in page["parts"])
+    assert html.count("<h2") == len(page["sections"]) == read("docs/write-up.md").count("\n## ")
+    assert "<picture" not in html and 'href="../' not in html

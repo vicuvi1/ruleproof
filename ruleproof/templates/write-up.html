@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "figures.html" as figures with context %}
+{% block title %}{{ write_up.title }} - RuleProof{% endblock %}
+{% block description %}{{ write_up.intro }}{% endblock %}
+{% block main %}
+<section class="hero small">
+  <div class="wrap">
+    <h1>{{ write_up.title }}</h1>
+    <p class="big">{{ write_up.intro }}</p>
+    <p>By <a href="https://github.com/vicuvi1">Victor Barbuta</a>. About {{ (write_up.words / 220) | round | int }} minutes to read.</p>
+  </div>
+</section>
+<div class="wrap story">
+  <nav class="toc" aria-label="In this write-up"><ol>{% for s in write_up.sections %}<li><a href="#{{ s.id }}">{{ s.name }}</a></li>{% endfor %}</ol></nav>
+  <article>
+  {% for part in write_up.parts %}
+    {% if part.figure %}<div class="shown">{{ figures[part.figure]() }}<p class="says">{{ part.caption }}</p></div>
+    {% else %}{{ part.html }}{% endif %}
+  {% endfor %}
+    <p class="acts"><a class="act" href="{{ repo }}">View the code</a><a class="act line" href="index.html#results">See all results</a></p>
+  </article>
+</div>
+{% endblock %}

@@ -19,6 +19,7 @@ dependencies = [
   "pysigma-pipeline-windows==3.1.0",
   "PyYAML==6.0.5",
   "Jinja2==3.1.6",
+  "markdown-it-py==4.0.0",
 ]
 
 [project.optional-dependencies]

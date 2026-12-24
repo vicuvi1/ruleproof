@@ -8,7 +8,7 @@
     <h1>{{ r.short }}</h1>
     <p class="big">{{ r.case.plain }}</p>
     {% if later %}<p>Written in round two, after the locked test.</p>{% endif %}
-    {% if r.slug == 'lsass-memory-access' %}<p>This is the locked version that failed. <a href="lsass-memory-access-v2.html">Version 2 fixes it</a>.</p>{% endif %}
+    {% if r.slug == 'lsass-memory-access' %}<p>This is the locked version that failed. <a href="lsass-memory-access-v2.html">See version 2</a>.</p>{% endif %}
     <p class="tech">{% for t in r.techniques %}<a href="{{ t.url }}">{{ t.id }} {{ t.name }}</a>{% endfor %}<span>Severity: {{ r.level }}</span></p>
   </div>
 </section>

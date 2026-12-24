@@ -2,9 +2,7 @@
 
 **RuleProof tests Windows detection rules on recorded attacks and on normal computers, so a security team can see what each rule catches, what it misses, and how often it raises a false alarm.**
 
-[![Result of the automatic tests on the main branch](https://github.com/vicuvi1/ruleproof/actions/workflows/test.yml/badge.svg)](https://github.com/vicuvi1/ruleproof/actions/workflows/test.yml)
-
-**[The 16 rules](docs/rules/README.md)** | **[Four examples](docs/examples.md)** | **[What testing taught me](docs/findings.md)** | **[Run it](#run-it-yourself)**
+[Website](https://vicuvi1.github.io/ruleproof/) | [Write-up](docs/write-up.md) | [Four examples](docs/examples.md) | [Run it](#run-it-yourself)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/results-phone.png">
@@ -18,7 +16,7 @@
 - **The rules find real attack techniques.** They run on 278 public attack recordings, down to the exact log record. If a rule misses one it should find, the build fails.
 - **Tuning worked.** On three normal machines, the rules went from 1,802 alerts to 5.
 - **The queries work in a real SIEM.** In Elasticsearch, every rule returned exactly the same events as my own test engine, out of 339,711.
-- **The weakness:** I locked the rules and tried them on data they had never seen. They caught 17 of 29 attacks, and one rule raised 6,246 alerts. I kept that result and wrote [a better version](docs/findings.md#5-fixing-the-rule-that-broke).
+- **The weakness:** I locked the rules and tried them on data they had never seen. They caught 17 of 29 attacks, and one rule raised 6,246 alerts. I kept that result and wrote [a better version](docs/write-up.md#fixing-the-rule-that-broke).
 
 ## One attack, from log to action
 
@@ -49,18 +47,16 @@ LM_wmiexec_impacket_sysmon_whoami.evtx, 3 matching events
 3 alerts in 1 file, 7 events read
 ```
 
-**The evidence.** Read the `CommandLine`. It runs a command quietly and writes the answer to a shared folder on the same computer, where the attacker picks it up. The rule looks for that pattern, and nothing on the normal machines did this.
-
-The same rule also runs in Elasticsearch, converted to [this query](queries/elasticsearch/impacket-remote-exec.lucene). This is what it finds in Kibana, the search screen of Elasticsearch:
+**The evidence.** Read the `CommandLine`. It runs a command quietly and writes the answer to a shared folder on the same computer, where the attacker picks it up. The rule looks for that pattern, and nothing on the normal machines did this. Here is the same rule running in Kibana, the search screen of Elasticsearch:
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/kibana-phone.png">
-  <img src="docs/images/kibana.png" alt="Kibana with nine matching events. The suspicious command lines are highlighted in yellow.">
+  <img src="docs/images/kibana.png" alt="Kibana with the converted query and nine matching events. The suspicious command lines are highlighted in yellow.">
 </picture>
 
 *Nine events from three recordings. My own test engine finds the same nine.*
 
-**What to do next.** Follow the four steps in the output. Find where the logon came from, treat the account as stolen, and search the other computers for the same pattern. [The page for this rule](docs/rules/impacket-remote-exec.md) also explains how an attacker could avoid it:
+**What to do next.** Follow the four steps in the output. Find where the logon came from, treat the account as stolen, and search the other computers for the same pattern. Every rule has a page with its alert, its first steps, and how an attacker could avoid it:
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/rule-page-phone-dark.png">
@@ -71,21 +67,34 @@ The same rule also runs in Elasticsearch, converted to [this query](queries/elas
 
 *The yellow marks show which part of the log gave the attack away.*
 
-**Keep reading:** [all 16 rule pages](docs/rules/README.md), or [four more examples](docs/examples.md), including a false alarm and an attack it misses.
+There are [four more examples](docs/examples.md), including a false alarm and an attack it misses.
 
-## The story behind it
+## Two-minute walkthrough
 
-Writing a detection rule is easy. Knowing whether it works is hard, so I built a way to measure it.
+> Writing a detection rule is easy. Knowing whether it works is hard, so I built a way to measure it, with the help of an AI assistant.
+>
+> I wrote 12 rules in Sigma, a format that converts to many SIEMs. For each one I read public recordings of attacks and wrote down the exact log records it has to find. If I change a rule and it loses one of them, the build fails.
+>
+> Then I measured false alarms. My first drafts raised 1,802 alerts on three normal machines. I read what caused them and got that down to 5.
+>
+> The part I am most proud of is the part that failed. I locked the rules, so I could not adjust them any more, and tested them on four new machines and a second attack lab. My rule for password theft from LSASS had raised 4 alerts before. On the new machines it raised 6,246. Two harmless programs caused almost all of them: Process Explorer and an Avast installer.
+>
+> I kept that result, and then wrote version 2. Version 1 trusted certain folders. Version 2 looks at how a program asks for the memory. It raised 2 alerts on the same machines and still caught all six LSASS attacks in the second lab. It is not perfect. It misses four recordings that version 1 caught, and PowerShell remoting can set it off.
+>
+> What I took from it: a rule that is quiet on the logs you tuned with has not been tested yet.
 
-**First, does it catch the attack?** I wrote 12 rules in Sigma, a format that converts to many SIEMs. For each one I read public recordings of attacks and wrote down the exact log records it has to find. If I change a rule and it loses one of them, the build fails.
+The full story, with the charts, is in the [write-up](docs/write-up.md).
 
-**Then, how often is it wrong?** My first drafts raised 1,802 alerts on three normal machines. I read what caused them and got that down to 5.
+## Skills used, and where to see them
 
-**Then I tried to break it.** I locked the rules, so I could not adjust them any more, and tested them on four new machines and a second attack lab. My rule for password theft from LSASS had raised 4 alerts before. On the new machines it raised 6,246. Two harmless programs caused almost all of them: Process Explorer and an Avast installer.
-
-**I kept that result, and then wrote version 2.** Version 1 trusted certain folders. Version 2 looks at how a program asks for the memory. It raised 2 alerts on the same machines and still caught all six LSASS attacks in the second lab. It is not perfect. It misses four recordings that version 1 caught, and PowerShell remoting can set it off.
-
-> A rule that is quiet on the logs you tuned with has not been tested yet.
+| Skill | Evidence |
+|---|---|
+| Detection engineering | [16 Sigma rules](rules), each with its first draft kept for comparison |
+| Log analysis | [Evidence files](cases) that name the exact Sysmon and Security records |
+| Alert triage | [First steps for an analyst](https://vicuvi1.github.io/ruleproof/rules/impacket-remote-exec.html#triage), and ways around the rule, for every rule |
+| SIEM | [Every query run in Elasticsearch](results/elastic.json) and compared with a second engine |
+| Automation | [Tests on GitHub Actions](https://github.com/vicuvi1/ruleproof/actions) that stop a change if a rule loses an attack or gets noisier |
+| Reporting | [A write-up](docs/write-up.md) in plain language, with the failures included |
 
 ## Run it yourself
 
@@ -103,24 +112,21 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` command. Antivi
 
 *Why the exact record numbers matter: one word makes a rule too strict, and the test names the three records it lost.*
 
-| Command | What it does |
-|---|---|
-| `ruleproof scan file.evtx` | Runs the rules on your own Windows logs |
-| `ruleproof holdout` | Scores the rules on the second attack lab |
-| `ruleproof next` | Scores the four newer rules |
-| `ruleproof measure --all` | Counts alerts on all seven normal machines. Run `ruleproof fetch --all` first (620 MB to download, 9 GB on disk) |
-| `ruleproof elastic` | Compares with Elasticsearch. Run `docker compose up -d` first |
-| `ruleproof wintrace` | Compares with [WinTrace](https://github.com/vicuvi1/wintrace), my earlier tool. Needs Node.js |
-| `ruleproof lab` | Checks attacks you recorded in [your own lab](lab/README.md) |
-| `ruleproof site` | Builds all of this as a website on your computer. Then run `python -m http.server -d _site` and open `localhost:8000` |
-
-On 4 cores most of these take under 20 seconds. `measure --all` and `elastic` take one to two minutes.
+| Command | What it does | Time on 4 cores |
+|---|---|---|
+| `ruleproof scan file.evtx` | Runs the rules on your own Windows logs | under 20 seconds |
+| `ruleproof holdout` | Scores the rules on the second attack lab | under 20 seconds |
+| `ruleproof next` | Scores the four newer rules | under 20 seconds |
+| `ruleproof measure --all` | Counts alerts on all seven normal machines. Run `ruleproof fetch --all` first: 620 MB to download, 9 GB on disk | 1 minute |
+| `ruleproof elastic` | Compares with Elasticsearch. Run `docker compose up -d` first | 1 to 2 minutes |
+| `ruleproof wintrace` | Compares with [WinTrace](https://github.com/vicuvi1/wintrace), my earlier tool. Needs Node.js | under 20 seconds |
+| `ruleproof lab` | Checks attacks you recorded in [your own lab](lab/README.md) | under 20 seconds |
 
 ## How it works
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/architecture-phone.png">
-  <img src="docs/images/architecture.png" alt="Diagram. Recordings from two attack labs and seven normal machines go to 16 Sigma rules, each with a file of expected records. The rules run in a Python test engine and in Elasticsearch, which must return the same events. The build fails if a rule loses an attack, matches something new or gets noisier. The results feed the rule pages and tables.">
+  <img src="docs/images/architecture.png" alt="Diagram. Recordings from two attack labs and seven normal machines go to 16 Sigma rules, each with a file of expected records. The rules run in a Python test engine and in Elasticsearch, which must return the same events. The build fails if a rule loses an attack, matches something new or gets noisier. The results feed the website and tables.">
 </picture>
 
 *Every rule runs in two engines. If they disagree, the build fails.*
@@ -130,8 +136,8 @@ On 4 cores most of these take under 20 seconds. `measure --all` and `elastic` ta
 | [`rules/`](rules) | The 12 locked rules, their first drafts, and four newer rules in `rules/next/` |
 | [`cases/`](cases) | For each rule: the records it must find, known misses and first steps |
 | [`queries/`](queries) | The rules converted for Elasticsearch, Splunk and Microsoft |
-| [`results/`](results) | The measured numbers behind every table and picture |
-| [`docs/`](docs) | A page for each rule, the examples and the findings |
+| [`results/`](results) | The measured numbers behind the website and these tables |
+| [`docs/`](docs) | The write-up, examples and pictures |
 | [`lab/`](lab) | How to record your own attacks in a virtual machine |
 
 ## Results for the 12 locked rules
@@ -139,21 +145,21 @@ On 4 cores most of these take under 20 seconds. `measure --all` and `elastic` ta
 <!-- rules -->
 | Rule | ATT&CK | Second lab | Alerts, tuned machines | Alerts, new machines |
 |---|---|---:|---:|---:|
-| [LSASS memory access](docs/rules/lsass-memory-access.md) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 6 of 6 | 4 | 6,246 |
-| [Memory dump with trusted tools](docs/rules/lolbin-memory-dump.md) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 1 of 1 | 0 | 0 |
-| [DCSync](docs/rules/dcsync.md) | [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | 2 of 2 | no logs | no logs |
-| [Event log cleared](docs/rules/event-log-cleared.md) | [T1685.005](https://attack.mitre.org/techniques/T1685/005/) | no attack to test | 1 | 7 |
-| [Trusted program runs a script](docs/rules/script-proxy-execution.md) | [T1218.005](https://attack.mitre.org/techniques/T1218/005/)<br>[T1218.010](https://attack.mitre.org/techniques/T1218/010/)<br>[T1218.011](https://attack.mitre.org/techniques/T1218/011/)<br>[T1220](https://attack.mitre.org/techniques/T1220/) | 4 of 6 | 0 | 0 |
-| [UAC bypass via registry](docs/rules/uac-bypass-registry-hijack.md) | [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 1 of 1 | 0 | 0 |
-| [windir override](docs/rules/user-environment-hijack.md) | [T1548.002](https://attack.mitre.org/techniques/T1548/002/)<br>[T1574.007](https://attack.mitre.org/techniques/T1574/007/) | no attack to test | 0 | 0 |
-| [Service runs a shell](docs/rules/service-runs-shell.md) | [T1543.003](https://attack.mitre.org/techniques/T1543/003/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 4 of 6 | 0 | 0 |
-| [WMI persistence](docs/rules/wmi-event-subscription.md) | [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 2 of 2 | no logs | no logs |
-| [Hidden local account](docs/rules/hidden-local-account.md) | [T1136.001](https://attack.mitre.org/techniques/T1136/001/)<br>[T1564.002](https://attack.mitre.org/techniques/T1564/002/) | no attack to test | 0 | 1 |
-| [Impacket remote execution](docs/rules/impacket-remote-exec.md) | [T1047](https://attack.mitre.org/techniques/T1047/)<br>[T1021.002](https://attack.mitre.org/techniques/T1021/002/) | no attack to test | 0 | 0 |
-| [Web or SQL server starts a shell](docs/rules/server-process-spawns-shell.md) | [T1505.003](https://attack.mitre.org/techniques/T1505/003/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | 1 of 1 | 0 | 0 |
+| [LSASS memory access](rules/lsass-memory-access.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 6 of 6 | 4 | 6,246 |
+| [Memory dump with trusted tools](rules/lolbin-memory-dump.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 1 of 1 | 0 | 0 |
+| [DCSync](rules/dcsync.yml) | [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | 2 of 2 | no logs | no logs |
+| [Event log cleared](rules/event-log-cleared.yml) | [T1685.005](https://attack.mitre.org/techniques/T1685/005/) | no attack to test | 1 | 7 |
+| [Trusted program runs a script](rules/script-proxy-execution.yml) | [T1218.005](https://attack.mitre.org/techniques/T1218/005/)<br>[T1218.010](https://attack.mitre.org/techniques/T1218/010/)<br>[T1218.011](https://attack.mitre.org/techniques/T1218/011/)<br>[T1220](https://attack.mitre.org/techniques/T1220/) | 4 of 6 | 0 | 0 |
+| [UAC bypass via registry](rules/uac-bypass-registry-hijack.yml) | [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 1 of 1 | 0 | 0 |
+| [windir override](rules/user-environment-hijack.yml) | [T1548.002](https://attack.mitre.org/techniques/T1548/002/)<br>[T1574.007](https://attack.mitre.org/techniques/T1574/007/) | no attack to test | 0 | 0 |
+| [Service runs a shell](rules/service-runs-shell.yml) | [T1543.003](https://attack.mitre.org/techniques/T1543/003/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 4 of 6 | 0 | 0 |
+| [WMI persistence](rules/wmi-event-subscription.yml) | [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 2 of 2 | no logs | no logs |
+| [Hidden local account](rules/hidden-local-account.yml) | [T1136.001](https://attack.mitre.org/techniques/T1136/001/)<br>[T1564.002](https://attack.mitre.org/techniques/T1564/002/) | no attack to test | 0 | 1 |
+| [Impacket remote execution](rules/impacket-remote-exec.yml) | [T1047](https://attack.mitre.org/techniques/T1047/)<br>[T1021.002](https://attack.mitre.org/techniques/T1021/002/) | no attack to test | 0 | 0 |
+| [Web or SQL server starts a shell](rules/server-process-spawns-shell.yml) | [T1505.003](https://attack.mitre.org/techniques/T1505/003/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | 1 of 1 | 0 | 0 |
 <!-- /rules -->
 
-"Second lab" counts the attacks each rule was made to find, as I judged them. The 17 of 29 above is stricter. It uses the lab's own ATT&CK labels, so it also counts attacks no rule of mine was built for. The four newer rules are in [the findings](docs/findings.md#5-fixing-the-rule-that-broke).
+"Second lab" counts the attacks each rule was made to find, as I judged them. The 17 of 29 above is stricter. It uses the lab's own ATT&CK labels, so it also counts attacks no rule of mine was built for. The four newer rules are in [the write-up](docs/write-up.md#fixing-the-rule-that-broke).
 
 ## What this does not prove
 

@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 {% from "event.html" import event, matrix %}
-{% block title %}RuleProof: 12 detection rules and the evidence behind them{% endblock %}
-{% block description %}Windows detection rules tested on real recorded attacks and {{ events.clean | n }} events from normal machines, with the failures left in.{% endblock %}
+{% import "figures.html" as figures with context %}
+{% block title %}RuleProof: Windows detection rules, tested on recorded attacks{% endblock %}
+{% block description %}12 Windows detection rules tested on recorded attacks and {{ events.clean | n }} events from normal machines. What each one catches, misses and gets wrong.{% endblock %}
 {% block main %}
 <section class="hero">
   <div class="wrap">
-    <h1>12 detection rules, tested until one of them broke</h1>
-    <div class="lede">
-      <p>Each rule looks for a real attack on Windows. I tuned them on three normal machines until only {{ tuned }} alerts were left, down from {{ draft_tuned | n }}.</p>
-      <p>Then I locked the rules and ran them on four machines and a second attack lab they had never seen. Most held up. The LSASS rule raised {{ by['lsass-memory-access'].unseen | n }} alerts, and that result is here too.</p>
+    <div class="intro">
+      <h1>12 Windows detection rules, tested on recorded attacks until one broke</h1>
+      <div class="lede">
+        <p>A detection rule watches computer logs and raises an alert when it sees an attack. I tuned mine from {{ draft_tuned | n }} false alarms down to {{ tuned }}, then tried them on machines and attacks they had never seen. One rule raised {{ by['lsass-memory-access'].unseen | n }} false alarms. I kept that result, then wrote a better version.</p>
+        <p class="acts"><a class="act" href="write-up.html">Read the write-up</a><a class="act line" href="{{ repo }}">View the code</a></p>
+      </div>
     </div>
     <div id="results">{{ matrix(rules, machines, true) }}</div>
   </div>
@@ -26,105 +29,49 @@
   {{ event(r.example, r.case.example.highlight, r.case.example.recording) }}
 </section>
 
-<section class="findings" id="findings">
-  <div class="wrap">
-    <h2>What testing showed that writing could not</h2>
-
-    <article class="finding">
-      <div class="prose">
-        <h3>The rule that broke</h3>
-        <p>Reading the memory of LSASS is how attackers steal passwords. My rule for it was quiet on the tuning machines, with {{ by['lsass-memory-access'].tuned }} alerts. On the unseen ones it raised {{ by['lsass-memory-access'].unseen | n }}.</p>
-        <p>Two harmless programs caused almost all of them. They were Process Explorer and an Avast installer. Neither had raised an alert on my tuning machines.</p>
-        <p>I did not quietly fix the rule afterwards, because then the test would mean nothing. The locked result stays, and <a href="#round-two">version 2 came later</a>.</p>
-      </div>
-      {% set s = by['lsass-memory-access'].sources %}
-      {% set rest = s[2:] | sum(attribute=1) %}
-      <figure class="bars">
-        <figcaption>LSASS alerts by program, all seven machines</figcaption>
-        <table>
-          {% for who, count in s[:2] + [(s[2:] | length ~ ' other programs', rest)] %}
-          <tr><th scope="row">{{ who }}</th><td><span class="b" style="--v:{{ (count / s[0][1] * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
-          {% endfor %}
-        </table>
-      </figure>
-    </article>
-
-    <article class="finding">
-      <div class="prose">
-        <h3>{{ by['uac-bypass-registry-hijack'].draft | n }} false alerts, then none</h3>
-        <p>Some attacks change which program Windows opens for a link type, so that it runs as administrator. The obvious rule watches for that registry change.</p>
-        <p>But every normal program does the same when it registers a file type. The final rule looks only in the user’s own settings, and only at keys known to be abused. It has not raised a false alert on any of the seven machines, and it catches two attacks that the noisy draft missed.</p>
-        <p><a class="go" href="rules/uac-bypass-registry-hijack.html">Compare the draft with the final rule</a></p>
-      </div>
-      <figure class="bars">
-        <figcaption>Alerts on seven normal machines, draft and final</figcaption>
-        <table class="pairs">
-          <tr><td></td><th scope="col">Draft</th><th scope="col">Final</th></tr>
-          {% for r in rules | sort(attribute='draft', reverse=true) if r.draft or r.alerts %}
-          <tr><th scope="row">{{ r.short }}</th><td>{{ r.draft | n }}</td><td>{{ r.alerts | n }}</td></tr>
-          {% endfor %}
-        </table>
-      </figure>
-    </article>
-
-    <article class="finding">
-      <div class="prose">
-        <h3>Zero alerts can mean zero logs</h3>
-        <p>The DCSync and WMI rules never raised a false alert. That sounds perfect, until you count the events they could have looked at: none. These seven machines never recorded that kind of event.</p>
-        <p>So the table marks them as untested instead of perfect. In a real SOC this is a rule everyone believes in while its log source is switched off.</p>
-      </div>
-      <figure class="bars">
-        <figcaption>Events each rule could check on normal machines</figcaption>
-        <table class="pairs">
-          {% for r in rules | sort(attribute='eligible') if r.slug in ('dcsync', 'wmi-event-subscription', 'server-process-spawns-shell', 'script-proxy-execution', 'lsass-memory-access') %}
-          <tr><th scope="row">{{ r.short }}</th><td>{{ r.eligible | n }}</td></tr>
-          {% endfor %}
-        </table>
-      </figure>
-    </article>
-
-    <article class="finding">
-      <div class="prose">
-        <h3>A query that looks right and never works</h3>
-        <p>The rules are written once and converted for each SIEM. For Microsoft Defender, the converter produced a query for the UAC rule with no error or warning.</p>
-        <p>It can never match. In that language <code>=~</code> means “equals”, so the star is an ordinary character and no registry key contains one. My converter now rejects queries like this. {{ rules | selectattr('kql.status', 'equalto', 'converted') | list | length }} of the 12 rules now have a usable Microsoft version, and the others say why not.</p>
-      </div>
-      <figure class="code"><figcaption>The query that was rejected</figcaption><pre><code>RegistryKey =~ <mark>"HKEY_USERS*"</mark></code></pre></figure>
-    </article>
-
-    <article class="finding">
-      <div class="prose">
-        <h3>{{ exam | length - caught }} attacks got past</h3>
-        <p>The second lab labels its own recordings with MITRE ATT&amp;CK techniques. I used those labels as the exam: {{ exam | length }} recordings carry a technique one of my rules claims, and {{ caught }} were caught.</p>
-        <p>Eleven of the misses are remote execution. My rule for that detects one toolkit, Impacket, and this lab used Empire and Covenant. Having a rule for a technique is not the same as covering it.</p>
-      </div>
-      <figure class="exam">
-        <figcaption>One mark for each recording</figcaption>
-        <ul>
-        {% for group, items in exam | groupby(attribute='techniques.0') %}
-          <li><span>{{ attack.techniques[group].name if group != 'T1003.001' else 'LSASS memory' }}</span><span class="dots">{% for i in items | sort(attribute='caught_by', reverse=true) %}<i class="{{ 'yes' if i.caught_by else 'no' }}" data-tip="{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}"><span class="vh">{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}</span></i>{% endfor %}</span></li>
-        {% endfor %}
-        </ul>
-        <ul class="key"><li><i class="yes"></i>Caught</li><li><i class="no"></i>Missed</li></ul>
-      </figure>
-    </article>
+<section class="tint" id="broke">
+  <div class="wrap split">
+    <div class="prose">
+      <h2>The rule that broke, and the fix</h2>
+      <p>Attackers steal passwords by reading the memory of a Windows process called LSASS. My rule for this was quiet on the machines I tuned on. On four new ones, Process Explorer and an Avast installer set it off thousands of times.</p>
+      <p>Version 2 looks at how a program asks for the memory, not at where the program is stored. It still caught {{ second[0].caught | length }} of {{ second[0].caught | length + second[0].missed | length }} password theft attacks in the second lab.</p>
+      <p>It is not free. It misses four recordings that version 1 caught, and it has not had a fair test on new machines yet.</p>
+      <p><a class="go" href="write-up.html#the-rule-that-broke">Read how I found the cause</a></p>
+    </div>
+    {{ figures.two_versions() }}
   </div>
 </section>
 
-<section class="wrap" id="round-two">
-  {% set v2 = second[0] %}
-  <h2>Round two: fix what broke</h2>
-  <div class="split">
-    <div class="prose">
-      <p>After the locked test I wrote version 2 of the LSASS rule. Version 1 trusted certain folders. Version 2 trusts nobody by name. It looks at how a program asked for the memory.</p>
-      <p>Alerts on the seven normal machines went from {{ v2.draft | n }} to {{ v2.alerts }}. It still catches {{ v2.caught | length }} of {{ v2.caught | length + v2.missed | length }} password theft attacks in the second lab, which was not used to write it.</p>
+<section class="wrap" id="lessons">
+  <h2>Three things I would check in any rule set</h2>
+  <div class="thirds">
+    <div>
+      <h3>Zero alerts can mean zero logs</h3>
+      <p>Two of my rules never raised a false alarm, because the machines never recorded the events they read. They are marked as untested, not as perfect.</p>
+      <p><a class="go" href="write-up.html#zero-alerts-can-mean-zero-logs">The DCSync rule</a></p>
     </div>
-    <div class="prose">
-      <p>Three new rules came with it, for scheduled tasks, PsExec and BITS jobs.</p>
-      <p>This round is a weaker test than the first one. I had already seen all seven normal machines, so only the second lab is new data here. Version 2 also misses four recordings in the first lab that version 1 caught. In the second lab it also raised 16 alerts outside those six attacks, mostly from PowerShell remoting and an Azure log collector.</p>
+    <div>
+      <h3>A noisy rule can also miss more</h3>
+      <p>One draft raised {{ by['uac-bypass-registry-hijack'].draft | n }} false alarms and still missed two attacks. The narrower final rule raised none and found both.</p>
+      <p><a class="go" href="write-up.html#a-noisy-rule-can-also-miss-more">The UAC bypass rule</a></p>
+    </div>
+    <div>
+      <h3>A rule is not coverage</h3>
+      <p>The rules caught {{ caught }} of {{ exam | length }} attacks in the second lab. Eleven of the {{ exam | length - caught }} misses were remote execution with toolkits my rule does not know.</p>
+      <p><a class="go" href="write-up.html#what-still-gets-past">What still gets past</a></p>
     </div>
   </div>
-  {{ matrix(second, machines, true, true) }}
+</section>
+
+<section class="wrap ruled" id="method">
+  <h2>How the test works</h2>
+  <ol class="steps">
+    <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
+    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. I looked at which programs caused the alerts.</p></li>
+    <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
+    <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
+    <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. They are stored with the field names that Elastic’s own log shipper uses. Every rule returns exactly the same events there.</p></li>
+  </ol>
 </section>
 
 <section class="tint" id="coverage">
@@ -134,43 +81,21 @@
       <p class="prose">MITRE ATT&amp;CK is the common list of attack techniques. These 16 rules touch {{ attack.techniques | length }} of them. The numbers show how many of the second lab’s recordings of each technique were caught.</p>
       <p class="prose">A filled box does not mean a technique is covered. The rules for remote execution show why. There are no rules at all for discovery, collection, command and control, exfiltration or impact.</p>
     </div>
-    <dl class="cover">
-    {% for tactic in coverage %}
-      <div><dt>{{ tactic.name }}</dt><dd>{% for c in tactic.cells %}<a class="{{ 'full' if c.total and c.caught == c.total else 'some' if c.total else 'open' }}" href="rules/{{ c.rules[0].slug }}.html"><b>{{ c.name }}</b><span>{{ c.id }}</span><span>{% if c.total %}{{ c.caught }} of {{ c.total }}{% else %}first lab only{% endif %}</span></a>{% endfor %}</dd></div>
-    {% endfor %}
-    </dl>
+    {{ figures.coverage_chart() }}
     <p><a class="go" href="attack-navigator-layer.json" download>Download this as an ATT&amp;CK Navigator layer</a></p>
   </div>
 </section>
 
-<section class="wrap split" id="wintrace">
-  <div class="prose">
-    <h2>Compared with my earlier tool</h2>
-    <p><a href="https://github.com/vicuvi1/wintrace">WinTrace</a> is a Windows log tool I built before this. I ran it on the same {{ wintrace.recordings }} recordings. Both raised an alert in {{ wintrace.both }}, only RuleProof in {{ wintrace.only_ruleproof }}, and only WinTrace in {{ wintrace.only_wintrace }}.</p>
-    <p>WinTrace notices things no rule here looks for, such as programs added to startup and logons with a stolen password hash. It also alerts on {{ wintrace.rules['lsass-memory-access-v2'].wintrace }} of the {{ wintrace.rules['lsass-memory-access-v2'].recordings }} LSASS recordings, more than version 2 does.</p>
-    <p>The comparison is not neutral. I wrote these rules while looking at these recordings, which helps RuleProof. Any WinTrace alert counts as a hit, whatever it is about, which helps WinTrace. I did not measure its false alarms.</p>
-  </div>
-  <figure class="bars">
-    <figcaption>Recordings of each behaviour in which the tool raised an alert</figcaption>
-    <table class="pairs three">
-      <tr><td></td><th scope="col">Total</th><th scope="col">RuleProof</th><th scope="col">WinTrace</th></tr>
-      {% for r in rules + second if r.slug in wintrace.rules %}
-      {% set w = wintrace.rules[r.slug] %}
-      <tr><th scope="row">{{ r.short }}</th><td>{{ w.recordings }}</td><td>{{ w.ruleproof }}</td><td>{{ w.wintrace }}</td></tr>
-      {% endfor %}
-    </table>
-  </figure>
-</section>
-
-<section class="wrap" id="method">
-  <h2>How the test works</h2>
-  <ol class="steps">
-    <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
-    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. I looked at which programs caused the alerts.</p></li>
-    <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
-    <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
-    <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. They are stored with the field names that Elastic’s own log shipper uses. Every rule returns exactly the same events there.</p></li>
-  </ol>
+<section class="wrap" id="skills">
+  <h2>Skills used, and where to see them</h2>
+  <dl class="skills">
+    <div><dt>Detection engineering</dt><dd>16 Sigma rules, each with its first draft kept for comparison. <a href="{{ repo }}/tree/main/rules">Rules</a></dd></div>
+    <div><dt>Log analysis</dt><dd>Sysmon and Windows Security events, read down to the exact record number. <a href="{{ repo }}/tree/main/cases">Evidence files</a></dd></div>
+    <div><dt>Alert triage</dt><dd>First steps for an analyst and ways an attacker could avoid the rule, for every rule. <a href="rules/impacket-remote-exec.html#triage">Example</a></dd></div>
+    <div><dt>SIEM</dt><dd>Every query run in Elasticsearch {{ elastic.elasticsearch }} on {{ elastic.events | n }} events and compared with a second engine. <a href="{{ repo }}/blob/main/results/elastic.json">Results</a></dd></div>
+    <div><dt>Automation</dt><dd>Python tests that stop a change if a rule loses an attack or gets noisier. <a href="{{ repo }}/actions">Test runs</a></dd></div>
+    <div><dt>Reporting</dt><dd>Findings in plain language, with the failures and limits included. <a href="write-up.html">Write-up</a></dd></div>
+  </dl>
 </section>
 
 <section class="wrap split limits">

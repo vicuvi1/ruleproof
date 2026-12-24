@@ -107,7 +107,7 @@ def test_dead_kql_is_recognised(kql):
 
 
 def test_site_builds_and_every_link_works(tmp_path):
-    assert site.build(tmp_path) == 17
+    assert site.build(tmp_path) == 18
     for page in tmp_path.rglob("*.html"):
         for link in re.findall(r'(?:href|src)="([^"#]+)', page.read_text()):
             if not link.startswith("http"):

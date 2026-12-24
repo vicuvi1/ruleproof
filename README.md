@@ -105,6 +105,8 @@ The call trace starts inside the tool itself, so it skipped Windows on the way i
 
 This is a weaker test than the first one. I had already seen all seven normal machines, so only the second lab is new data here. Version 2 also misses four recordings in the first lab that version 1 caught. I think that is a good trade, because nobody keeps a rule switched on that raises 6,246 alerts.
 
+The second lab also showed where version 2 is still noisy. It raised 16 more alerts there, outside the six attacks: nine from PowerShell remoting, six from an Azure log collector and one from PowerShell in a password theft recording. PowerShell and .NET compile code in memory, which looks like injected code to this rule. The clean machines did not show this.
+
 ## What it misses
 
 ![One dot for each recording from the second lab. 17 are filled and 12 are empty. Most empty dots are remote execution.](docs/images/finding-missed.png)

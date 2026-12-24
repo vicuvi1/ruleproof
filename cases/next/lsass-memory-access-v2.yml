@@ -34,8 +34,10 @@ triage:
 - Open the parent process. Word, a browser or wmiprvse.exe above it makes this urgent.
 - Look for a large new file or a .dmp file from the same process in the next minutes.
 - If nothing explains it, isolate the host and treat every account logged in there as exposed.
-clean_note: Both alerts are Process Explorer on one machine. In the second lab the rule also alerted on a log collector from
-  Azure in four recordings, so cloud servers would need one more look.
+clean_note: Both alerts are Process Explorer on one machine. The second lab shows a bigger weakness, with 16 more alerts
+  in six other recordings. Nine are PowerShell remoting, six are a log collector from Azure and one is PowerShell in a
+  password theft recording. PowerShell and .NET compile code in memory, which looks like injected code to this rule. A
+  network that uses PowerShell remoting should expect false alerts.
 development:
 - recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
   records:

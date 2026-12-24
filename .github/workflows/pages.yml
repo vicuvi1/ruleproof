@@ -1,8 +1,5 @@
 name: Website
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: workflow_dispatch  # the project is read on GitHub, so the website is only published by hand
 permissions:
   contents: read
   pages: read

@@ -6,7 +6,8 @@ import pytest
 
 from ruleproof import cli, data, site
 
-PAGES = ["README.md", "docs/examples.md", "docs/findings.md", "lab/README.md"]
+RULE_PAGES = sorted(f"docs/rules/{p.name}" for p in (data.ROOT / "docs" / "rules").glob("*.md"))
+PAGES = ["README.md", "docs/examples.md", "docs/findings.md", "lab/README.md", *RULE_PAGES]
 
 
 def read(name):
@@ -16,6 +17,13 @@ def read(name):
 @pytest.mark.parametrize("name", ["README.md", "docs/findings.md"])
 def test_tables_are_up_to_date(name):
     assert site.with_table(read(name)) == read(name), "run `ruleproof convert`"
+
+
+def test_rule_pages_are_up_to_date():
+    saved = {p.name: p.read_text() for p in (data.ROOT / "docs" / "rules").iterdir()}
+    assert saved == site.rule_pages(), "run `ruleproof convert`"
+    assert len(saved) == len(site.ORDER + site.SECOND) + 2
+    assert sorted(slug for slugs in site.GOALS.values() for slug in slugs) == sorted(site.ORDER + site.SECOND)
 
 
 def test_numbers_in_the_text_match_the_results():
@@ -82,6 +90,7 @@ def test_links_and_pictures_work(name):
 
 
 def test_no_picture_is_left_over():
-    used = set(re.findall(r"images/([\w-]+\.\w+)", "".join(map(read, PAGES))))
-    saved = {p.name for p in (data.ROOT / "docs" / "images").iterdir()}
+    used = set(re.findall(r"images/([\w/-]+\.\w+)", "".join(map(read, PAGES))))
+    folder = data.ROOT / "docs" / "images"
+    saved = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
     assert saved - used == {"social-preview.png"}

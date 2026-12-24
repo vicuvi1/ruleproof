@@ -162,12 +162,18 @@ def compare_wintrace(args) -> int:
 
 
 def convert(args) -> int:
-    from .site import with_table
+    from .site import rule_pages, with_table
 
     print(f"  wrote {queries.write()} queries to queries/")
     for path in (data.ROOT / "README.md", data.ROOT / "docs" / "write-up.md"):
         path.write_text(with_table(path.read_text()))
         print(f"  updated the rule table in {path.name}")
+    pages = rule_pages()
+    folder = data.ROOT / "docs" / "rules"
+    folder.mkdir(exist_ok=True)
+    for name, text in pages.items():
+        (folder / name).write_text(text)
+    print(f"  wrote {len(pages)} files to docs/rules/")
     return 0
 
 

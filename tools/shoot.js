@@ -42,7 +42,7 @@ h2{margin:0 0 5px;font-size:20px;line-height:1.15;font-weight:740;font-stretch:9
 <div class="two"><section><h2>Test engine</h2><p>Python and SQLite</p></section><span class="eq">=</span><section><h2>Real SIEM</h2><p>Elasticsearch ${result("elastic").elasticsearch}</p></section></div>
 <div class="note">Both must return exactly the same events</div></div><i class="to"></i>
 <div class="col"><section class="dark"><h2>The build fails if</h2><p>a rule loses an attack, matches something new, or gets noisier</p></section>
-<section><h2>Results</h2><p>Saved as files. The website and the tables are made from them.</p></section></div></main>`;
+<section><h2>Results</h2><p>Saved as files. The rule pages and tables are made from them.</p></section></div></main>`;
 }
 
 // ---------- the terminal recording: real commands, run in a fresh copy of the project ----------
@@ -137,7 +137,6 @@ async function kibana(open) {
     await page.locator('[data-test-subj^="unifiedFieldListSidebar__toggle"]').first().click({ timeout: 3000 }).catch(() => {});
     const dismiss = page.getByRole("button", { name: "Dismiss" });
     if (await dismiss.count()) await dismiss.first().click();
-    if (width > 600) await page.getByTestId("queryInput").click(); // opens the box, so that the whole query is visible
     await page.waitForTimeout(2500);
     const last = await page.locator('[data-test-subj="dataGridRowCell"]').last().boundingBox();
     await page.screenshot({ path: `${out}/${name}.png`, clip: { x: 0, y: 0, width, height: Math.min(1000, Math.ceil(last.y + last.height + 2)) } });
@@ -164,15 +163,18 @@ async function kibana(open) {
   };
   const home = path.join(site, "index.html");
   const shot = async (page, selector, name, nth = 0) => {
-    await page.locator(selector).nth(nth).screenshot({ path: `${out}/${name}.png` });
+    const element = page.locator(selector).nth(nth);
+    await element.evaluate((e) => (e.style.height = `${Math.ceil(e.getBoundingClientRect().height)}px`)); // half pixels cut off the border
+    await element.screenshot({ path: `${out}/${name}.png` });
     await page.close();
   };
 
   const story = path.join(site, "write-up.html");
 
-  const tight = ".acts{display:none!important}.hero{padding:2.2rem 0 1.8rem!important}.intro{margin-bottom:1.8rem!important}.hero h1{font-size:44px!important}";
-  await shot(await load(home, 1040, 1000, "light", 2, tight), ".hero", "results");
-  await shot(await load(home, 420, 900, "light", 2, ".acts{display:none!important}"), ".hero", "results-phone");
+  const plain = ".matrix a{text-decoration:none!important}.acts{display:none!important}"; // a picture cannot be clicked, so nothing in it should look like a link
+  const tight = ".hero{padding:2.2rem 0 1.8rem!important}.intro{margin-bottom:1.8rem!important}.hero h1{font-size:44px!important}";
+  await shot(await load(home, 1040, 1000, "light", 2, tight + plain), ".hero", "results");
+  await shot(await load(home, 420, 900, "light", 2, plain), ".hero", "results-phone");
 
   for (const scheme of ["light", "dark"]) {
     for (const [nth, name] of ["finding-lsass", "two-versions", "finding-missed"].entries())
@@ -181,13 +183,18 @@ async function kibana(open) {
     for (const [width, name] of [[1040, "coverage"], [420, "coverage-phone"]])
       await shot(await load(home, width, 900, scheme, 2, "#coverage .wrap{padding:24px;width:100%!important}#coverage{padding:0!important}#coverage h2,#coverage .split,#coverage .wrap>p{display:none}.cover{margin:0!important}.cover>div:first-child{border:0}"), "#coverage", `${name}-${scheme}`);
     for (const [width, last, suffix] of [[1000, "#triage", ""], [420, ".event", "-phone"]]) {
-      const rule = await load(path.join(site, "rules/impacket-remote-exec.html"), width, 800, scheme, 2, ".bar{display:none}.hero.small{padding:2.2rem 0 1.8rem!important}");
+      const rule = await load(path.join(site, "rules/impacket-remote-exec.html"), width, 800, scheme, 2, ".bar{display:none}.hero.small{padding:2.2rem 0 1.8rem!important}.tech a{text-decoration:none!important}");
       const end = await rule.locator(last).first().boundingBox();
       await rule.setViewportSize({ width, height: Math.ceil(end.y + end.height + (suffix ? 24 : -40)) });
       await rule.screenshot({ path: `${out}/rule-page${suffix}-${scheme}.png` });
       await rule.close();
     }
   }
+
+  fs.mkdirSync(`${out}/rules`, { recursive: true });
+  for (const file of fs.readdirSync(path.join(site, "rules")))
+    for (const scheme of ["light", "dark"])
+      await shot(await load(path.join(site, "rules", file), 648, 900, scheme, 2, ".event{position:absolute;inset:0 auto auto 0;width:600px;border-radius:0!important}.event dd{font-size:14.2px!important}"), ".event", `rules/${file.replace(".html", "")}-${scheme}`);
 
   const diagram = path.join(work, "architecture.html");
   fs.writeFileSync(diagram, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">${architecture()}`);
@@ -196,7 +203,7 @@ async function kibana(open) {
 
   // 1280x640 is the size GitHub asks for in Settings, Social preview.
   const social = await load(home, 1280, 640, "light", 1,
-    `.bar nav a:not(.brand),.key,.lede,.matrix tbody tr:nth-child(n+8){display:none!important}.wrap{width:1180px!important}.bar nav{padding-top:1.5rem!important}
+    `${plain}.bar nav a:not(.brand),.key,.lede,.matrix tbody tr:nth-child(n+8){display:none!important}.wrap{width:1180px!important}.bar nav{padding-top:1.5rem!important}
     .hero{padding:4px 0 80px!important}.intro{display:block!important;margin:4px 0 26px!important}.hero h1{max-width:none!important;font-size:52px!important}`);
   await social.screenshot({ path: `${out}/social-preview.png` });
 

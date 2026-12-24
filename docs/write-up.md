@@ -101,10 +101,10 @@ Three new rules came with this round. The table also shows version 2:
 <!-- next -->
 | Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |
 |---|---|---:|---:|---:|---:|
-| [LSASS memory access, version 2](../rules/next/lsass-memory-access-v2.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 9 | 6 of 6 | 6,250 | 2 |
-| [Suspicious scheduled task](../rules/next/scheduled-task-creation.yml) | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | 5 | 3 of 4 | 32 | 6 |
-| [PsExec, even when renamed](../rules/next/psexec-named-pipe.yml) | [T1021.002](https://attack.mitre.org/techniques/T1021/002/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 2 | 1 of 1 | 0 | 0 |
-| [BITS job starts a program](../rules/next/bits-job-persistence.yml) | [T1197](https://attack.mitre.org/techniques/T1197/) | 3 | no attack to test | 547 | 0 |
+| [LSASS memory access, version 2](rules/lsass-memory-access-v2.md) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 9 | 6 of 6 | 6,250 | 2 |
+| [Suspicious scheduled task](rules/scheduled-task-creation.md) | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | 5 | 3 of 4 | 32 | 6 |
+| [PsExec, even when renamed](rules/psexec-named-pipe.md) | [T1021.002](https://attack.mitre.org/techniques/T1021/002/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 2 | 1 of 1 | 0 | 0 |
+| [BITS job starts a program](rules/bits-job-persistence.md) | [T1197](https://attack.mitre.org/techniques/T1197/) | 3 | no attack to test | 547 | 0 |
 <!-- /next -->
 
 ## Three more lessons
@@ -156,6 +156,8 @@ A coverage chart usually hides this, because it only shows that a rule exists. T
 </picture>
 
 *Even a filled box often means one recording. There are no rules for discovery, collection, command and control, exfiltration or impact.*
+
+You can open the same coverage in [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) with [this layer file](rules/attack-navigator-layer.json).
 
 ## Compared with my earlier tool
 

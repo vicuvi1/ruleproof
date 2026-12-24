@@ -209,6 +209,16 @@ def coverage(rows: list[dict], loaded: list[Rule], exam: list[dict], attack: dic
     ]
 
 
+def play_rounds() -> list[dict]:
+    """The records in "Attack or normal?", with what the rules said about them (tools/rounds.py)."""
+    rounds = yaml.safe_load((data.ROOT / "data" / "rounds.yml").read_text())
+    rounds = [{"where": "", "recording": ""} | r | s for r, s in zip(rounds, _result("rounds"), strict=True)]
+    for r in rounds:
+        for version in ("early", "now"):
+            r[f"{version}_right"] = r[version] == (r["answer"] == "attack")
+    return rounds
+
+
 def context() -> dict:
     development, holdout, clean, kql, later = (_result(n) for n in ("development", "holdout", "clean", "kql", "next"))
     attack = json.loads((data.ROOT / "data" / "attack.json").read_text())
@@ -226,6 +236,7 @@ def context() -> dict:
         "wintrace": _result("wintrace"),
         "by": rules,
         "repo": REPO,
+        "rounds": play_rounds(),
         "attack": attack,
         "holdout": holdout,
         "exam": exam,

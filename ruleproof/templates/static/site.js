@@ -21,3 +21,46 @@ for (const type of ["pointerover", "click"]) {
 }
 addEventListener("scroll", hide, { passive: true, capture: true });
 addEventListener("keydown", (event) => event.key === "Escape" && hide());
+
+// "Attack or normal?" on the home page.
+const play = document.querySelector(".play");
+if (play) {
+  const rounds = [...play.querySelectorAll(".round")], score = play.querySelector(".score");
+  let right = 0;
+  const open = (step) => {
+    rounds.forEach((round, i) => round.classList.toggle("now", i === step));
+    score.classList.toggle("now", step === rounds.length);
+    play.querySelector(".count").hidden = step === rounds.length;
+    if (step < rounds.length) play.querySelector(".count b").textContent = step + 1;
+  };
+  const start = () => {
+    right = 0;
+    rounds.forEach((round) => round.classList.remove("done"));
+    open(0);
+  };
+  play.classList.add("on");
+  start();
+  play.addEventListener("click", (event) => {
+    const button = event.target.closest("button"), round = event.target.closest(".round");
+    if (!button) return;
+    if (button.classList.contains("again")) {
+      start();
+      rounds[0].querySelector("button").focus();
+    } else if (button.classList.contains("next")) {
+      const step = rounds.indexOf(round) + 1;
+      open(step);
+      if (play.getBoundingClientRect().top < 0) play.scrollIntoView();
+      if (step < rounds.length) return rounds[step].querySelector("button").focus({ preventScroll: true });
+      const title = score.querySelector("h3");
+      title.textContent = `You got ${right} of ${rounds.length}. My rules get ${play.dataset.now}, and their first versions got ${play.dataset.early}.`;
+      title.focus({ preventScroll: true });
+    } else {
+      const good = button.value === round.dataset.answer, title = round.querySelector("h3");
+      right += good;
+      title.textContent = `${good ? "Right" : "Not quite"}. This is ${round.dataset.answer === "attack" ? "an attack" : "normal"}.`;
+      round.classList.add("done");
+      title.focus({ preventScroll: true });
+      round.querySelector(".answer").scrollIntoView({ block: "nearest" }); // so that the next button can be seen
+    }
+  });
+}

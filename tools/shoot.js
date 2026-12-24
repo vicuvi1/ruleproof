@@ -172,9 +172,10 @@ async function kibana(open) {
   const story = path.join(site, "write-up.html");
 
   const plain = ".matrix a{text-decoration:none!important}.acts{display:none!important}"; // a picture cannot be clicked, so nothing in it should look like a link
-  const tight = ".hero{padding:2.2rem 0 1.8rem!important}.intro{margin-bottom:1.8rem!important}.hero h1{font-size:44px!important}";
-  await shot(await load(home, 1040, 1000, "light", 2, tight + plain), ".hero", "results");
-  await shot(await load(home, 420, 900, "light", 2, plain), ".hero", "results-phone");
+  const alone = ".bar,main>section:not(#results){display:none!important}"; // at the top of the page, so no half pixel of the section above shows
+  const tight = ".board{padding:2.2rem 0 1.8rem!important}";
+  await shot(await load(home, 1040, 1000, "light", 2, alone + tight + plain), "#results", "results");
+  await shot(await load(home, 420, 900, "light", 2, alone + plain), "#results", "results-phone");
 
   for (const scheme of ["light", "dark"]) {
     for (const [nth, name] of ["finding-lsass", "two-versions", "finding-missed"].entries())
@@ -203,8 +204,8 @@ async function kibana(open) {
 
   // 1280x640 is the size GitHub asks for in Settings, Social preview.
   const social = await load(home, 1280, 640, "light", 1,
-    `${plain}.bar nav a:not(.brand),.key,.lede,.matrix tbody tr:nth-child(n+8){display:none!important}.wrap{width:1180px!important}.bar nav{padding-top:1.5rem!important}
-    .hero{padding:4px 0 80px!important}.intro{display:block!important;margin:4px 0 26px!important}.hero h1{max-width:none!important;font-size:52px!important}`);
+    `.bar nav a:not(.brand),.acts,.by span{display:none!important}.wrap{width:1180px!important}.bar nav{padding-top:1.4rem!important}
+    .hero{padding:14px 0 60px!important}.lede h1{font-size:60px!important}.hint{min-height:0!important}.play{padding-block:1.2rem!important}`);
   await social.screenshot({ path: `${out}/social-preview.png` });
 
   await gif(open);

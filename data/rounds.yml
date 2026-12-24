@@ -1,0 +1,56 @@
+# The five records in "Attack or normal?" on the website. The answers of the rules are not written here:
+# tools/rounds.py runs the rules on each record and saves what they said in results/rounds.json.
+- rule: script-proxy-execution
+  early: draft:script-proxy-execution
+  machine: win7-x86
+  log: Microsoft-Windows-Sysmon%4Operational.evtx
+  record: 62268
+  where: the log of a normal Windows 7 computer
+  fields: [Image, CommandLine, ParentImage]
+  hint: Windows starts regsvr32, one of its own tools. Attackers like to abuse it.
+  answer: normal
+  highlight: [npp.8.3.3.Installer.exe, 'Notepad++\NppShell_06.dll']
+  why: The Notepad++ installer uses the tool on its own file, which is what the tool is for. My first draft only
+    looked at the tool's name, so this harmless install set it off.
+- rule: script-proxy-execution
+  early: draft:script-proxy-execution
+  recording: Execution/exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx
+  record: 16839
+  fields: [Image, CommandLine, ParentImage]
+  hint: A program called jabber.exe starts. Jabber is a real chat app.
+  answer: attack
+  highlight: [jabber.exe, '/i:http://pastebin.com']
+  why: It is regsvr32 again, copied and renamed. A chat app has no reason to run a script from Pastebin. My first draft
+    looked for the tool's name and saw nothing. The rule now looks at the options.
+- rule: impacket-remote-exec
+  early: draft:impacket-remote-exec
+  recording: Lateral Movement/LM_wmiexec_impacket_sysmon_whoami.evtx
+  record: 9828
+  fields: [ParentImage, CommandLine, User]
+  hint: The Windows management service opens a command prompt.
+  answer: attack
+  highlight: [/Q /c, '\\127.0.0.1\ADMIN$', 2>&1]
+  why: The command asks who is logged in and saves the answer in a hidden shared folder, where the attacker picks it up.
+    This is Impacket, a popular attack toolkit.
+- rule: lsass-memory-access-v2
+  early: lsass-memory-access
+  machine: win2022-0-20348-azure
+  log: Microsoft-Windows-Sysmon%4Operational.evtx
+  record: 671817
+  where: the log of a normal Windows Server 2022
+  fields: [SourceImage, TargetImage, GrantedAccess]
+  hint: A program in the Downloads folder opens LSASS, the part of Windows that holds the passwords.
+  answer: normal
+  highlight: [procexp64.exe]
+  why: This is Process Explorer, a Microsoft tool that administrators use. It is the program that broke version 1 of my
+    rule. An analyst would still check the file's signature, because anyone can copy a name.
+- rule: lsass-memory-access-v2
+  early: lsass-memory-access
+  recording: Credential Access/tutto_malseclogon.evtx
+  record: 619520
+  fields: [SourceImage, TargetImage, GrantedAccess]
+  hint: Another program in a Downloads folder opens LSASS.
+  answer: attack
+  highlight: [MalSeclogon.exe, lsass.exe]
+  why: MalSeclogon steals passwords. You can see it in the name, but my rule does not trust names, and the request
+    itself looks like an ordinary installer's. Version 1 caught this one. Version 2 misses it.

@@ -1,0 +1,28 @@
+{% from "event.html" import event %}
+{# Five real records to judge. site.js shows one at a time and hides the answer. Without it, the first one is shown solved. #}
+{% macro play(rounds) %}
+<section class="play" id="play" aria-labelledby="play-title" data-early="{{ rounds | selectattr('early_right') | list | length }}" data-now="{{ rounds | selectattr('now_right') | list | length }}">
+  <div class="top"><h2 id="play-title">Attack or normal?</h2><p class="count">Real log record <b>1</b> of {{ rounds | length }}</p></div>
+  {% for r in rounds %}
+  <div class="round" data-answer="{{ r.answer }}">
+    <p class="hint">{{ r.hint }}</p>
+    {{ event(r.event, r.highlight, r.where or r.recording) }}
+    <p class="guess"><button class="act" value="attack">Attack</button><button class="act" value="normal">Normal</button></p>
+    <div class="answer">
+      <h3 tabindex="-1">This is {{ 'an attack' if r.answer == 'attack' else 'normal' }}.</h3>
+      <p>{{ r.why }}</p>
+      <ul>
+        <li><b>First version of the rule:</b> {{ 'alert' if r.early else 'no alert' }}, {{ 'right' if r.early_right else 'wrong' }}</li>
+        <li><b>Current version:</b> {{ 'alert' if r.now else 'no alert' }}, {{ 'right' if r.now_right else 'wrong' }}</li>
+      </ul>
+      <p class="more"><button class="act next">{{ 'See your score' if loop.last else 'Next record' }}</button><a href="rules/{{ r.rule }}.html">See this rule</a></p>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="score">
+    <h3 tabindex="-1"></h3>
+    <p>I picked these five because they fool people or rules. The full results are below.</p>
+    <p class="more"><a class="act" href="#results">See the full results</a><button class="act line again">Play again</button></p>
+  </div>
+</section>
+{% endmacro %}

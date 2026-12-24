@@ -2,9 +2,11 @@
 
 **RuleProof tests Windows detection rules on recorded attacks and on normal computers, so a security team can see what each rule catches, what it misses, and how often it raises a false alarm.**
 
+By **[Victor Barbuta](https://github.com/vicuvi1)**, information security student. Open to SOC analyst and blue team internships. [Portfolio](https://victor-barbuta.vercel.app) | [LinkedIn](https://www.linkedin.com/in/victor-barbuta-a0b69b2b9/)
+
 [![Result of the automatic tests on the main branch](https://github.com/vicuvi1/ruleproof/actions/workflows/test.yml/badge.svg)](https://github.com/vicuvi1/ruleproof/actions/workflows/test.yml)
 
-**[Website](https://vicuvi1.github.io/ruleproof/)** | **[Write-up](docs/write-up.md)** | **[The 16 rules](docs/rules/README.md)** | **[Four examples](docs/examples.md)** | **[Run it](#run-it-yourself)**
+**[Website](https://vicuvi1.github.io/ruleproof/)** | **[Try it: attack or normal?](https://vicuvi1.github.io/ruleproof/#play)** | **[Write-up](docs/write-up.md)** | **[The 16 rules](docs/rules/README.md)** | **[Four examples](docs/examples.md)** | **[Run it](#run-it-yourself)**
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/results-phone.png">
@@ -12,6 +14,8 @@
 </picture>
 
 *White is attacks found. Yellow is alerts on computers where nothing bad happened, so less yellow is better. Striped means there were no logs to test on. Look at the top row: that rule broke.*
+
+**New to this? [Judge five real log records yourself](https://vicuvi1.github.io/ruleproof/#play).** The current rules get four of them right, and their first versions got two.
 
 ## What it proves in 30 seconds
 

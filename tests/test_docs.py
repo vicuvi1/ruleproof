@@ -114,3 +114,19 @@ def test_the_write_up_page_has_every_section_and_chart():
     html = "".join(p.get("html", "") for p in page["parts"])
     assert html.count("<h2") == len(page["sections"]) == read("docs/write-up.md").count("\n## ")
     assert "<picture" not in html and 'href="../' not in html
+
+
+def test_attack_or_normal_uses_real_rules_and_the_readme_gives_the_right_score():
+    rounds = site.play_rounds()
+    slugs = set(site.ORDER + site.SECOND)
+    for r in rounds:
+        assert r["answer"] in ("attack", "normal")
+        assert r["rule"] in slugs
+        assert r["early"] is not None
+        shown = " ".join(str(v) for v in r["event"].values())
+        assert all(mark in shown for mark in r["highlight"]), r["record"]
+        assert ("recording" in r and r["recording"] != "") == (r["answer"] == "attack"), "attacks come from the labs"
+    words = {2: "two", 4: "four", 5: "five"}
+    now, early = (sum(r[f"{v}_right"] for r in rounds) for v in ("now", "early"))
+    assert f"Judge {words[len(rounds)]} real log records" in read("README.md")
+    assert f"get {words[now]} of them right, and their first versions got {words[early]}" in read("README.md")

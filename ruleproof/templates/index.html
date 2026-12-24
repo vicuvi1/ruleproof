@@ -1,32 +1,40 @@
 {% extends "base.html" %}
-{% from "event.html" import event, matrix %}
+{% from "event.html" import matrix %}
+{% from "play.html" import play %}
 {% import "figures.html" as figures with context %}
 {% block title %}RuleProof: Windows detection rules, tested on recorded attacks{% endblock %}
 {% block description %}12 Windows detection rules tested on recorded attacks and {{ events.clean | n }} events from normal machines. What each one catches, misses and gets wrong.{% endblock %}
 {% block main %}
 <section class="hero">
-  <div class="wrap">
-    <div class="intro">
-      <h1>12 Windows detection rules, tested on recorded attacks until one broke</h1>
-      <div class="lede">
-        <p>A detection rule watches computer logs and raises an alert when it sees an attack. I tuned mine from {{ draft_tuned | n }} false alarms down to {{ tuned }}, then tried them on machines and attacks they had never seen. One rule raised {{ by['lsass-memory-access'].unseen | n }} false alarms. I kept that result, then wrote a better version.</p>
-        <p class="acts"><a class="act" href="write-up.html">Read the write-up</a><a class="act line" href="{{ repo }}">View the code</a></p>
-      </div>
+  <div class="wrap intro">
+    <div class="lede">
+      <h1>Rules that spot Windows attacks, tested until one broke</h1>
+      <p>Security teams rely on alerts, and a bad alert rule either misses the attack or drowns them in false alarms. I wrote {{ rules | length + second | length }} rules and measured both, on recorded attacks and on {{ events.clean | n }} events from normal computers.</p>
+      <p class="acts"><a class="act" href="write-up.html">Read the write-up</a><a class="act line" href="{{ repo }}">View the code</a></p>
+      <p class="by">By <a href="https://github.com/vicuvi1">Victor Barbuta</a>, information security student. Open to SOC analyst and blue team internships.<span><a href="https://victor-barbuta.vercel.app">Portfolio</a> <a href="https://www.linkedin.com/in/victor-barbuta-a0b69b2b9/">LinkedIn</a></span></p>
     </div>
-    <div id="results">{{ matrix(rules, machines, true) }}</div>
+    {{ play(rounds) }}
   </div>
 </section>
 
-<section class="wrap split" id="example">
-  <div class="prose">
-    <h2>What one alert looks like</h2>
-    {% set r = by['script-proxy-execution'] %}
-    <p>This attack was recorded in a test lab. A program called jabber.exe runs on a Windows computer. It looks like a chat app.</p>
-    <p>It is really a copy of regsvr32, a Windows tool, with a new name. The attacker uses it to download a script from Pastebin and run it, because security software tends to trust Windows tools.</p>
-    <p>My first draft looked for the name regsvr32.exe, so it saw nothing. The final rule looks at what the program is told to do, and catches it.</p>
-    <p><a class="go" href="rules/script-proxy-execution.html">See the rule and how to investigate it</a></p>
+<section class="wrap" id="skills">
+  <h2>Skills used, and where to see them</h2>
+  <dl class="skills">
+    <div><dt>Detection engineering</dt><dd>16 Sigma rules, each with its first draft kept for comparison. <a href="{{ repo }}/tree/main/rules">Rules</a></dd></div>
+    <div><dt>Log analysis</dt><dd>Sysmon and Windows Security events, read down to the exact record number. <a href="{{ repo }}/tree/main/cases">Evidence files</a></dd></div>
+    <div><dt>Alert triage</dt><dd>First steps for an analyst and ways an attacker could avoid the rule, for every rule. <a href="rules/impacket-remote-exec.html#triage">Example</a></dd></div>
+    <div><dt>SIEM</dt><dd>Every query run in Elasticsearch {{ elastic.elasticsearch }} on {{ elastic.events | n }} events and compared with a second engine. <a href="{{ repo }}/blob/main/results/elastic.json">Results</a></dd></div>
+    <div><dt>Automation</dt><dd>Python tests that stop a change if a rule loses an attack or gets noisier. <a href="{{ repo }}/actions">Test runs</a></dd></div>
+    <div><dt>Reporting</dt><dd>Findings in plain language, with the failures and limits included. <a href="write-up.html">Write-up</a></dd></div>
+  </dl>
+</section>
+
+<section class="hero board" id="results">
+  <div class="wrap">
+    <h2>What {{ rules | length }} rules caught, and where they were wrong</h2>
+    <p class="big">I tuned them from {{ draft_tuned | n }} false alarms down to {{ tuned }}. Then I locked them and tried machines and attacks they had never seen. Look at the top row: one rule raised {{ by['lsass-memory-access'].unseen | n }} false alarms.</p>
+    {{ matrix(rules, machines, true) }}
   </div>
-  {{ event(r.example, r.case.example.highlight, r.case.example.recording) }}
 </section>
 
 <section class="tint" id="broke">
@@ -42,7 +50,18 @@
   </div>
 </section>
 
-<section class="wrap" id="lessons">
+<section class="wrap" id="method">
+  <h2>How the test works</h2>
+  <ol class="steps">
+    <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
+    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. I looked at which programs caused the alerts.</p></li>
+    <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
+    <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
+    <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. They are stored with the field names that Elastic’s own log shipper uses. Every rule returns exactly the same events there.</p></li>
+  </ol>
+</section>
+
+<section class="wrap ruled" id="lessons">
   <h2>Three things I would check in any rule set</h2>
   <div class="thirds">
     <div>
@@ -63,17 +82,6 @@
   </div>
 </section>
 
-<section class="wrap ruled" id="method">
-  <h2>How the test works</h2>
-  <ol class="steps">
-    <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
-    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. I looked at which programs caused the alerts.</p></li>
-    <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
-    <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
-    <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. They are stored with the field names that Elastic’s own log shipper uses. Every rule returns exactly the same events there.</p></li>
-  </ol>
-</section>
-
 <section class="tint" id="coverage">
   <div class="wrap">
     <h2>Which attack techniques the rules look for</h2>
@@ -84,18 +92,6 @@
     {{ figures.coverage_chart() }}
     <p><a class="go" href="attack-navigator-layer.json" download>Download this as an ATT&amp;CK Navigator layer</a></p>
   </div>
-</section>
-
-<section class="wrap" id="skills">
-  <h2>Skills used, and where to see them</h2>
-  <dl class="skills">
-    <div><dt>Detection engineering</dt><dd>16 Sigma rules, each with its first draft kept for comparison. <a href="{{ repo }}/tree/main/rules">Rules</a></dd></div>
-    <div><dt>Log analysis</dt><dd>Sysmon and Windows Security events, read down to the exact record number. <a href="{{ repo }}/tree/main/cases">Evidence files</a></dd></div>
-    <div><dt>Alert triage</dt><dd>First steps for an analyst and ways an attacker could avoid the rule, for every rule. <a href="rules/impacket-remote-exec.html#triage">Example</a></dd></div>
-    <div><dt>SIEM</dt><dd>Every query run in Elasticsearch {{ elastic.elasticsearch }} on {{ elastic.events | n }} events and compared with a second engine. <a href="{{ repo }}/blob/main/results/elastic.json">Results</a></dd></div>
-    <div><dt>Automation</dt><dd>Python tests that stop a change if a rule loses an attack or gets noisier. <a href="{{ repo }}/actions">Test runs</a></dd></div>
-    <div><dt>Reporting</dt><dd>Findings in plain language, with the failures and limits included. <a href="write-up.html">Write-up</a></dd></div>
-  </dl>
 </section>
 
 <section class="wrap split limits">

@@ -51,6 +51,8 @@ jobs:
         run: ruleproof next
       - name: One normal machine
         run: ruleproof measure --machine win7-x86
+      - name: The records and answers in "Attack or normal?" are real
+        run: python tools/rounds.py --check
       - name: The examples show what the commands really print
         run: python tools/examples.py --check
       - name: The comparison with WinTrace still holds
@@ -84,3 +86,4 @@ jobs:
       - run: ruleproof fetch --all
       - run: ruleproof measure --all
       - run: ruleproof next --all
+      - run: python tools/rounds.py --check

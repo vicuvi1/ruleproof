@@ -1,0 +1,1 @@
+(Channel="Security" EventCode=1102) OR (Channel="System" EventCode=104)

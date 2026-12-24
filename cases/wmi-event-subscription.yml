@@ -1,0 +1,55 @@
+# Evidence for rules/wmi-event-subscription.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: WMI persistence
+plain: WMI can run a command whenever something happens, such as five minutes after startup. Attackers use it to
+  come back after a reboot, because it does not show up in the usual startup lists.
+signal: Sysmon events 20 and 21. Event 20 is the action to run, and event 21 links that action to a trigger.
+example:
+  recording: Persistence/wmighost_sysmon_20_21_1.evtx
+  record: 7195
+  fields:
+  - Operation
+  - User
+  - Name
+  - Type
+  - Destination
+  verdict: A script stored inside WMI reads commands from public blog feeds. This is the WMIGhost malware.
+  highlight:
+  - Modified
+  - ActiveXObject
+  - WScript.Shell
+tuning: The first draft also alerted when a subscription was deleted, which is cleanup. The final rule ignores deletions
+  and adds event 20, so it sees the command itself and not only the link.
+lesson: WMIGhost was logged as 'Modified', not 'Created'. If I had written the obvious rule, Operation equals Created,
+  it would have missed real malware.
+evade:
+- Register the subscription in a namespace Sysmon does not watch.
+- Change the program that an existing, trusted subscription runs.
+triage:
+- Read the Destination field. It is the command or script that will run.
+- Compare the name with your hardware and management agents.
+- Check how often it triggers and whether it has run already.
+- Export the filter, consumer and binding before removing all three.
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 4056
+  - 4057
+  note: Atomic Red Team test.
+- recording: Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx
+  records:
+  - 16111
+  - 16112
+  note: WinPwnage starting cmd.exe as SYSTEM.
+- recording: Persistence/wmighost_sysmon_20_21_1.evtx
+  records:
+  - 7195
+  - 7197
+development_missed: []
+heldout:
+  caught:
+  - persistence/host/empire_wmi_local_event_subscriptions_elevated_user.zip
+  - lateral_movement/host/covenant_wmi_remote_event_subscription_ActiveScriptEventConsumers.zip
+  missed: []
+clean_note: Untested, not perfect. None of the seven machines recorded the events this rule reads, so zero alerts
+  here proves nothing.

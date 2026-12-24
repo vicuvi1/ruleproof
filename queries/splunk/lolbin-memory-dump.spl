@@ -1,0 +1,1 @@
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 ((CommandLine="*comsvcs*" CommandLine="*MiniDump*") OR (CommandLine="*rdrleakdiag*" CommandLine="*fullmemdmp*") OR (CommandLine="*procdump*" CommandLine="*lsass*"))

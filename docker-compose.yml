@@ -1,0 +1,16 @@
+# A local Elasticsearch and Kibana for `ruleproof elastic`. Only this computer can reach them.
+services:
+  elasticsearch:
+    image: elasticsearch:8.17.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ["127.0.0.1:9200:9200"]
+  kibana:
+    image: kibana:8.17.0
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_OPTIN: "false"
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on: [elasticsearch]

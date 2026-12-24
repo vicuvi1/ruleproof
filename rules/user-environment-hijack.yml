@@ -10,7 +10,7 @@ author: Victor Barbuta
 date: 2026-12-24
 tags:
   - attack.privilege-escalation
-  - attack.defense-evasion
+  - attack.stealth
   - attack.t1548.002
   - attack.t1574.007
 logsource:

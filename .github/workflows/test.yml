@@ -1,0 +1,78 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      elasticsearch:
+        image: elasticsearch:8.17.0
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
+        ports: ["9200:9200"]
+        options: --health-cmd "curl -sf localhost:9200/_cluster/health" --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]" sigma-cli==4.2.0
+      - run: ruff check .
+      - run: pytest -q
+      - name: Check rules and ATT&CK tags with sigma-cli
+        run: sigma check --fail-on-error --fail-on-issues rules/*.yml
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: recordings-${{ hashFiles('data/sources.yml', 'ruleproof/data.py') }}
+      - run: ruleproof fetch
+      - name: Attack recordings the rules were written for
+        run: ruleproof test
+      - name: Attack recordings from the second lab
+        run: ruleproof holdout
+      - name: One normal machine
+        run: ruleproof measure --machine win7-x86
+      - name: Same results in Elasticsearch
+        run: ruleproof elastic
+
+  microsoft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r tools/requirements-kql.txt
+      - run: python tools/convert_kql.py
+      - name: The saved Microsoft queries are up to date
+        run: git diff --exit-code
+
+  all-machines:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: ruleproof fetch --all
+      - run: ruleproof measure --all

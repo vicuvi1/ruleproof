@@ -1,0 +1,52 @@
+# Evidence for rules/lolbin-memory-dump.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Memory dump with trusted tools
+plain: Attackers often avoid bringing their own password dumper. Windows and Sysinternals already include tools
+  that can save a process's memory to a file, and those tools are trusted.
+signal: 'Sysmon event 1 records the command line. Each tool needs a telltale argument to do this: MiniDump for comsvcs.dll,
+  /fullmemdmp for rdrleakdiag, and lsass as the target for ProcDump.'
+example:
+  recording: Credential Access/sysmon_rdrleakdiag_lsass_dump.evtx
+  record: 5226
+  fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - User
+  verdict: rdrleakdiag.exe is a Microsoft memory leak tool. Here it is told to write the full memory of process
+    668, which is LSASS, to the desktop.
+  highlight:
+  - /fullmemdmp
+  - rdrleakdiag.exe
+tuning: The first draft matched the tool names alone. It was quiet on the clean logs, but any harmless use of ProcDump
+  would have raised an alert. The final rule also needs the argument that makes the use dangerous.
+lesson: In the comsvcs recording the dumped process is actually Notepad, not LSASS. The author was showing the method
+  safely. The file name alone would have led me to claim an LSASS dump that never happened.
+evade:
+- Call the comsvcs.dll function by number (#24) instead of by name.
+- Rename ProcDump and target LSASS by process ID, so neither word appears.
+- Use a tool that is not on this list.
+triage:
+- Find out which process was dumped. Match the process ID in the command to a process on that host.
+- Find the output file, and check whether it was copied or uploaded.
+- Ask the user or support team if they were collecting a crash dump.
+- If the target was LSASS, treat it as credential theft and escalate.
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 4124
+  note: ProcDump aimed at LSASS by Atomic Red Team.
+- recording: Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx
+  records:
+  - 32154
+  note: The method is real, but the target is Notepad.
+- recording: Credential Access/sysmon_rdrleakdiag_lsass_dump.evtx
+  records:
+  - 5226
+development_missed:
+- recording: Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx
+  why: Custom dumping tools, not trusted ones. The LSASS access rule catches these.
+heldout:
+  caught:
+  - credential_access/host/psh_lsass_memory_dump_comsvcs.zip
+  missed: []

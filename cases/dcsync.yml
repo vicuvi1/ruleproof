@@ -1,0 +1,52 @@
+# Evidence for rules/dcsync.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: DCSync
+plain: Domain controllers copy password data to each other all day. DCSync is when an attacker with the right permissions
+  pretends to be a domain controller and asks for that copy.
+signal: 'Security event 4662 on the domain controller. The Properties field holds two IDs that mean ''replicate
+  directory changes''. What matters is who asked: a real domain controller uses a machine account, whose name ends
+  in a dollar sign.'
+example:
+  recording: Credential Access/CA_DCSync_4662.evtx
+  record: 202793
+  fields:
+  - SubjectUserName
+  - ObjectName
+  - AccessMask
+  - Properties
+  verdict: The Administrator user, not a domain controller, used the "Get Changes All" right (1131f6ad). That right
+    includes password hashes.
+  highlight:
+  - Administrator
+  - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  - '0x100'
+tuning: The first draft had no exception for domain controllers. In another attack recording it flagged DC1$ three
+  times, exactly one hour apart. That was normal replication. Excluding names that end in a dollar sign removed
+  them and kept all three real events.
+lesson: A recording of an attack also contains normal activity. If I had counted every match in an attack file as
+  a success, the draft would have looked better than the final rule.
+evade:
+- Use the machine account of a real or fake domain controller, because names ending in $ are excluded.
+- Steal the database file itself (NTDS.dit) instead of asking for replication.
+- Turn off directory service auditing, which this rule depends on.
+triage:
+- Confirm the account is not a directory sync service, such as Microsoft Entra Connect.
+- Find the logon session (SubjectLogonId) and the computer it came from.
+- Treat every password hash in the domain as stolen until shown otherwise. Escalate immediately.
+- Do not reset the krbtgt account alone. The incident lead has to plan that.
+development:
+- recording: Credential Access/CA_DCSync_4662.evtx
+  records:
+  - 202791
+  - 202792
+  - 202793
+development_missed:
+- recording: Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx
+  why: 'Correctly ignored: DC1$ is a domain controller doing its normal replication.'
+heldout:
+  caught:
+  - credential_access/host/covenant_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip
+  - credential_access/host/empire_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip
+  missed: []
+clean_note: Untested, not perfect. None of the seven machines recorded the events this rule reads, so zero alerts
+  here proves nothing.

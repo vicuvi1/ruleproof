@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "event.html" import event, matrix %}
+{% block title %}RuleProof: 12 detection rules and the evidence behind them{% endblock %}
+{% block description %}Windows detection rules tested on real recorded attacks and {{ events.clean | n }} events from normal machines, with the failures left in.{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap">
+    <h1>12 detection rules, tested until one of them broke</h1>
+    <div class="lede">
+      <p>Each rule looks for a real attack on Windows. I tuned them on three normal machines until only {{ tuned }} alerts were left, down from {{ draft_tuned | n }}.</p>
+      <p>Then I locked the rules and ran them on four machines and a second attack lab they had never seen. Most held up. The LSASS rule raised {{ by['lsass-memory-access'].unseen | n }} alerts, and that result is here too.</p>
+    </div>
+    <div id="results">{{ matrix(rules, machines, true) }}</div>
+  </div>
+</section>
+
+<section class="wrap split" id="example">
+  <div class="prose">
+    <h2>What one alert looks like</h2>
+    {% set r = by['script-proxy-execution'] %}
+    <p>This is a real recorded attack. A program called jabber.exe runs on a Windows computer. It looks like a chat app.</p>
+    <p>It is really a copy of regsvr32, a Windows tool, with a new name. The attacker uses it to download a script from Pastebin and run it, because security software tends to trust Windows tools.</p>
+    <p>My first draft looked for the name regsvr32.exe, so it saw nothing. The final rule looks at what the program is told to do, and catches it.</p>
+    <p><a class="go" href="rules/script-proxy-execution.html">See the rule and how to investigate it</a></p>
+  </div>
+  {{ event(r.example, r.case.example.highlight, r.case.example.recording) }}
+</section>
+
+<section class="findings" id="findings">
+  <div class="wrap">
+    <h2>What testing showed that writing could not</h2>
+
+    <article class="finding">
+      <div class="prose">
+        <h3>The rule that broke</h3>
+        <p>Reading the memory of LSASS is how attackers steal passwords. My rule for it was quiet on the tuning machines, with {{ by['lsass-memory-access'].tuned }} alerts. On the unseen ones it raised {{ by['lsass-memory-access'].unseen | n }}.</p>
+        <p>Two harmless programs caused almost all of them. Someone had Process Explorer open, and someone was installing Avast. My tuning machines had neither.</p>
+        <p>I did not quietly fix the rule afterwards, because then the test would mean nothing. <a href="rules/lsass-memory-access.html">Its page</a> says what the next version should do.</p>
+      </div>
+      {% set s = by['lsass-memory-access'].sources %}
+      {% set rest = s[2:] | sum(attribute=1) %}
+      <figure class="bars">
+        <figcaption>LSASS alerts by program, all seven machines</figcaption>
+        <table>
+          {% for who, count in s[:2] + [(s[2:] | length ~ ' other programs', rest)] %}
+          <tr><th scope="row">{{ who }}</th><td><span class="b" style="--v:{{ (count / s[0][1] * 100) | round(1) }}%"></span><span>{{ count | n }}</span></td></tr>
+          {% endfor %}
+        </table>
+      </figure>
+    </article>
+
+    <article class="finding">
+      <div class="prose">
+        <h3>{{ by['uac-bypass-registry-hijack'].draft | n }} false alerts, then none</h3>
+        <p>Some attacks change which program Windows opens for a link type, so that it runs as administrator. The obvious rule watches for that registry change.</p>
+        <p>But every normal program does the same when it registers a file type. The final rule looks only in the user’s own settings, and only at keys known to be abused. It has not raised a false alert on any of the seven machines, and it catches two attacks that the noisy draft missed.</p>
+        <p><a class="go" href="rules/uac-bypass-registry-hijack.html">Compare the draft with the final rule</a></p>
+      </div>
+      <figure class="bars">
+        <figcaption>Alerts on seven normal machines, draft and final</figcaption>
+        <table class="pairs">
+          <tr><td></td><th scope="col">Draft</th><th scope="col">Final</th></tr>
+          {% for r in rules | sort(attribute='draft', reverse=true) if r.draft or r.alerts %}
+          <tr><th scope="row">{{ r.short }}</th><td>{{ r.draft | n }}</td><td>{{ r.alerts | n }}</td></tr>
+          {% endfor %}
+        </table>
+      </figure>
+    </article>
+
+    <article class="finding">
+      <div class="prose">
+        <h3>Zero alerts can mean zero logs</h3>
+        <p>The DCSync and WMI rules never raised a false alert. That sounds perfect, until you count the events they could have looked at: none. These seven machines never recorded that kind of event.</p>
+        <p>So the table marks them as untested instead of perfect. In a real SOC this is a rule everyone believes in while its log source is switched off.</p>
+      </div>
+      <figure class="bars">
+        <figcaption>Events each rule could check on normal machines</figcaption>
+        <table class="pairs">
+          {% for r in rules | sort(attribute='eligible') if r.slug in ('dcsync', 'wmi-event-subscription', 'server-process-spawns-shell', 'script-proxy-execution', 'lsass-memory-access') %}
+          <tr><th scope="row">{{ r.short }}</th><td>{{ r.eligible | n }}</td></tr>
+          {% endfor %}
+        </table>
+      </figure>
+    </article>
+
+    <article class="finding">
+      <div class="prose">
+        <h3>A query that looks right and never works</h3>
+        <p>The rules are written once and converted for each SIEM. For Microsoft Defender, the converter produced a query for the UAC rule with no error or warning.</p>
+        <p>It can never match. In that language <code>=~</code> means “equals”, so the star is an ordinary character and no registry key contains one. My converter now rejects queries like this. {{ kql.values() | selectattr('status', 'equalto', 'converted') | list | length }} of the 12 rules have a usable Microsoft version, and the others say why not.</p>
+      </div>
+      <figure class="code"><figcaption>The query that was rejected</figcaption><pre><code>RegistryKey =~ <mark>"HKEY_USERS*"</mark></code></pre></figure>
+    </article>
+
+    <article class="finding">
+      <div class="prose">
+        <h3>{{ exam | length - caught }} attacks got past</h3>
+        <p>The second lab labels its own recordings with MITRE ATT&amp;CK techniques. I used those labels as the exam: {{ exam | length }} recordings carry a technique one of my rules claims, and {{ caught }} were caught.</p>
+        <p>Eleven of the misses are remote execution. My rule for that detects one toolkit, Impacket, and this lab used Empire and Covenant. Having a rule for a technique is not the same as covering it.</p>
+      </div>
+      <figure class="exam">
+        <figcaption>One mark for each recording</figcaption>
+        <ul>
+        {% for group, items in exam | groupby(attribute='techniques.0') %}
+          <li><span>{{ attack.techniques[group].name if group != 'T1003.001' else 'LSASS memory' }}</span><span class="dots">{% for i in items | sort(attribute='caught_by', reverse=true) %}<i class="{{ 'yes' if i.caught_by else 'no' }}" data-tip="{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}"><span class="vh">{{ i.title }}: {{ 'caught' if i.caught_by else 'missed' }}</span></i>{% endfor %}</span></li>
+        {% endfor %}
+        </ul>
+        <ul class="key"><li><i class="yes"></i>Caught</li><li><i class="no"></i>Missed</li></ul>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="method">
+  <h2>How the test works</h2>
+  <ol class="steps">
+    <li><h3>Write a first draft</h3><p>Written from what the attack must do. The drafts are kept, so every before and after number is real.</p></li>
+    <li><h3>Tune it</h3><p>{{ recordings }} attack recordings from the first lab and {{ events.tuning | n }} events from three normal machines. Every alert was read, not only counted.</p></li>
+    <li><h3>Lock it</h3><p>The rules were committed to Git. A test fails if their logic changes after commit {{ frozen.commit }}.</p></li>
+    <li><h3>Try unseen data</h3><p>{{ holdout.recordings }} recordings from a second lab and {{ events.unseen | n }} events from four other machines. The results stay as they came out.</p></li>
+    <li><h3>Run a real SIEM</h3><p>The same {{ elastic.events | n }} events go into Elasticsearch {{ elastic.elasticsearch }}. All 12 rules return exactly the same events there.</p></li>
+  </ol>
+</section>
+
+<section class="wrap split limits">
+  <div class="prose">
+    <h2>What this does not prove</h2>
+    <ul>
+      <li>The normal machines are lab computers, not an office with thousands of users. Real false alert numbers would be different.</li>
+      <li>{{ rules | selectattr('case.heldout.none_because', 'defined') | list | length }} rules have no attack in the second lab that they were made to find.</li>
+      <li>The Splunk and Microsoft queries were converted but never run. Only Elasticsearch was tested live.</li>
+      <li>I read the second lab’s results myself to decide which alerts were about the attack. Every decision is listed in the repository.</li>
+    </ul>
+  </div>
+  <div class="prose">
+    <h2>Take it further</h2>
+    <ul>
+      <li><a href="{{ repo }}#run-it-yourself">Run every test yourself</a></li>
+      <li><a href="attack-navigator-layer.json" download>Download the ATT&amp;CK Navigator layer</a>, {{ attack.techniques | length }} techniques</li>
+      <li><a href="{{ repo }}/tree/main/lab">Record your own attacks in a safe lab</a></li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

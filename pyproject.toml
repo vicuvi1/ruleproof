@@ -31,12 +31,12 @@ ruleproof = "ruleproof.cli:main"
 packages = ["ruleproof"]
 
 [tool.setuptools.package-data]
-ruleproof = ["templates/*"]
+ruleproof = ["templates/*", "templates/static/*"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]
-ignore = ["S603", "S607", "S310"]
+ignore = ["S603", "S607", "S310", "E501"]  # the formatter handles line length
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]

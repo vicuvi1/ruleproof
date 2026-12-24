@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "event.html" import event, matrix %}
+{% block title %}{{ r.short }} - RuleProof{% endblock %}
+{% block description %}{{ r.case.plain }}{% endblock %}
+{% block main %}
+<section class="hero small">
+  <div class="wrap">
+    <h1>{{ r.short }}</h1>
+    <p class="big">{{ r.case.plain }}</p>
+    <p class="tech">{% for t in r.techniques %}<a href="{{ t.url }}">{{ t.id }} {{ t.name }}</a>{% endfor %}<span>Severity: {{ r.level }}</span></p>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div class="prose">
+    <h2>The alert</h2>
+    <p>{{ r.case.signal }}</p>
+    <p>{{ r.case.example.verdict }}</p>
+  </div>
+  {{ event(r.example, r.case.example.highlight, r.case.example.recording) }}
+</section>
+
+<section class="wrap split" id="triage">
+  <div class="prose">
+    <h2>What to do first</h2>
+    <ol class="triage">{% for step in r.case.triage %}<li>{{ step }}</li>{% endfor %}</ol>
+  </div>
+  <div class="prose">
+    <h2>How an attacker avoids it</h2>
+    <ul>{% for way in r.case.evade %}<li>{{ way }}</li>{% endfor %}</ul>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>The rule</h2>
+    <div class="split">
+      <figure class="code"><figcaption>Final</figcaption><pre tabindex="0"><code>{{ r.yaml }}</code></pre></figure>
+      <div class="prose">
+        <p>{{ r.case.tuning }}</p>
+        <p>{{ r.case.lesson }}</p>
+        <details><summary>Show the first draft</summary><figure class="code"><pre tabindex="0"><code>{{ r.draft_yaml }}</code></pre></figure></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Results</h2>
+  {{ matrix([r], machines, false) }}
+  {% if r.case.clean_note is defined %}<p class="note">{{ r.case.clean_note }}</p>{% endif %}
+  {% if r.sources %}
+  <details class="wide"><summary>Which programs or users caused the {{ r.alerts | n }} alerts on normal machines</summary>
+    <table class="list">{% for who, count in r.sources %}<tr><td class="log">{{ who }}</td><td class="num">{{ count | n }}</td></tr>{% endfor %}</table>
+  </details>
+  {% endif %}
+  <div class="split evidence">
+    <div>
+      <h3>Found in the first lab</h3>
+      <ul class="files">{% for d in r.case.development %}<li><span class="log">{{ d.recording | file }}</span><small>{{ d.records | length }} event{{ 's' if d.records | length > 1 }}{% if d.note is defined %}. {{ d.note }}{% endif %}</small></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h3>Found in the second lab</h3>
+      {% if r.caught %}<ul class="files">{% for d in r.caught %}<li>{{ d.title }}</li>{% endfor %}</ul>
+      {% else %}<p>{{ r.case.heldout.none_because }}</p>{% endif %}
+      {% if r.missed or r.case.development_missed %}
+      <h3>Not found, and why</h3>
+      <ul class="files miss">{% for d in r.missed %}<li>{{ d.title }}<small>{{ d.why }}</small></li>{% endfor %}{% for d in r.case.development_missed %}<li><span class="log">{{ d.recording | file }}</span><small>{{ d.why }}</small></li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap queries">
+  <h2>In your SIEM</h2>
+  <details><summary>Elasticsearch, tested on {{ elastic.events | n }} events</summary><figure class="code"><pre tabindex="0"><code>{{ r.lucene }}</code></pre></figure></details>
+  <details><summary>Splunk, converted but not run</summary><figure class="code"><pre tabindex="0"><code>{{ r.spl }}</code></pre></figure></details>
+  {% if r.kql_text %}<details><summary>Microsoft {{ r.kql.target }}, converted but not run</summary><figure class="code"><pre tabindex="0"><code>{{ r.kql_text }}</code></pre></figure></details>
+  {% elif r.kql.status == 'rejected' %}<p>No Microsoft version. The converter produced a query with <code>{{ r.kql.reason | replace('can never match: ', '') }}</code>, which can never match, so it was rejected.</p>
+  {% else %}<p>No Microsoft version. The converter does not support this rule’s event type.</p>{% endif %}
+</section>
+
+<nav class="wrap pager" aria-label="Other rules"><a href="{{ prev.slug }}.html"><small>Previous rule</small>{{ prev.short }}</a><a href="{{ next.slug }}.html"><small>Next rule</small>{{ next.short }}</a></nav>
+{% endblock %}

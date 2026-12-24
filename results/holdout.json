@@ -1,0 +1,310 @@
+{
+  "events": 788932,
+  "exam": [
+    {
+      "caught_by": [
+        "lsass-memory-access"
+      ],
+      "recording": "credential_access/host/cmd_lsass_memory_dumpert_syscalls.zip",
+      "techniques": [
+        "T1003.001"
+      ],
+      "title": "Lsass Memory Dump via Syscalls"
+    },
+    {
+      "caught_by": [
+        "dcsync"
+      ],
+      "recording": "credential_access/host/covenant_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip",
+      "techniques": [
+        "T1003.006"
+      ],
+      "title": "Covenant DCSync"
+    },
+    {
+      "caught_by": [
+        "dcsync"
+      ],
+      "recording": "credential_access/host/empire_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip",
+      "techniques": [
+        "T1003.006"
+      ],
+      "title": "Empire DCSync"
+    },
+    {
+      "caught_by": [
+        "lsass-memory-access"
+      ],
+      "recording": "credential_access/host/empire_mimikatz_logonpasswords.zip",
+      "techniques": [
+        "T1003.001"
+      ],
+      "title": "Empire Mimikatz LogonPasswords"
+    },
+    {
+      "caught_by": [
+        "lsass-memory-access"
+      ],
+      "recording": "credential_access/host/empire_mimikatz_lsadump_patch.zip",
+      "techniques": [
+        "T1003.001"
+      ],
+      "title": "Empire Mimikatz Lsadump LSA Patch"
+    },
+    {
+      "caught_by": [
+        "lolbin-memory-dump",
+        "lsass-memory-access"
+      ],
+      "recording": "credential_access/host/psh_lsass_memory_dump_comsvcs.zip",
+      "techniques": [
+        "T1003.001"
+      ],
+      "title": "Lsass Memory Dump via Comsvcs.dll"
+    },
+    {
+      "caught_by": [
+        "lsass-memory-access"
+      ],
+      "recording": "credential_access/host/rdp_interactive_taskmanager_lsass_dump.zip",
+      "techniques": [
+        "T1003.001"
+      ],
+      "title": "RDP TaskManager LSASS Dump"
+    },
+    {
+      "caught_by": [
+        "script-proxy-execution"
+      ],
+      "recording": "defense_evasion/host/cmd_mshta_javascript_getobject_sct.zip",
+      "techniques": [
+        "T1218.005"
+      ],
+      "title": "Mshta Javascript GetObject Sct"
+    },
+    {
+      "caught_by": [
+        "script-proxy-execution"
+      ],
+      "recording": "defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip",
+      "techniques": [
+        "T1218.005"
+      ],
+      "title": "Mshta VBScript Execute PowerShell"
+    },
+    {
+      "caught_by": [
+        "script-proxy-execution"
+      ],
+      "recording": "defense_evasion/host/empire_launcher_sct_regsvr32.zip",
+      "techniques": [
+        "T1218.010"
+      ],
+      "title": "Empire Regsvr32 Execution"
+    },
+    {
+      "caught_by": [],
+      "recording": "defense_evasion/host/psh_mshta_html_application_execution.zip",
+      "techniques": [
+        "T1218.005"
+      ],
+      "title": "Mshta HTML Application (HTA) Execution"
+    },
+    {
+      "caught_by": [
+        "script-proxy-execution"
+      ],
+      "recording": "defense_evasion/host/wmic_remote_xsl_jscript.zip",
+      "techniques": [
+        "T1220"
+      ],
+      "title": "WMIC Remote XSL Jscript Execution"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_copy_smb_CreateRequest.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant Remote File Copy"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sc_query_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant SC.exe Utility Query"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sharpsc_create_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant SharpSC Create"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sharpsc_query_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant SharpSC Query"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sharpsc_start_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant SharpSC Start"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sharpsc_stop_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Covenant SharpSC Stop Service"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_sharpwmi_create_dcerpc_wmi.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Covenant SharpWMI Exec"
+    },
+    {
+      "caught_by": [
+        "wmi-event-subscription"
+      ],
+      "recording": "lateral_movement/host/covenant_wmi_remote_event_subscription_ActiveScriptEventConsumers.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Covenant Remote WMI Eventing ActiveScriptEventConsumers"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/covenant_wmi_wbemcomn_dll_hijack.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Covenant Remote WMI Wbemcomn DLL Hijacking"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/empire_msbuild_dcerpc_wmi_smb.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Empire Invoke Execute MSBuild"
+    },
+    {
+      "caught_by": [
+        "service-runs-shell"
+      ],
+      "recording": "lateral_movement/host/empire_smbexec_dcerpc_smb_svcctl.zip",
+      "techniques": [
+        "T1021.002"
+      ],
+      "title": "Empire Invoke SMBExec"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Empire Invoke WMI"
+    },
+    {
+      "caught_by": [],
+      "recording": "lateral_movement/host/empire_wmic_add_user_backdoor.zip",
+      "techniques": [
+        "T1047"
+      ],
+      "title": "Empire Remote WMIC Add User"
+    },
+    {
+      "caught_by": [
+        "wmi-event-subscription"
+      ],
+      "recording": "persistence/host/empire_wmi_local_event_subscriptions_elevated_user.zip",
+      "techniques": [
+        "T1546.003"
+      ],
+      "title": "Empire Elevated WMI Eventing"
+    },
+    {
+      "caught_by": [
+        "server-process-spawns-shell"
+      ],
+      "recording": "persistence/host/proxylogon_ssrf_rce_poc.zip",
+      "techniques": [
+        "T1505.003"
+      ],
+      "title": "Exchange ProxyLogon SSRF RCE Vuln POC"
+    },
+    {
+      "caught_by": [
+        "service-runs-shell"
+      ],
+      "recording": "privilege_escalation/host/cmd_service_mod_fax.zip",
+      "techniques": [
+        "T1543.003"
+      ],
+      "title": "Service Modification Fax"
+    },
+    {
+      "caught_by": [
+        "uac-bypass-registry-hijack"
+      ],
+      "recording": "privilege_escalation/host/empire_uac_shellapi_fodhelper.zip",
+      "techniques": [
+        "T1548.002"
+      ],
+      "title": "Invoke BypassUAC FodHelper"
+    }
+  ],
+  "other_matches": {
+    "event-log-cleared": {
+      "events": 63,
+      "recordings": 35
+    },
+    "lsass-memory-access": {
+      "events": 20,
+      "recordings": 7
+    }
+  },
+  "problems": [],
+  "recordings": 117,
+  "titles": {
+    "credential_access/host/cmd_lsass_memory_dumpert_syscalls.zip": "Lsass Memory Dump via Syscalls",
+    "credential_access/host/cmd_psexec_lsa_secrets_dump.zip": "Psexec Reg LSA Secrets Dump",
+    "credential_access/host/covenant_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip": "Covenant DCSync",
+    "credential_access/host/empire_dcsync_dcerpc_drsuapi_DsGetNCChanges.zip": "Empire DCSync",
+    "credential_access/host/empire_mimikatz_logonpasswords.zip": "Empire Mimikatz LogonPasswords",
+    "credential_access/host/empire_mimikatz_lsadump_patch.zip": "Empire Mimikatz Lsadump LSA Patch",
+    "credential_access/host/empire_over_pth_patch_lsass.zip": "Empire Over-Pass-The-Hash",
+    "credential_access/host/psh_lsass_memory_dump_comsvcs.zip": "Lsass Memory Dump via Comsvcs.dll",
+    "credential_access/host/rdp_interactive_taskmanager_lsass_dump.zip": "RDP TaskManager LSASS Dump",
+    "defense_evasion/host/cmd_mshta_javascript_getobject_sct.zip": "Mshta Javascript GetObject Sct",
+    "defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip": "Mshta VBScript Execute PowerShell",
+    "defense_evasion/host/empire_launcher_sct_regsvr32.zip": "Empire Regsvr32 Execution",
+    "defense_evasion/host/psh_control_panel_execution.zip": "Control Panel Execution",
+    "defense_evasion/host/psh_mshta_html_application_execution.zip": "Mshta HTML Application (HTA) Execution",
+    "defense_evasion/host/wmic_remote_xsl_jscript.zip": "WMIC Remote XSL Jscript Execution",
+    "lateral_movement/host/covenant_sharpsc_create_dcerpc_smb_svcctl.zip": "Covenant SharpSC Create",
+    "lateral_movement/host/covenant_wmi_remote_event_subscription_ActiveScriptEventConsumers.zip": "Covenant Remote WMI Eventing ActiveScriptEventConsumers",
+    "lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip": "Empire Invoke PsExec",
+    "lateral_movement/host/empire_smbexec_dcerpc_smb_svcctl.zip": "Empire Invoke SMBExec",
+    "other/aptsimulator_cobaltstrike.zip": "APT Simulator Cobalt Strike",
+    "persistence/host/empire_wmi_local_event_subscriptions_elevated_user.zip": "Empire Elevated WMI Eventing",
+    "persistence/host/proxylogon_ssrf_rce_poc.zip": "Exchange ProxyLogon SSRF RCE Vuln POC",
+    "privilege_escalation/host/cmd_service_mod_fax.zip": "Service Modification Fax",
+    "privilege_escalation/host/empire_uac_shellapi_fodhelper.zip": "Invoke BypassUAC FodHelper"
+  }
+}

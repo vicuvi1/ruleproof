@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where ProcessCommandLine contains "/Q /c " and ProcessCommandLine contains "\\\\127.0.0.1\\" and ProcessCommandLine contains "2>&1"

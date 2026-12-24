@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{ root }}static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{ root }}static/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="{{ root }}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3" fill="#ffc72e"/><path d="M5.5 12.5l4.3 4.3L18.5 7.5" fill="none" stroke="#10173f" stroke-width="3"/></svg>RuleProof</a>
+    <a href="{{ root }}index.html#results">Results</a>
+    <a href="{{ root }}index.html#findings">Findings</a>
+    <a href="{{ root }}index.html#method">Method</a>
+    <a href="{{ repo }}">Code</a>
+  </nav>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>Built by Victor Barbuta with AI assistance. Every number and log record on this site comes from a command you can run yourself.</p>
+    <p>Recordings by <a href="{{ sources.development.url[:-4] }}">Samir Bousseaden</a>, the <a href="{{ sources.holdout.url[:-4] }}">Open Threat Research Forge</a> and <a href="https://github.com/NextronSystems/evtx-baseline">Nextron Systems</a>. I did not carry out these attacks.</p>
+  </div>
+</footer>
+<script src="{{ root }}static/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "clean_machine": "win7-x86",
+  "elasticsearch": "8.17.0",
+  "events": 337818,
+  "rules": {
+    "dcsync": {
+      "elasticsearch": 9,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 9
+    },
+    "event-log-cleared": {
+      "elasticsearch": 88,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 88
+    },
+    "hidden-local-account": {
+      "elasticsearch": 4,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 4
+    },
+    "impacket-remote-exec": {
+      "elasticsearch": 9,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 9
+    },
+    "lolbin-memory-dump": {
+      "elasticsearch": 4,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 4
+    },
+    "lsass-memory-access": {
+      "elasticsearch": 55,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 55
+    },
+    "script-proxy-execution": {
+      "elasticsearch": 36,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 36
+    },
+    "server-process-spawns-shell": {
+      "elasticsearch": 5,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 5
+    },
+    "service-runs-shell": {
+      "elasticsearch": 12,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 12
+    },
+    "uac-bypass-registry-hijack": {
+      "elasticsearch": 16,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 16
+    },
+    "user-environment-hijack": {
+      "elasticsearch": 4,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 4
+    },
+    "wmi-event-subscription": {
+      "elasticsearch": 9,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 9
+    }
+  }
+}

@@ -1,0 +1,121 @@
+# Evidence for rules/script-proxy-execution.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Trusted program runs a script
+plain: Some companies only allow programs signed by Microsoft. Attackers get around that by asking a signed program,
+  such as regsvr32 or mshta, to download and run their script.
+signal: Sysmon event 1 command lines. A web address, inline JavaScript or an unusual DLL function passed to one
+  of these programs gives it away.
+example:
+  recording: Execution/exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx
+  record: 16839
+  fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  verdict: jabber.exe is a renamed copy of regsvr32. It downloads a script from Pastebin and runs it. A rule that
+    looks for the name regsvr32.exe sees nothing.
+  highlight:
+  - jabber.exe
+  - /i:http
+tuning: The first draft alerted on every use of regsvr32, mshta and rundll32, and raised 67 false alerts from software
+  installers. The final rule looks at how they are used. It also dropped the program name for regsvr32, which is
+  how it catches the renamed copy.
+lesson: Behaviour beats names. The final rule is far quieter and still catches an attack that the noisy version
+  missed.
+evade:
+- Use a local .hta or .cpl file in a folder the rule does not list.
+- Use cmstp, msxsl, hh or another program that is not covered.
+- Break up the command line with quotes or carets.
+triage:
+- Open the web address only in a sandbox, or look it up in a threat intelligence service.
+- List what the program started next. A shell is a strong sign.
+- 'Find how the user got here: email, browser or another program.'
+- Block the address and search for it across all hosts.
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 3766
+  - 4032
+  - 4033
+  - 4037
+  - 4038
+- recording: AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx
+  records:
+  - 4904
+  - 4929
+  - 4931
+  - 4941
+  - 4971
+  - 4977
+- recording: Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx
+  records:
+  - 4126
+  - 4127
+- recording: Execution/exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx
+  records:
+  - 16388
+  - 16390
+  - 16391
+  - 16392
+  - 16395
+- recording: Execution/exec_sysmon_1_11_lolbin_rundll32_shdocvw_openurl.evtx
+  records:
+  - 16438
+- recording: Execution/exec_sysmon_1_11_lolbin_rundll32_zipfldr_RouteTheCall.evtx
+  records:
+  - 16443
+- recording: Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx
+  records:
+  - 18851
+- recording: Execution/exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx
+  records:
+  - 16839
+  note: Renamed regsvr32, missed by the first draft.
+- recording: Execution/exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx
+  records:
+  - 16452
+- recording: Execution/exec_sysmon_1_rundll32_pcwutl_LaunchApplication.evtx
+  records:
+  - 16507
+- recording: Execution/exec_sysmon_lobin_regsvr32_sct.evtx
+  records:
+  - 16792
+- recording: Execution/exec_wmic_xsl_internet_sysmon_3_1_11.evtx
+  records:
+  - 892
+- recording: Execution/sysmon_lolbas_rundll32_zipfldr_routethecall_shell.evtx
+  records:
+  - 10674
+- recording: Execution/sysmon_mshta_sharpshooter_stageless_meterpreter.evtx
+  records:
+  - 7648
+- recording: Lateral Movement/LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx
+  records:
+  - 336
+  - 340
+- recording: Other/maldoc_mshta_via_shellbrowserwind_rundll32.evtx
+  records:
+  - 556720
+- recording: Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx
+  records:
+  - 17287
+development_missed:
+- recording: Lateral Movement/LM_DCOM_MSHTA_LethalHTA_Sysmon_3_1.evtx
+  why: mshta was started remotely with only "-Embedding", so the command line shows nothing.
+- recording: Execution/exec_msxsl_xsl_sysmon_1_7.evtx
+  why: msxsl.exe is not covered.
+- recording: Execution/sysmon_1_11_rundll32_cpl_ostap.evtx
+  why: A malicious Control Panel file.
+- recording: Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx
+  why: rundll32 running a planted DLL with a made-up function name.
+heldout:
+  caught:
+  - defense_evasion/host/cmd_mshta_javascript_getobject_sct.zip
+  - defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip
+  - defense_evasion/host/empire_launcher_sct_regsvr32.zip
+  - defense_evasion/host/wmic_remote_xsl_jscript.zip
+  missed:
+  - recording: defense_evasion/host/psh_mshta_html_application_execution.zip
+    why: A local .hta file in the Startup folder. The rule only lists two suspicious folders.
+  - recording: defense_evasion/host/psh_control_panel_execution.zip
+    why: rundll32 opening a malicious .cpl file with a normal-looking command.

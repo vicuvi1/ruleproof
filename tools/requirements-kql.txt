@@ -1,0 +1,6 @@
+# The Microsoft backend needs an older pySigma than the rest of the project, so it gets its own environment:
+#   python -m venv .venv-kql && .venv-kql/bin/pip install -r tools/requirements-kql.txt
+#   .venv-kql/bin/python tools/convert_kql.py
+pysigma==1.5.1
+pysigma-backend-kusto==1.0.1
+PyYAML==6.0.5

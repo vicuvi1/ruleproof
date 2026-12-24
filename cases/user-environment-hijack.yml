@@ -1,0 +1,52 @@
+# Evidence for rules/user-environment-hijack.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: windir override
+plain: Some scheduled tasks that run as administrator find their program through the variable %windir%. If a user
+  sets their own windir, the task looks where the attacker wants.
+signal: Sysmon event 13, with a value named windir or SystemRoot written under a user's Environment key. Windows
+  sets these once for the whole machine, so a per-user copy is very unusual.
+example:
+  recording: Privilege Escalation/Sysmon_UACME_34.evtx
+  record: 5132
+  fields:
+  - Image
+  - TargetObject
+  - Details
+  verdict: windir now holds the path of cmd.exe. The next elevated task that uses %windir% will start a command
+    prompt.
+  highlight:
+  - Environment\windir
+  - cmd.exe
+tuning: The first draft matched every environment variable and raised 43 false alerts, mostly from startup and from
+  Java and OneDrive installers. Only two variable names matter, so the final rule names them.
+lesson: Being more specific also fixed a miss. The draft looked for '\Environment\', but one attack used 'Volatile
+  Environment', which has a space before the word instead of a backslash.
+evade:
+- Hijack a different variable that an elevated program uses.
+- Set the variable only inside a process, so the registry never changes.
+triage:
+- Read the new value. Any path that is not C:\Windows is suspicious.
+- Check which scheduled task or program ran next with High integrity.
+- Delete the value after saving it, because it can also break normal programs for that user.
+development:
+- recording: Privilege Escalation/Sysmon_UACME_34.evtx
+  records:
+  - 5132
+- recording: Privilege Escalation/Sysmon_uacme_58.evtx
+  records:
+  - 143174
+- recording: Privilege Escalation/sysmon_13_1_12_11_perfmonUACBypass.evtx
+  records:
+  - 15635
+  note: Missed by the first draft.
+- recording: Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx
+  records:
+  - 2362767
+development_missed:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  why: UserInitMprLogonScript in the same key is a persistence method. It is out of scope here, although the first
+    draft matched it.
+heldout:
+  caught: []
+  missed: []
+  none_because: The unseen lab has no recording of this method.

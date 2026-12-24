@@ -1,0 +1,45 @@
+# Evidence for rules/hidden-local-account.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Hidden local account
+plain: Computer accounts in Windows end with a dollar sign, and the 'net user' command leaves them out. An attacker
+  can give a normal user account the same ending so it is easy to overlook.
+signal: Security event 4720 is logged for new user accounts only. Real computer accounts use event 4741. A 4720
+  with a name ending in $ is therefore a contradiction. Sysmon event 13 shows the same thing in the registry.
+example:
+  recording: Persistence/persistence_hidden_local_account_sysmon.evtx
+  record: 596571
+  fields:
+  - Image
+  - TargetObject
+  verdict: An account called hideme0007$ was added to this computer.
+  highlight:
+  - hideme0007$
+tuning: The first draft matched every new local account, including the ones Windows creates during setup. The final
+  rule needs the dollar sign and adds the Security log as a second source.
+lesson: 'I expected no false alerts at all. The unseen Windows 7 machine proved me wrong: Windows itself creates
+  HomeGroupUser$ for the old HomeGroup feature. It is a good first entry for an allow-list.'
+evade:
+- Use a believable name without a dollar sign, such as helpdesk2.
+- Take over an existing disabled account like Guest.
+triage:
+- Check the name against HomeGroupUser$ on Windows 7 and 8.
+- See who created it (SubjectUserName) and from which session.
+- Check if it was added to Administrators and if it has logged on.
+- Disable it, keep it as evidence, and look for the same name on other hosts.
+clean_note: HomeGroupUser$, created by Windows 7 for the HomeGroup feature.
+development:
+- recording: Defense Evasion/DE_Fake_ComputerAccount_4720.evtx
+  records:
+  - 769629
+  - 769634
+  note: A user account named like a computer.
+- recording: Persistence/persistence_hidden_local_account_sysmon.evtx
+  records:
+  - 596571
+development_missed:
+- recording: Persistence/sysmon_local_account_creation_and_added_admingroup_12_13.evtx
+  why: New accounts called support and sqlsvc. They are suspicious, but not hidden.
+heldout:
+  caught: []
+  missed: []
+  none_because: The unseen lab has no recording of this method.

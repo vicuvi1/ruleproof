@@ -1,0 +1,1 @@
+(Channel="System" EventCode=7045 (ImagePath IN ("*cmd.exe*", "*%COMSPEC%*", "*powershell*", "*\\\\.\\pipe\\*"))) OR (Channel="Microsoft-Windows-Sysmon/Operational" EventCode=13 TargetObject="*\\ImagePath" (Details IN ("*cmd.exe*", "*%COMSPEC%*", "*powershell*", "*\\\\.\\pipe\\*")))

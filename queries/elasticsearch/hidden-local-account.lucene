@@ -1,0 +1,1 @@
+(Channel:Microsoft\-Windows\-Sysmon\/Operational AND EventID:13 AND TargetObject:*\\SAM\\Domains\\Account\\Users\\Names\\* AND TargetObject:*$\\\(Default\)) OR (Channel:Security AND EventID:4720 AND TargetUserName:*$)

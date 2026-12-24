@@ -1,0 +1,148 @@
+# Evidence for rules/event-log-cleared.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Event log cleared
+plain: Clearing the event log is like wiping security camera footage. Windows writes one last event to say it happened,
+  and that event survives.
+signal: Security event 1102 for the Security log, and System event 104 for the other logs. Both name the user who
+  did it.
+example:
+  recording: Defense Evasion/DE_104_system_log_cleared.evtx
+  record: 27736
+  fields:
+  - Channel
+  - EventID
+  - SubjectUserName
+  - UserData_Channel
+  verdict: user01 cleared the System log. The first draft only looked for event 1102 and would have missed this.
+  highlight:
+  - '104'
+  - user01
+  - System
+tuning: The first draft watched the Security log only. Adding event 104 covers the other logs, and costs a few more
+  alerts when administrators clear logs on purpose.
+lesson: 'Every match on the clean machines is real: whoever built the machine cleared its logs. The rule is correct
+  and the activity is harmless, so the analyst needs context, not a stricter rule.'
+evade:
+- Stop the event log service or suspend its threads, so nothing is written and nothing needs clearing.
+- Delete single records with a custom tool.
+- Turn off auditing before acting.
+triage:
+- Identify the user, and check for a change ticket or a machine being rebuilt.
+- Use logs already forwarded to the SIEM to see what happened in the hour before.
+- 'Look for other signs on that host: new services, new accounts, remote logons.'
+- If nobody can explain it, escalate. What was removed matters more than the clearing itself.
+clean_note: Every one is an Administrator clearing logs while the test machine was being prepared.
+development:
+- recording: Command and Control/DE_RDP_Tunnel_5156.evtx
+  records:
+  - 227693
+  note: The author cleared the log just before recording.
+- recording: Credential Access/ACL_ForcePwd_SPNAdd_User_Computer_Accounts.evtx
+  records:
+  - 198238040
+  note: The author cleared the log just before recording.
+- recording: Credential Access/CA_chrome_firefox_opera_4663.evtx
+  records:
+  - 4987
+  note: The author cleared the log just before recording.
+- recording: Credential Access/Zerologon_CVE-2020-1472_DFIR_System_NetLogon_Error_EventID_5805.evtx
+  records:
+  - 63220
+  note: The author cleared the log just before recording.
+- recording: Credential Access/Zerologon_VoidSec_CVE-2020-1472_4626_LT3_Anonym_follwedby_4742_DC_Anony_DC.evtx
+  records:
+  - 768617
+  note: The author cleared the log just before recording.
+- recording: Credential Access/kerberos_pwd_spray_4771.evtx
+  records:
+  - 887106
+  note: The author cleared the log just before recording.
+- recording: Credential Access/remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC.evtx
+  records:
+  - 769792
+  note: The author cleared the log just before recording.
+- recording: Credential Access/remote_sam_registry_access_via_backup_operator_priv.evtx
+  records:
+  - 2988521
+  note: The author cleared the log just before recording.
+- recording: Defense Evasion/DE_104_system_log_cleared.evtx
+  records:
+  - 27736
+  note: System log cleared.
+- recording: Defense Evasion/DE_1102_security_log_cleared.evtx
+  records:
+  - 452811
+  note: Security log cleared.
+- recording: Defense Evasion/DE_suspicious_remote_eventlog_svc_access_5145.evtx
+  records:
+  - 772605
+  note: The author cleared the log just before recording.
+- recording: Discovery/dicovery_4661_net_group_domain_admins_target.evtx
+  records:
+  - 565591
+  note: The author cleared the log just before recording.
+- recording: Discovery/discovery_bloodhound.evtx
+  records:
+  - 32853
+  note: The author cleared the log just before recording.
+- recording: Discovery/discovery_psloggedon.evtx
+  records:
+  - 32950
+  note: The author cleared the log just before recording.
+- recording: Lateral Movement/LM_4624_mimikatz_sekurlsa_pth_source_machine.evtx
+  records:
+  - 432901
+  note: The author cleared the log just before recording.
+- recording: Lateral Movement/LM_ScheduledTask_ATSVC_target_host.evtx
+  records:
+  - 566821
+  note: The author cleared the log just before recording.
+- recording: Lateral Movement/LM_WMIC_4648_rpcss.evtx
+  records:
+  - 433307
+  note: The author cleared the log just before recording.
+- recording: Lateral Movement/net_share_drive_5142.evtx
+  records:
+  - 6272
+  note: The author cleared the log just before recording.
+- recording: Lateral Movement/remote task update 4624 4702 same logonid.evtx
+  records:
+  - 2171289
+  note: The author cleared the log just before recording.
+- recording: Persistence/DACL_DCSync_Right_Powerview_ Add-DomainObjectAcl.evtx
+  records:
+  - 198242566
+  note: The author cleared the log just before recording.
+- recording: Persistence/persistence_security_dcshadow_4742.evtx
+  records:
+  - 203050
+  note: The author cleared the log just before recording.
+- recording: Privilege Escalation/4624 LT3 AnonymousLogon Localhost - JuicyPotato.evtx
+  records:
+  - 25048
+  note: The author cleared the log just before recording.
+- recording: Privilege Escalation/NTLM2SelfRelay-med0x2e-security_4624_4688.evtx
+  records:
+  - 21365
+  note: The author cleared the log just before recording.
+- recording: Privilege Escalation/Runas_4624_4648_Webshell_CreateProcessAsUserA.evtx
+  records:
+  - 161471
+  note: The author cleared the log just before recording.
+- recording: Privilege Escalation/samaccount_spoofing_CVE-2021-42287_CVE-2021-42278_DC_securitylogs.evtx
+  records:
+  - 2982081
+  note: The author cleared the log just before recording.
+- recording: Privilege Escalation/security_4624_4673_token_manip.evtx
+  records:
+  - 18195
+  note: The author cleared the log just before recording.
+development_missed:
+- recording: Defense Evasion/DE_EventLog_Service_Crashed.evtx
+  why: The logging service was crashed instead of cleared, so there is no 1102 or 104.
+heldout:
+  caught: []
+  missed: []
+  none_because: The unseen lab has no recording about log clearing. The rule did fire in 47 of its recordings, because
+    their author also cleared logs before starting.
+every_event_alerts: true  # so no events means nobody cleared a log, not that the rule is untested

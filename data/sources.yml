@@ -12,7 +12,7 @@ holdout:                # different lab, different tools; scored after the rules
   kind: git
   url: https://github.com/OTRF/Security-Datasets.git
   commit: d9d40ef123d2c87d5d3df28c96bcab4f0faccc87
-  sparse: datasets/atomic/windows
+  sparse: [datasets/atomic/windows, datasets/atomic/_metadata]
   license: MIT
   author: Roberto Rodriguez and Jose Luis Rodriguez (Open Threat Research Forge)
 

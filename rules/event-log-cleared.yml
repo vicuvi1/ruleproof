@@ -4,12 +4,12 @@ status: experimental
 description: >
   The Security log (event 1102) or another Windows log (event 104) was emptied. Attackers do this to remove evidence.
 references:
-  - https://attack.mitre.org/techniques/T1070/001/
+  - https://attack.mitre.org/techniques/T1685/005/
 author: Victor Barbuta
 date: 2026-12-24
 tags:
-  - attack.defense-evasion
-  - attack.t1070.001
+  - attack.defense-impairment
+  - attack.t1685.005
 logsource:
   product: windows
 detection:

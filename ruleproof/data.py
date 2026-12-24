@@ -43,7 +43,7 @@ def fetch_git(name: str) -> Path:
     if "sparse" in src:
         _git("config", "remote.origin.promisor", "true", cwd=dest)
         _git("config", "remote.origin.partialclonefilter", "blob:none", cwd=dest)
-        _git("sparse-checkout", "set", src["sparse"], cwd=dest)
+        _git("sparse-checkout", "set", *src["sparse"], cwd=dest)
         _git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", src["commit"], cwd=dest)
     else:
         _git("fetch", "-q", "--depth", "1", "origin", src["commit"], cwd=dest)
@@ -86,8 +86,39 @@ def recording(path: str) -> Path:
     return CACHE / "development" / path
 
 
+def recordings() -> list[str]:
+    root = CACHE / "development"
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*.evtx"))
+
+
+HOLDOUT = CACHE / "holdout" / "datasets" / "atomic"
+
+
 def holdout_recording(path: str) -> Path:
-    return CACHE / "holdout" / sources()["holdout"]["sparse"] / path
+    return HOLDOUT / "windows" / path
+
+
+def holdout_recordings() -> list[str]:
+    root = HOLDOUT / "windows"
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*.zip") if "network" not in p.parts)
+
+
+def holdout_labels() -> dict[str, dict]:
+    """ATT&CK labels written by the dataset's own authors: {recording: {title, techniques}}."""
+    labels: dict[str, dict] = {}
+    known = set(holdout_recordings())
+    for path in sorted((HOLDOUT / "_metadata").glob("*.yaml")):
+        meta = yaml.safe_load(path.read_text())
+        techniques = {
+            a["technique"] + (f".{a['sub-technique']}" if a.get("sub-technique") else "")
+            for a in meta.get("attack_mappings") or []
+        }
+        for item in meta.get("files") or []:
+            name = item["link"].split("/datasets/atomic/windows/")[-1]
+            if name in known:
+                entry = labels.setdefault(name, {"title": meta["title"], "techniques": set()})
+                entry["techniques"] |= techniques
+    return labels
 
 
 def baseline_files(name: str) -> list[Path]:

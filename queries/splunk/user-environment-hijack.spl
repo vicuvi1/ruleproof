@@ -1,0 +1,1 @@
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13 TargetObject="HKU\\*" (TargetObject IN ("*Environment\\windir", "*Environment\\SystemRoot"))

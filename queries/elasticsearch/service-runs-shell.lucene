@@ -1,0 +1,1 @@
+(Channel:System AND EventID:7045 AND (ImagePath:(*cmd.exe* OR *%COMSPEC%* OR *powershell* OR *\\\\.\\pipe\\*))) OR (Channel:Microsoft\-Windows\-Sysmon\/Operational AND EventID:13 AND TargetObject:*\\ImagePath AND (Details:(*cmd.exe* OR *%COMSPEC%* OR *powershell* OR *\\\\.\\pipe\\*)))

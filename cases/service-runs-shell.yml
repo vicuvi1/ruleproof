@@ -1,0 +1,65 @@
+# Evidence for rules/service-runs-shell.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Service runs a shell
+plain: A Windows service is a background program that runs with the highest rights. Real services point to a program
+  file. When a service points to a command prompt instead, somebody is using it to run commands.
+signal: System event 7045 records a new service, and Sysmon event 13 records its ImagePath in the registry. A shell
+  or a named pipe in that path is the warning sign.
+example:
+  recording: Privilege Escalation/System_7045_namedpipe_privesc.evtx
+  record: 10446
+  fields:
+  - ServiceName
+  - ImagePath
+  - AccountName
+  verdict: The service writes text into a named pipe. The attacker is listening on that pipe and borrows the identity
+    of whoever connects, which is SYSTEM.
+  highlight:
+  - '%COMSPEC%'
+  - \\.\pipe\
+tuning: The first draft looked for 'cmd' and 'powershell' in event 7045. It missed this example because the command
+  is written as %COMSPEC%, a variable that means cmd.exe. The final rule adds that, named pipes and the registry
+  view of the same action.
+lesson: Two log sources are better than one. Two of the attacks were recorded only by Sysmon and three only by the
+  System log.
+evade:
+- Install a normal program file as the service, as PsExec and Covenant do.
+- Change an existing service while Sysmon is not running.
+- Hide the command inside a script file that the service starts.
+triage:
+- Decode the command if it contains -enc. That is Base64 text.
+- Find who created the service and which computer they logged on from.
+- Check for the same service name on other hosts, which shows spreading.
+- If a pipe is involved, look for the process that listens on it.
+development:
+- recording: Lateral Movement/LM_Remote_Service02_7045.evtx
+  records:
+  - 4480
+  - 4482
+- recording: Lateral Movement/LM_sysmon_psexec_smb_meterpreter.evtx
+  records:
+  - 9806
+  note: Metasploit PsExec.
+- recording: Privilege Escalation/System_7045_namedpipe_privesc.evtx
+  records:
+  - 10446
+- recording: Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx
+  records:
+  - 8574
+  note: Meterpreter getsystem.
+development_missed:
+- recording: Persistence/persist_valid_account_guest_rid_hijack.evtx
+  why: The real PsExec service. It is a program file, not a shell.
+- recording: Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx
+  why: The service starts a normal-looking program from a user folder.
+heldout:
+  caught:
+  - lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip
+  - lateral_movement/host/empire_smbexec_dcerpc_smb_svcctl.zip
+  - privilege_escalation/host/cmd_service_mod_fax.zip
+  - other/aptsimulator_cobaltstrike.zip
+  missed:
+  - recording: lateral_movement/host/covenant_sharpsc_create_dcerpc_smb_svcctl.zip
+    why: The service runs an attacker program directly, with no shell.
+  - recording: credential_access/host/cmd_psexec_lsa_secrets_dump.zip
+    why: The genuine PsExec service, which is a program file.

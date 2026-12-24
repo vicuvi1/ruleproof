@@ -1,0 +1,1 @@
+Channel:Microsoft\-Windows\-Sysmon\/Operational AND (EventID:1 AND ((ParentImage:(*\\w3wp.exe OR *\\sqlservr.exe)) AND (Image:(*\\cmd.exe OR *\\powershell.exe OR *\\pwsh.exe OR *\\cscript.exe OR *\\wscript.exe))))

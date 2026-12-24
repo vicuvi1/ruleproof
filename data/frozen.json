@@ -1,0 +1,18 @@
+{
+  "commit": "1a58444",
+  "note": "SHA-256 of each rule's logsource and detection when the rules were frozen, before any held-out data was read.",
+  "rules": {
+    "dcsync": "4a5d6d084b8e3050accd30270d48546eda795646beddcbf947dde18b3329d473",
+    "event-log-cleared": "4bf10f10112f23f2c6e1938ef1b9200dec7e260ff8506699878f9051fad71f41",
+    "hidden-local-account": "5361415ebaabdd6b1b0df28f6e7d28dbfc0f67611b5d00c639e10eb9cbb7fd07",
+    "impacket-remote-exec": "b88ccbb9a6cee2ffaf780789a51d1911a9107b3f136cf2dec12ee8392e31c9c2",
+    "lolbin-memory-dump": "7f3b9fda845ef3f23df83d6636b0ea4e23df72ec7a72c293c25d7ab10605bb20",
+    "lsass-memory-access": "82ad49c11a0f7e76aae86dbb0cd117c29a61c179e01ca518ebda84878d9f2492",
+    "script-proxy-execution": "b6ed02df63a0746b6794172eefcd494cfadc1e4b3bc9848bfbb29af6555766e7",
+    "server-process-spawns-shell": "c47bd3b04bbfffb53444d4a38c8608c53df360a1104d12fc79526fdc6c769c46",
+    "service-runs-shell": "0887be35304ba37fc5483fdfd116e2538331ee8b17e49e0b2984064f08e521ce",
+    "uac-bypass-registry-hijack": "d2ee2fb0ca72746ae31ae84c4ee51c2827eab7eb4c9b356e6822fbbfbcad0729",
+    "user-environment-hijack": "aee30810a83f7bcdcffcbc91d0c760dc42c3ebfd1d1ac224c70f6d14808174ad",
+    "wmi-event-subscription": "3272ce10827792c8d245c8b61eeaac0ea4d84450afcbf57b54fc8e24e3b1b05b"
+  }
+}

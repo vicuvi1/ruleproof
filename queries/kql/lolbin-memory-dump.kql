@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (ProcessCommandLine contains "comsvcs" and ProcessCommandLine contains "MiniDump") or (ProcessCommandLine contains "rdrleakdiag" and ProcessCommandLine contains "fullmemdmp") or (ProcessCommandLine contains "procdump" and ProcessCommandLine contains "lsass")

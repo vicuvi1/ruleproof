@@ -1,0 +1,607 @@
+{
+  "machines": {
+    "win10-client": {
+      "events": 784156,
+      "split": "tuning",
+      "unreadable": 0
+    },
+    "win11-client": {
+      "events": 1758102,
+      "split": "unseen",
+      "unreadable": 1
+    },
+    "win11-client-2023": {
+      "events": 1794003,
+      "split": "unseen",
+      "unreadable": 0
+    },
+    "win2022-0-20348-azure": {
+      "events": 1450883,
+      "split": "unseen",
+      "unreadable": 0
+    },
+    "win2022-ad": {
+      "events": 451934,
+      "split": "tuning",
+      "unreadable": 0
+    },
+    "win2022-evtx": {
+      "events": 242133,
+      "split": "tuning",
+      "unreadable": 0
+    },
+    "win7-x86": {
+      "events": 130028,
+      "split": "unseen",
+      "unreadable": 0
+    }
+  },
+  "rules": {
+    "dcsync": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      }
+    },
+    "event-log-cleared": {
+      "win10-client": {
+        "alerts": 1,
+        "draft_alerts": 0,
+        "eligible": 1,
+        "sources": {
+          "user": 1
+        }
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 4,
+        "draft_alerts": 1,
+        "eligible": 4,
+        "sources": {
+          "Administrator": 4
+        }
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 3,
+        "draft_alerts": 0,
+        "eligible": 3,
+        "sources": {
+          "Administrator": 3
+        }
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      }
+    },
+    "hidden-local-account": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 216139,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 473884,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 175365,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 104031,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 5,
+        "eligible": 104543,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 66628,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 1,
+        "draft_alerts": 0,
+        "eligible": 10931,
+        "sources": {
+          "WIN-DQ6SQUGKQRD$": 1
+        }
+      }
+    },
+    "impacket-remote-exec": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2215,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2246,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2323,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2617,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 3759,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 1274,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 659,
+        "sources": {}
+      }
+    },
+    "lolbin-memory-dump": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2215,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2246,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2323,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2617,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 3759,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 1274,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 659,
+        "sources": {}
+      }
+    },
+    "lsass-memory-access": {
+      "win10-client": {
+        "alerts": 3,
+        "draft_alerts": 31,
+        "eligible": 34266,
+        "sources": {
+          "C:\\Users\\user\\AppData\\Local\\Temp\\GUM1837.tmp\\DropboxUpdate.exe": 2,
+          "C:\\Windows\\system32\\wbem\\wmiprvse.exe": 1
+        }
+      },
+      "win11-client": {
+        "alerts": 3,
+        "draft_alerts": 86,
+        "eligible": 60746,
+        "sources": {
+          "C:\\Users\\testme\\AppData\\Local\\Temp\\GUM61B3.tmp\\DropboxUpdate.exe": 2,
+          "C:\\Windows\\system32\\wbem\\wmiprvse.exe": 1
+        }
+      },
+      "win11-client-2023": {
+        "alerts": 2483,
+        "draft_alerts": 2513,
+        "eligible": 593139,
+        "sources": {
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\AviraSecurityCenterAgent.exe": 41,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\avcenter.exe": 4,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\avguard.exe": 6,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\avmailc7.exe": 2,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\sched.exe": 5,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\setup.exe": 11,
+          "C:\\Program Files (x86)\\Avira\\Antivirus\\update.exe": 8,
+          "C:\\Users\\User\\AppData\\Local\\Temp\\C5317C~1\\avastinst4.exe": 2379,
+          "C:\\Users\\User\\AppData\\Local\\Temp\\FD3692~1\\setup.exe": 5,
+          "C:\\Users\\User\\AppData\\Local\\Temp\\MBAMInstallerService.exe": 5,
+          "C:\\Windows\\TEMP\\is-F4R5H.tmp\\avira_system_speedup.tmp": 4,
+          "C:\\Windows\\Temp\\asw.d848456770fa0008\\instup.exe": 1,
+          "C:\\Windows\\Temp\\asw.ebc97a9c306cdca1\\instup.exe": 1,
+          "C:\\Windows\\system32\\wbem\\wmiprvse.exe": 11
+        }
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 3760,
+        "draft_alerts": 3767,
+        "eligible": 891691,
+        "sources": {
+          "C:\\Users\\neo\\AppData\\Local\\Temp\\2\\D78734~1\\target.exe": 1,
+          "C:\\Users\\neo\\Downloads\\procexp64.exe": 3750,
+          "C:\\Windows\\System32\\snmp.exe": 1,
+          "C:\\Windows\\system32\\netstat.exe": 2,
+          "C:\\Windows\\system32\\taskmgr.exe": 1,
+          "C:\\Windows\\system32\\wbem\\wmiprvse.exe": 5
+        }
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 35,
+        "eligible": 27183,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 1,
+        "draft_alerts": 3,
+        "eligible": 6127,
+        "sources": {
+          "C:\\Windows\\System32\\snmp.exe": 1
+        }
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 6211,
+        "sources": {}
+      }
+    },
+    "script-proxy-execution": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 55,
+        "eligible": 2215,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 43,
+        "eligible": 2246,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 112,
+        "eligible": 2323,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 30,
+        "eligible": 2617,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 6,
+        "eligible": 3759,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 6,
+        "eligible": 1274,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 2,
+        "eligible": 659,
+        "sources": {}
+      }
+    },
+    "server-process-spawns-shell": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2215,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2246,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2323,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 2617,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 3759,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 1274,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 659,
+        "sources": {}
+      }
+    },
+    "service-runs-shell": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 216167,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 473910,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 175460,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 104047,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 104552,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 66645,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 10963,
+        "sources": {}
+      }
+    },
+    "uac-bypass-registry-hijack": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 1610,
+        "eligible": 216136,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 1782,
+        "eligible": 473881,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 510,
+        "eligible": 175364,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 607,
+        "eligible": 104031,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 8,
+        "eligible": 104542,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 66628,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 453,
+        "eligible": 10929,
+        "sources": {}
+      }
+    },
+    "user-environment-hijack": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 19,
+        "eligible": 216136,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 31,
+        "eligible": 473881,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 16,
+        "eligible": 175364,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 15,
+        "eligible": 104031,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 18,
+        "eligible": 104542,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 6,
+        "eligible": 66628,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 2,
+        "eligible": 10929,
+        "sources": {}
+      }
+    },
+    "wmi-event-subscription": {
+      "win10-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win11-client": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win11-client-2023": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-0-20348-azure": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-ad": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win2022-evtx": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      },
+      "win7-x86": {
+        "alerts": 0,
+        "draft_alerts": 0,
+        "eligible": 0,
+        "sources": {}
+      }
+    }
+  }
+}

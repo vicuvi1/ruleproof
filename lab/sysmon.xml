@@ -1,0 +1,18 @@
+<!-- A small Sysmon configuration that records only what the 12 rules read.
+     An empty "exclude" means: record everything of this type. -->
+<Sysmon schemaversion="4.50">
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude"/>
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="end with">\lsass.exe</TargetImage>
+    </ProcessAccess>
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\command\</TargetObject>
+      <TargetObject condition="contains">App Paths</TargetObject>
+      <TargetObject condition="contains">Environment\</TargetObject>
+      <TargetObject condition="end with">\ImagePath</TargetObject>
+      <TargetObject condition="contains">\SAM\Domains\Account\Users\Names\</TargetObject>
+    </RegistryEvent>
+    <WmiEvent onmatch="exclude"/>
+  </EventFiltering>
+</Sysmon>

@@ -8,3 +8,5 @@ build/
 *.evtx
 lab/captures/*
 !lab/captures/.gitkeep
+_site/
+.venv-kql/

@@ -9,7 +9,7 @@ references:
 author: Victor Barbuta
 date: 2026-12-24
 tags:
-  - attack.defense-evasion
+  - attack.stealth
   - attack.execution
   - attack.t1218.005
   - attack.t1218.010

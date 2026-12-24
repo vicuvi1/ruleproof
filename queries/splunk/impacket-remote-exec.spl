@@ -1,0 +1,1 @@
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 CommandLine="*/Q /c *" CommandLine="*\\\\127.0.0.1\\*" CommandLine="*2>&1*"

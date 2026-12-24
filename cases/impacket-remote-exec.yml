@@ -1,0 +1,58 @@
+# Evidence for rules/impacket-remote-exec.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: Impacket remote execution
+plain: Impacket is a popular toolkit for running commands on other Windows computers with a stolen password. To
+  read the answer, it saves the output to a hidden share on the target and then downloads it. That leaves a very
+  recognisable command line.
+signal: 'Sysmon event 1. The pieces /Q /c, \\127.0.0.1\ and 2>&1 together mean: run quietly, and send all output
+  to a share on this same machine.'
+example:
+  recording: Lateral Movement/LM_wmiexec_impacket_sysmon_whoami.evtx
+  record: 9828
+  fields:
+  - ParentImage
+  - CommandLine
+  - User
+  verdict: The WMI service started a shell that runs whoami /all and writes the answer to ADMIN$. This is wmiexec.
+  highlight:
+  - /Q /c
+  - \\127.0.0.1\ADMIN$
+  - 2>&1
+tuning: The first draft looked for cmd.exe started by the WMI service. It missed dcomexec, which uses a different
+  parent. It also flagged harmless WMI use that has nothing to do with Impacket. The final rule ignores the parent
+  and matches the output trick.
+lesson: Matching what the tool must do, rather than what started it, gave better coverage with fewer false alerts.
+evade:
+- Run Impacket with no output, so nothing is redirected.
+- Edit the tool to use the computer name instead of 127.0.0.1.
+- Use the PowerShell mode or another toolkit.
+triage:
+- Find the network logon just before it. Its source IP is where the attacker is.
+- List every command from the same parent. They are typed one at a time.
+- Assume the account is stolen. Disable it if your process allows.
+- Search other hosts for the same pattern and the same account.
+development:
+- recording: Lateral Movement/LM_impacket_docmexec_mmc_sysmon_01.evtx
+  records:
+  - 9833
+  - 9838
+  - 9839
+  note: dcomexec, missed by the first draft.
+- recording: Lateral Movement/LM_wmiexec_impacket_sysmon_whoami.evtx
+  records:
+  - 9826
+  - 9827
+  - 9828
+- recording: Lateral Movement/smbmap_upload_exec_sysmon.evtx
+  records:
+  - 421218
+  - 421225
+  - 421227
+  note: SMBMap, a different tool that uses the same trick.
+development_missed:
+- recording: Lateral Movement/LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx
+  why: Remote execution through WMI without the output trick.
+heldout:
+  caught: []
+  missed: []
+  none_because: The unseen lab used Empire and Covenant for remote execution, not Impacket.

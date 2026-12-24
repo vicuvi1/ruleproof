@@ -7,6 +7,7 @@ under its original Windows name. Sigma rules, SQLite and Elasticsearch all see t
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -53,25 +54,44 @@ def flatten(event: dict) -> dict:
     return flat
 
 
-def _wanted(raw: dict, keep: set[tuple[str, int]] | None) -> bool:
-    if keep is None:
-        return True
-    system = raw["System"]
-    return (_text(system.get("Channel")), int(_text(system["EventID"]))) in keep
+_EVENT_ID = re.compile(r'"EventID":\s*(?:\{.*?"#text":\s*)?"?(\d+)', re.S)
 
 
 def read_evtx(path: Path, keep: set[tuple[str, int]] | None = None, stats: dict | None = None) -> Iterator[dict]:
     """Yield flat events. `stats` counts every record, including those `keep` filters out."""
     stats = stats if stats is not None else {}
-    for record in PyEvtxParser(str(path), number_of_threads=1).records_json():
-        stats["events"] = stats.get("events", 0) + 1
-        event = json.loads(record["data"])["Event"]
-        if _wanted(event, keep):
-            yield flatten(event)
+    stats.setdefault("events", 0)
+    stats.setdefault("unreadable", 0)
+    ids = {i for _, i in keep} if keep is not None else None
+    records = iter(PyEvtxParser(str(path), number_of_threads=1).records_json())
+    while True:
+        try:
+            record = next(records)
+        except StopIteration:
+            return
+        except RuntimeError:  # a damaged record; one of the clean baselines has some
+            stats["unreadable"] += 1
+            continue
+        stats["events"] += 1
+        # Reading the ID from the text first avoids parsing millions of records no rule looks at.
+        if ids is not None and int(_EVENT_ID.search(record["data"])[1]) not in ids:
+            continue
+        flat = flatten(json.loads(record["data"])["Event"])
+        if keep is None or (flat["Channel"], flat["EventID"]) in keep:
+            yield flat
 
 
 # Bookkeeping added by the OTRF log shipper, not by Windows.
-_OTRF_NOISE = {"@timestamp", "@version", "tags", "port", "host", "SourceModuleName", "SourceModuleType", "Message"}
+_OTRF_NOISE = {
+    "@timestamp",
+    "@version",
+    "tags",
+    "port",
+    "host",
+    "SourceModuleName",
+    "SourceModuleType",
+    "Message",
+}
 
 
 def read_otrf(path: Path, stats: dict | None = None) -> Iterator[dict]:
@@ -79,10 +99,10 @@ def read_otrf(path: Path, stats: dict | None = None) -> Iterator[dict]:
     stats = stats if stats is not None else {}
     with zipfile.ZipFile(path) as archive:
         for name in sorted(archive.namelist()):
-            if not name.endswith(".json"):
+            if not name.endswith(".json") or name.startswith("__MACOSX"):
                 continue
             with archive.open(name) as fh:
-                for line in fh:
+                for number, line in enumerate(fh, 1):
                     if not line.strip():
                         continue
                     raw = json.loads(line)
@@ -90,6 +110,6 @@ def read_otrf(path: Path, stats: dict | None = None) -> Iterator[dict]:
                     flat = {k: _text(v) for k, v in raw.items() if k not in _OTRF_NOISE}
                     flat["EventID"] = int(raw["EventID"])
                     flat["Computer"] = _text(raw.get("Hostname") or raw.get("Computer"))
-                    flat["RecordID"] = int(raw.get("RecordNumber") or 0)
-                    flat["Time"] = _text(raw.get("EventTime") or raw.get("@timestamp"))
+                    flat["RecordID"] = int(raw.get("RecordNumber") or number)  # some have no record ID
+                    flat["Time"] = _text(raw.get("EventTime") or raw.get("TimeCreated") or raw.get("@timestamp"))
                     yield flat

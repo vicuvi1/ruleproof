@@ -1,0 +1,110 @@
+# Evidence for rules/lsass-memory-access.yml. `development` lists every match in all 278 recordings: the tests
+# fail if a listed record is missed, or if the rule matches anything that is not listed.
+short: LSASS memory access
+plain: Windows keeps the passwords and tickets of logged-in users inside a process called LSASS. To steal them,
+  a tool first has to open that process with permission to read its memory. This rule watches for that moment.
+signal: 'Sysmon event 10 records one process opening another. The important field is GrantedAccess. The value 0x1010
+  is the exact pair of rights Mimikatz asks for: read memory (0x10) and query basic information (0x1000).'
+example:
+  recording: Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx
+  record: 4807
+  fields:
+  - SourceImage
+  - TargetImage
+  - GrantedAccess
+  - CallTrace
+  verdict: mimikatz.exe, running from a user desktop, opened lsass.exe with 0x1010. There is no normal reason for
+    this.
+  highlight:
+  - mimikatz.exe
+  - lsass.exe
+  - '0x1010'
+tuning: The first draft had no exceptions and raised 69 false alerts on three machines, mostly from the Malicious
+  Software Removal Tool, Windows Installer and Sysmon itself. I excluded those by full path, so a copy with the
+  same name in another folder still alerts. Programs in Program Files are excluded only for 0x1410, not for full
+  control.
+lesson: This is the rule that failed the unseen test. My tuning machines had no antivirus being installed and nobody
+  running Process Explorer. The unseen ones had both, and the rule matched 6,246 times. Counted by program it is
+  22 things to review, but a SOC could not run it as it is. The rule stays frozen here so the result stays honest.
+  The next version should group alerts by source program and lower the severity of signed security tools.
+evade:
+- Ask for fewer rights. PPLdump first opened LSASS with 0x1000, which this rule ignores.
+- Copy LSASS from a snapshot or a cloned process, so the original is never opened with these rights.
+- Run from inside a program that is excluded, such as csrss.exe.
+triage:
+- 'Check the source program: its path, signer and hash. A user folder or temp folder is a bad sign.'
+- Look for a new .dmp file or an outbound connection from the same process in the next few minutes.
+- If it is not a known security tool, isolate the host and treat every account logged in there as exposed.
+- Escalate with the source path, access mask, host, user and time.
+clean_note: 'Unseen machines: Process Explorer (3,750 matches) and an Avast installer (2,379) cause 98% of them.
+  Neither is malicious.'
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 4112
+- recording: Credential Access/CA_sysmon_hashdump_cmd_meterpreter.evtx
+  records:
+  - 9065
+- recording: Credential Access/babyshark_mimikatz_powershell.evtx
+  records:
+  - 22
+  - 30
+- recording: Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx
+  records:
+  - 564597
+  - 564598
+  note: The dump runs inside services.exe, a real Windows program.
+- recording: Credential Access/sysmon_10_11_lsass_memdump.evtx
+  records:
+  - 4434
+  - 4442
+  note: ProcDump, then Task Manager.
+- recording: Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx
+  records:
+  - 238374
+  - 238376
+  - 238379
+  - 238381
+  - 238382
+  - 238384
+  - 238386
+  - 238388
+- recording: Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx
+  records:
+  - 4807
+- recording: Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx
+  records:
+  - 2125126
+  - 2125128
+  - 2125129
+- recording: Credential Access/sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx
+  records:
+  - 10273
+- recording: Credential Access/tutto_malseclogon.evtx
+  records:
+  - 619520
+- recording: Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx
+  records:
+  - 20013
+- recording: Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx
+  records:
+  - 8341
+  note: A Meterpreter process listing that also opened LSASS.
+- recording: Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx
+  records:
+  - 16118
+  note: The WinPwnage tool opened LSASS while testing something else.
+development_missed:
+- recording: Credential Access/CA_hashdump_4663_4656_lsass_access.evtx
+  why: The same behaviour logged by Windows itself (events 4656 and 4663). This rule only reads Sysmon.
+- recording: Credential Access/sysmon_rdrleakdiag_lsass_dump.evtx
+  why: rdrleakdiag made LSASS copy itself, so event 10 never appeared. The memory dump rule catches it instead.
+heldout:
+  caught:
+  - credential_access/host/cmd_lsass_memory_dumpert_syscalls.zip
+  - credential_access/host/psh_lsass_memory_dump_comsvcs.zip
+  - credential_access/host/rdp_interactive_taskmanager_lsass_dump.zip
+  - credential_access/host/empire_mimikatz_logonpasswords.zip
+  - credential_access/host/empire_mimikatz_lsadump_patch.zip
+  - credential_access/host/empire_over_pth_patch_lsass.zip
+  missed: []

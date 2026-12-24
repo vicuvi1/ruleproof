@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -78,3 +80,9 @@ def required_events(rules: list[Rule]) -> set[tuple[str, int]]:
 
 def referenced_fields(rules: list[Rule]) -> set[str]:
     return {f for r in rules for q in r.sql for f in re.findall(r"\b([A-Za-z_]\w*)(?= ?(?:=| LIKE | IS ))", q)}
+
+
+def logic_hash(rule: Rule) -> str:
+    """Hash only what decides whether a rule matches, so text and tags can still be corrected."""
+    logic = json.dumps([rule.raw["logsource"], rule.raw["detection"]], sort_keys=True)
+    return hashlib.sha256(logic.encode()).hexdigest()

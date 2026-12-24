@@ -1,0 +1,1 @@
+Channel:Microsoft\-Windows\-Sysmon\/Operational AND (EventID:13 AND (TargetObject:HKU\\* AND (TargetObject:(*Environment\\windir OR *Environment\\SystemRoot))))

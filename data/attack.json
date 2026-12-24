@@ -1,0 +1,134 @@
+{
+  "version": "20.2",
+  "techniques": {
+    "T1003.001": {
+      "name": "LSASS Memory",
+      "parent": "OS Credential Dumping",
+      "tactics": [
+        "credential-access"
+      ]
+    },
+    "T1003.006": {
+      "name": "DCSync",
+      "parent": "OS Credential Dumping",
+      "tactics": [
+        "credential-access"
+      ]
+    },
+    "T1021.002": {
+      "name": "SMB/Windows Admin Shares",
+      "parent": "Remote Services",
+      "tactics": [
+        "lateral-movement"
+      ]
+    },
+    "T1047": {
+      "name": "Windows Management Instrumentation",
+      "parent": null,
+      "tactics": [
+        "execution"
+      ]
+    },
+    "T1136.001": {
+      "name": "Local Account",
+      "parent": "Create Account",
+      "tactics": [
+        "persistence"
+      ]
+    },
+    "T1190": {
+      "name": "Exploit Public-Facing Application",
+      "parent": null,
+      "tactics": [
+        "initial-access"
+      ]
+    },
+    "T1218.005": {
+      "name": "Mshta",
+      "parent": "System Binary Proxy Execution",
+      "tactics": [
+        "stealth"
+      ]
+    },
+    "T1218.010": {
+      "name": "Regsvr32",
+      "parent": "System Binary Proxy Execution",
+      "tactics": [
+        "stealth"
+      ]
+    },
+    "T1218.011": {
+      "name": "Rundll32",
+      "parent": "System Binary Proxy Execution",
+      "tactics": [
+        "stealth"
+      ]
+    },
+    "T1220": {
+      "name": "XSL Script Processing",
+      "parent": null,
+      "tactics": [
+        "stealth"
+      ]
+    },
+    "T1505.003": {
+      "name": "Web Shell",
+      "parent": "Server Software Component",
+      "tactics": [
+        "persistence"
+      ]
+    },
+    "T1543.003": {
+      "name": "Windows Service",
+      "parent": "Create or Modify System Process",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ]
+    },
+    "T1546.003": {
+      "name": "Windows Management Instrumentation Event Subscription",
+      "parent": "Event Triggered Execution",
+      "tactics": [
+        "persistence",
+        "privilege-escalation"
+      ]
+    },
+    "T1548.002": {
+      "name": "Bypass User Account Control",
+      "parent": "Abuse Elevation Control Mechanism",
+      "tactics": [
+        "privilege-escalation"
+      ]
+    },
+    "T1564.002": {
+      "name": "Hidden Users",
+      "parent": "Hide Artifacts",
+      "tactics": [
+        "stealth"
+      ]
+    },
+    "T1569.002": {
+      "name": "Service Execution",
+      "parent": "System Services",
+      "tactics": [
+        "execution"
+      ]
+    },
+    "T1574.007": {
+      "name": "Path Interception by PATH Environment Variable",
+      "parent": "Hijack Execution Flow",
+      "tactics": [
+        "execution",
+        "stealth"
+      ]
+    },
+    "T1685.005": {
+      "name": "Clear Windows Event Logs",
+      "parent": "Disable or Modify Tools",
+      "tactics": [
+        "defense-impairment"
+      ]
+    }
+  }
+}

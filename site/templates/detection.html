@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_marks.html" import marks, noise %}
+{% block title %}{{ d.title }} | ruleproof{% endblock %}
+{% block description %}{{ d.title }}: catches {{ d.caught }} of {{ d.malicious }} recorded malicious events. How it works, what it misses and what to do next.{% endblock %}
+{% block main %}
+{% set c = d.clean %}
+<article class="detection">
+  <header class="d-head">
+    <h1>{{ d.title }}</h1>
+    <p class="ids">{% for t in d.techniques %}<a href="https://attack.mitre.org/techniques/{{ t | replace('.', '/') }}/">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %} in {{ d.tactic }}. Reads {{ d.log_source.channels | join(", ") }}, event {{ d.log_source.event_ids | join(", ") }}.</p>
+  </header>
+
+  <dl class="verdict">
+    <div><dt>Malicious events caught</dt><dd>{{ marks(d) }} <b>{{ d.caught }} of {{ d.malicious }}</b></dd></div>
+    <div><dt>False positives on {{ c.in_scope | n }} clean events of this type</dt><dd>{% if c.in_scope %}<b><s>{{ c.before | n }}</s> {{ c.after | n }}</b>{% else %}<b class="unmeasured">Could not be measured</b>{% endif %}</dd></div>
+    <div><dt>Recordings caught, tuning and held out</dt><dd><b>{{ d.attack.tune.recordings_caught }} of {{ d.attack.tune.recordings }}</b>{% if d.attack.holdout.recordings %}, held out <b>{{ d.attack.holdout.recordings_caught }} of {{ d.attack.holdout.recordings }}</b>{% else %}, none held out{% endif %}</dd></div>
+  </dl>
+
+  <section><h2>How the attack works</h2><div class="body">{{ d.notes.attack | md }}</div></section>
+
+  <section><h2>What the logs showed</h2><div class="body">
+    {{ d.notes.logs | md }}
+    {% for e in d.evidence %}
+    <figure class="evidence">
+      <figcaption>{{ e.note | mdi }}</figcaption>
+      <dl>
+      {% for k, v in e.fields.items() %}<div><dt>{{ k }}</dt><dd>{{ v | highlighted(e.highlight) }}</dd></div>{% endfor %}
+      </dl>
+      <p>Event {{ e.event_id }}, record {{ e.record }} in <a href="{{ e.recording | source_url }}">{{ e.recording | recording }}</a></p>
+    </figure>
+    {% endfor %}
+  </div></section>
+
+  <section><h2>The rule</h2><div class="body">
+    <pre tabindex="0"><code>{{ d.rule_yaml }}</code></pre>
+    <details><summary>Elasticsearch query (executed)</summary><pre tabindex="0"><code>{{ d.queries.elasticsearch }}</code></pre></details>
+    <details><summary>Splunk query (converted, not executed)</summary><pre tabindex="0"><code>{{ d.queries.splunk }}</code></pre></details>
+    <details><summary>Sentinel query (converted, not executed)</summary><pre tabindex="0"><code>{{ d.queries.sentinel }}</code></pre></details>
+    <details><summary>First version, before tuning</summary><pre tabindex="0"><code>{{ d.untuned_yaml }}</code></pre></details>
+  </div></section>
+
+  <section><h2>Results</h2><div class="body">
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Recording</th><th>Set</th><th>Records caught</th><th>Records missed</th></tr></thead>
+      <tbody>
+      {% for x in d.recordings if x.match or x.miss %}
+      <tr><td><a href="{{ x.path | source_url }}">{{ x.path | recording }}</a></td><td class="set">{{ "held out" if x.split == "holdout" else "tuning" }}</td><td>{{ x.match | join(", ") or "none" }}</td><td>{{ x.miss | join(", ") or "none" }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if d.siem %}
+    <p>{% if d.siem.tuned_attack.identical and d.siem.tuned_clean.identical %}Elasticsearch {{ r.siem.version }} returned exactly the same events: {{ d.siem.tuned_attack.elasticsearch }} in the attack recordings and {{ d.siem.tuned_clean.elasticsearch }} in the clean logs.{% else %}<strong>Elasticsearch returned different events.</strong>{% endif %}
+    {% if d.siem.plain_mapping.missed or d.siem.plain_mapping.extra %}With a plain, case-sensitive keyword mapping, the same query misses {{ d.siem.plain_mapping.missed }} of these events and returns {{ d.siem.plain_mapping.extra }} extra.{% endif %}</p>
+    {% endif %}
+    {% if not d.attack.holdout.recordings %}<p>There are too few recordings of this technique to hold any out. The rule was written with all of them in view.</p>{% endif %}
+  </div></section>
+
+  <section><h2>False positives and tuning</h2><div class="body">
+    {{ d.notes.tuning | md }}
+    <div class="scroll" tabindex="0"><table class="num">
+      <thead><tr><th>Clean host</th><th>Events of this type</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>{% for host, h in c.hosts.items() %}<tr><td>{{ host }}</td><td>{{ h.in_scope | n }}</td><td>{{ h.before | n }}</td><td>{{ h.after | n }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><td>Total</td><td>{{ c.in_scope | n }}</td><td>{{ c.before | n }}</td><td>{{ c.after | n }}</td></tr></tfoot>
+    </table></div>
+    {% if c.noise_before %}<p>Loudest programs before tuning: {% for x in c.noise_before[:4] %}<code>{{ x.source or "(no program)" }}</code> {{ x.count | n }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  </div></section>
+
+  <section><h2>What it misses</h2><div class="body">
+    {% if d.misses %}
+    <ul class="misses">{% for m in d.misses %}<li><b>{{ m.record }}</b> {{ m.recording | recording }}<br>{{ m.why }}.</li>{% endfor %}</ul>
+    {% else %}
+    <p>Nothing in these recordings. That says more about the recordings than about the rule.</p>
+    {% endif %}
+    {{ d.notes.evasion | md }}
+  </div></section>
+
+  <section class="triage"><h2>What a Tier 1 analyst should do next</h2><div class="body">{{ d.notes.triage | md }}</div></section>
+
+  <p class="next">Next rule: <a href="{{ root }}detections/{{ following.slug }}/">{{ following.title }}</a></p>
+</article>
+{% endblock %}

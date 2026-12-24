@@ -1,0 +1,18 @@
+{% macro marks(d) -%}
+<span class="marks" role="img" aria-label="{{ d.caught }} of {{ d.malicious }} recorded malicious events caught">
+{%- for rec in d.recordings if rec.match or rec.miss -%}
+<span class="rec" title="{{ rec.path | recording }}: {{ rec.match | length }} caught, {{ rec.miss | length }} missed">
+{%- for _ in rec.match %}<i class="hit"></i>{% endfor -%}
+{%- for _ in rec.miss %}<i class="lost"></i>{% endfor -%}
+</span>
+{%- endfor -%}
+</span>
+{%- endmacro %}
+{% macro noise(c) -%}
+{% if c.in_scope %}
+<span class="noise" role="img" aria-label="False positives: {{ c.before | n }} before tuning, {{ c.after | n }} after"><i style="width:{{ '%.1f' | format(c.before | logw) }}%"></i><b style="width:{{ '%.1f' | format(c.after | logw) }}%"></b></span>
+<span class="noise-n"><s>{{ c.before | n }}</s> {{ c.after | n }}</span>
+{% else %}
+<span class="unmeasured">Not measurable: the clean logs contain no such events</span>
+{% endif %}
+{%- endmacro %}

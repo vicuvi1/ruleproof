@@ -1,0 +1,64 @@
+# Labels were set by reading each event, not from the recording's file name.
+# Record IDs are the EventRecordID values shown by Event Viewer.
+tactic: Credential Access
+recordings:
+  "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx":
+    match: [4112]
+  "Credential Access/CA_sysmon_hashdump_cmd_meterpreter.evtx":
+    match: [9065]
+  "Credential Access/babyshark_mimikatz_powershell.evtx":
+    match: [22, 30]
+  "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx":
+    match: [564598]
+    benign:
+      564590: "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory"
+      564591: "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory"
+      564597: "Normal services.exe activity through EventAggregation.dll"
+  "Credential Access/sysmon_10_11_lsass_memdump.evtx":
+    match: [4434, 4442]
+  "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx":
+    match: [238374, 238376, 238379, 238381, 238382, 238384, 238388]
+    miss:
+      238386: "AndrewSpecial's first handle: a WOW64 process, so the call starts in ntdll.dll like normal software. Its second handle (238388) is caught"
+  "Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx":
+    match: [4807]
+  "Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx":
+    miss:
+      2125126: "ProcDump opens LSASS with full access, but no minidump library is in the call trace"
+      2125128: "ProcDump64 opens LSASS with full access, but no minidump library is in the call trace"
+      2125129: "ProcDump64 clones LSASS (RtlCreateProcessReflection) and dumps the clone"
+  "Credential Access/sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx":
+    match: [10273]
+  "Credential Access/tutto_malseclogon.evtx":
+    miss:
+      619520: "MalSeclogon asks for 0x1410 from an ordinary executable, the same pattern as many installers"
+  "Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx":
+    miss:
+      20013: "The tool uses a vulnerable driver; the visible call looks like a normal OpenProcess"
+  "Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx":
+    match: [8341]
+  "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx":
+    miss:
+      16118: "python.exe asks for 0x1410 through ctypes; nothing in the call trace separates it from normal software"
+  "Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx":
+    miss:
+      16149: "python.exe opens LSASS to inherit its SYSTEM token, not to read its memory"
+false_positive_limit:
+  subset: 0
+  full: 2
+evidence:
+  - recording: "Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx"
+    record: 4807
+    fields: [SourceImage, TargetImage, GrantedAccess, CallTrace]
+    highlight: ["0x1010"]
+    note: "Mimikatz running `sekurlsa::logonpasswords`. The access mask 0x1010 means *read memory* plus *limited query*."
+  - recording: "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx"
+    record: 238374
+    fields: [SourceImage, TargetImage, GrantedAccess, CallTrace]
+    highlight: ["Outflank-Dumpert.exe+134da"]
+    note: "Dumpert makes the system call itself. The call trace starts in the tool instead of `ntdll.dll`."
+  - recording: "Credential Access/sysmon_10_11_lsass_memdump.evtx"
+    record: 4442
+    fields: [SourceImage, TargetImage, GrantedAccess, CallTrace]
+    highlight: ["dbghelp.dll"]
+    note: "Task Manager creating a dump file. The program is legitimate; `dbghelp.dll` in the trace shows what it is doing."

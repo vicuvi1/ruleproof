@@ -1,0 +1,3 @@
+```Converted from Sigma, not executed. No Splunk or Sentinel instance has run this query.```
+```LSASS memory read by a suspicious caller (detections/lsass-memory-access/rule.yml)```
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=10 TargetImage="*\\lsass.exe" GrantedAccess IN ("0x1010", "0x1038", "0x1438", "0x143a") OR (GrantedAccess IN ("0x1410", "0x1418", "0x101ffb", "0x1f1fff", "0x1f3fff", "0x1fffff") CallTrace="*UNKNOWN(*" OR CallTrace IN ("*\\dbghelp.dll+*", "*\\dbgcore.dll+*") OR (CallTrace="*+*" NOT CallTrace="C:\\Windows\\SYSTEM32\\ntdll.dll+*"))

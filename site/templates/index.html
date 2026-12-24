@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_marks.html" import marks, noise %}
+{% block title %}ruleproof: detection rules tested on real attacks{% endblock %}
+{% block description %}{{ r.detections | length }} Sigma rules for Windows. Each one must catch a real recorded attack, and its false positives are measured on {{ r.clean.events | n }} clean events.{% endblock %}
+{% block main %}
+{% set d0 = r.detections | selectattr("slug", "equalto", "lsass-memory-access") | first %}
+{% set e = d0.evidence | first %}
+<section class="lead">
+  <div>
+  <h1>A detection rule is a claim. These come with the proof.</h1>
+  <p>{{ r.detections | length }} Sigma {{ r.detections | length | plural("rule") }} for Windows, run against {{ r.attack.recordings }} public recordings of real attack techniques and {{ r.clean.events | n }} events from clean machines. The misses are published too.</p>
+  </div>
+  <figure class="evidence">
+    <figcaption>{{ e.note | mdi }}</figcaption>
+    <dl>
+    {% for k, v in e.fields.items() %}<div><dt>{{ k }}</dt><dd>{{ v | highlighted(e.highlight) }}</dd></div>{% endfor %}
+    </dl>
+    <p>Record {{ e.record }}, a real event. <a href="{{ root }}detections/{{ d0.slug }}/">See the rule that catches it</a></p>
+  </figure>
+</section>
+
+<section id="rules" class="board">
+  <h2>What each rule catches, and how noisy it is</h2>
+  <p class="key"><span><i class="hit"></i> malicious event caught</span> <span><i class="lost"></i> malicious event missed</span> <span class="k-bar"><i></i> false positives before tuning</span> <span class="k-bar after"><i></i> after</span></p>
+  <ul class="rows">
+  {% for d in r.detections %}
+    <li>
+      <a href="{{ root }}detections/{{ d.slug }}/"><strong>{{ d.title }}</strong><span>{{ d.tactic }}, {{ d.techniques | join(", ") }}</span></a>
+      <div class="c-marks">{{ marks(d) }}<span class="count">{{ d.caught }} of {{ d.malicious }}</span></div>
+      <div class="c-noise">{{ noise(d.clean) }}</div>
+    </li>
+  {% endfor %}
+  </ul>
+  <p class="note">Marks are grouped by recording. Bars use a log scale. The clean logs come from lab machines, so these counts do not predict the noise in a real company.</p>
+</section>
+
+<section id="coverage" class="coverage">
+  <h2>ATT&amp;CK coverage</h2>
+  <p>Only techniques with a tested rule are listed. A listed technique is not fully covered: the rule catches the variants shown on its page.</p>
+  <div class="tactics">
+  {% for t in tactics %}
+    <div>
+      <h3>{{ t }}</h3>
+      {% for d in r.detections if d.tactic == t %}
+      <a href="{{ root }}detections/{{ d.slug }}/"><b>{{ d.techniques | join(", ") }}</b> {{ d.title }}</a>
+      {% else %}
+      <p>No tested rule</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+  <p><a href="{{ root }}navigator-layer.json" download>Download the ATT&amp;CK Navigator layer</a> and open it in the <a href="https://mitre-attack.github.io/attack-navigator/">Navigator</a>.</p>
+</section>
+
+{% if r.siem %}
+<section class="siem">
+  <h2>Checked twice, by two engines</h2>
+  <p>A Python harness evaluates each Sigma rule directly. The same rule is also converted to an Elasticsearch query and run in Elasticsearch {{ r.siem.version }} on {{ r.siem.attack_events | n }} attack events and {{ r.siem.clean_events_in_scope | n }} clean events. Both must return the same record IDs.</p>
+  <p>The Splunk and Sentinel versions are converted but were not executed, and are labelled that way.</p>
+</section>
+{% endif %}
+{% endblock %}

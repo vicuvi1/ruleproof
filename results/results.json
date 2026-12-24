@@ -1,0 +1,401 @@
+{
+ "generated_by": "ruleproof reproduce --clean full",
+ "tools": {
+  "python": "3.13.18",
+  "evtx": "0.18.0",
+  "pysigma": "1.5.1",
+  "pysigma-backend-elasticsearch": "2.1.1"
+ },
+ "attack": {
+  "recordings": 278,
+  "events": 37364,
+  "unreadable": 0,
+  "unique_recordings": 277
+ },
+ "clean": {
+  "hosts": {
+   "win10-client": 784156,
+   "win11-client": 1758102,
+   "win11-client-2023": 1794003,
+   "win2022-ad": 451934,
+   "win2022-evtx": 242133,
+   "win2022-0-20348-azure": 1450883,
+   "win7-x86": 130028
+  },
+  "events": 6611239,
+  "unreadable": 1
+ },
+ "siem": {
+  "version": "8.17.0",
+  "attack_events": 37364,
+  "clean_events_in_scope": 1619363
+ },
+ "detections": [
+  {
+   "slug": "lsass-memory-access",
+   "title": "LSASS memory read by a suspicious caller",
+   "level": "high",
+   "tactic": "Credential Access",
+   "techniques": [
+    "T1003.001"
+   ],
+   "log_source": {
+    "channels": [
+     "Microsoft-Windows-Sysmon/Operational"
+    ],
+    "event_ids": [
+     10
+    ]
+   },
+   "attack": {
+    "tune": {
+     "recordings": 9,
+     "recordings_caught": 4,
+     "events": 12,
+     "events_caught": 5
+    },
+    "holdout": {
+     "recordings": 5,
+     "recordings_caught": 5,
+     "events": 13,
+     "events_caught": 12
+    }
+   },
+   "recordings": [
+    {
+     "path": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+     "split": "holdout",
+     "sha256": "6903dff9f218fa027c704c8c445b74e08b952c8d71be79bd0327f1e792d4aa01",
+     "match": [
+      4112
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/CA_sysmon_hashdump_cmd_meterpreter.evtx",
+     "split": "holdout",
+     "sha256": "897206ca4c3c427753fde880970048494cd5a99be9aaba6154b4e3ac499e24c9",
+     "match": [
+      9065
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/babyshark_mimikatz_powershell.evtx",
+     "split": "holdout",
+     "sha256": "3747c33a60a32142bf4e30bf023f155b2c0d6e7a018bce8b7bafbd5aa7ec109c",
+     "match": [
+      22,
+      30
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx",
+     "split": "tune",
+     "sha256": "9ac47a1ab7ac5e899dede49a4ea3512f0d3628edb9605981fe78bc0aec6f296f",
+     "match": [
+      564598
+     ],
+     "miss": {},
+     "benign": {
+      "564590": "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory",
+      "564591": "PPLdump.exe asks only for 0x1000 (limited query), which cannot read memory",
+      "564597": "Normal services.exe activity through EventAggregation.dll"
+     }
+    },
+    {
+     "path": "Credential Access/sysmon_10_11_lsass_memdump.evtx",
+     "split": "tune",
+     "sha256": "915f0859251552b6c33efc32f6184d2c25419c5859852124a7f14ed6ec1a3723",
+     "match": [
+      4434,
+      4442
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx",
+     "split": "holdout",
+     "sha256": "f0d11bf8e186947aaf64c3a57debb1b665f518e2dab13acdaafb30c7e8d262af",
+     "match": [
+      238374,
+      238376,
+      238379,
+      238381,
+      238382,
+      238384,
+      238388
+     ],
+     "miss": {
+      "238386": "AndrewSpecial's first handle: a WOW64 process, so the call starts in ntdll.dll like normal software. Its second handle (238388) is caught"
+     },
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx",
+     "split": "holdout",
+     "sha256": "9a1689574ed08c1fb18e7ff3f3bed612109aedcb7bf8efbf3537d756e669e96f",
+     "match": [
+      4807
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx",
+     "split": "tune",
+     "sha256": "7d160c1b636f8eb3642e9c2c15c941c136d9ecbf19116b18b19f981324d44e00",
+     "match": [],
+     "miss": {
+      "2125126": "ProcDump opens LSASS with full access, but no minidump library is in the call trace",
+      "2125128": "ProcDump64 opens LSASS with full access, but no minidump library is in the call trace",
+      "2125129": "ProcDump64 clones LSASS (RtlCreateProcessReflection) and dumps the clone"
+     },
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx",
+     "split": "tune",
+     "sha256": "59c28ff11e4b9b329ee6b0859a5514f772913e95ef9ba8f94c46e02c4d78be17",
+     "match": [
+      10273
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Credential Access/tutto_malseclogon.evtx",
+     "split": "tune",
+     "sha256": "7f8651fa3ed49bb02a0760e3b4124e08aa0579d580395ea1b1c8c24332fce092",
+     "match": [],
+     "miss": {
+      "619520": "MalSeclogon asks for 0x1410 from an ordinary executable, the same pattern as many installers"
+     },
+     "benign": {}
+    },
+    {
+     "path": "Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
+     "split": "tune",
+     "sha256": "329b2a8c70d43789e03bad581e971c4f84aeb2852c5a7c960fa57454225e5199",
+     "match": [],
+     "miss": {
+      "20013": "The tool uses a vulnerable driver; the visible call looks like a normal OpenProcess"
+     },
+     "benign": {}
+    },
+    {
+     "path": "Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx",
+     "split": "tune",
+     "sha256": "4a2f88aee90d58fa58fd32a3c1bb31e76cdd1caa4a36f2cfb63b6aa045f60378",
+     "match": [
+      8341
+     ],
+     "miss": {},
+     "benign": {}
+    },
+    {
+     "path": "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx",
+     "split": "tune",
+     "sha256": "136cd2549e4944e66c6f26aabafea84011ba011982ac1cf35cde7cb52d32b358",
+     "match": [],
+     "miss": {
+      "16118": "python.exe asks for 0x1410 through ctypes; nothing in the call trace separates it from normal software"
+     },
+     "benign": {}
+    },
+    {
+     "path": "Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx",
+     "split": "tune",
+     "sha256": "0e6a64e50207a8772b413dc4cc66c02def3c2d070c923a1faa9d4ad4c5c73ab5",
+     "match": [],
+     "miss": {
+      "16149": "python.exe opens LSASS to inherit its SYSTEM token, not to read its memory"
+     },
+     "benign": {}
+    }
+   ],
+   "clean": {
+    "hosts": {
+     "win10-client": {
+      "in_scope": 34266,
+      "before": 31,
+      "after": 0
+     },
+     "win11-client": {
+      "in_scope": 60746,
+      "before": 87,
+      "after": 0
+     },
+     "win11-client-2023": {
+      "in_scope": 593139,
+      "before": 2513,
+      "after": 0
+     },
+     "win2022-ad": {
+      "in_scope": 27183,
+      "before": 37,
+      "after": 0
+     },
+     "win2022-evtx": {
+      "in_scope": 6127,
+      "before": 3,
+      "after": 0
+     },
+     "win2022-0-20348-azure": {
+      "in_scope": 891691,
+      "before": 3768,
+      "after": 2
+     },
+     "win7-x86": {
+      "in_scope": 6211,
+      "before": 0,
+      "after": 0
+     }
+    },
+    "in_scope": 1619363,
+    "before": 6439,
+    "after": 2,
+    "noise_before": [
+     {
+      "source": "procexp64.exe",
+      "count": 3750
+     },
+     {
+      "source": "avastinst4.exe",
+      "count": 2379
+     },
+     {
+      "source": "msiexec.exe",
+      "count": 82
+     },
+     {
+      "source": "avirasecuritycenteragent.exe",
+      "count": 41
+     },
+     {
+      "source": "mrt.exe",
+      "count": 36
+     },
+     {
+      "source": "dropboxupdate.exe",
+      "count": 26
+     },
+     {
+      "source": "wmiprvse.exe",
+      "count": 18
+     },
+     {
+      "source": "setup.exe",
+      "count": 16
+     }
+    ],
+    "hits_after": [
+     {
+      "host": "win2022-0-20348-azure",
+      "record": 671078,
+      "fields": {
+       "SourceImage": "C:\\Users\\neo\\Downloads\\procexp64.exe",
+       "GrantedAccess": "0x1410"
+      }
+     },
+     {
+      "host": "win2022-0-20348-azure",
+      "record": 671081,
+      "fields": {
+       "SourceImage": "C:\\Users\\neo\\Downloads\\procexp64.exe",
+       "GrantedAccess": "0x1fffff"
+      }
+     }
+    ]
+   },
+   "false_positive_limit": {
+    "subset": 0,
+    "full": 2
+   },
+   "evidence": [
+    {
+     "recording": "Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx",
+     "record": 4807,
+     "event_id": 10,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-03-17T19:37:11.6619304Z",
+     "fields": {
+      "SourceImage": "C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe",
+      "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+      "GrantedAccess": "0x1010",
+      "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+4595c|C:\\Windows\\system32\\KERNELBASE.dll+8185|C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe+5c5a9|C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe+5c86c|C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe+5cbd2|C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe+5c4ff|C:\\Users\\IEUser\\Desktop\\mimikatz_trunk\\Win32\\mimikatz.exe+3b3d3"
+     },
+     "highlight": [
+      "0x1010"
+     ],
+     "note": "Mimikatz running `sekurlsa::logonpasswords`. The access mask 0x1010 means *read memory* plus *limited query*."
+    },
+    {
+     "recording": "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx",
+     "record": 238374,
+     "event_id": 10,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-06-21T07:35:37.3291855Z",
+     "fields": {
+      "SourceImage": "C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe",
+      "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+      "GrantedAccess": "0x1fffff",
+      "CallTrace": "C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+134da|C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+12e6d|C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+13f09|C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+13dae|C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+13c6e|C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe+13f99|C:\\Windows\\system32\\KERNEL32.DLL+13d2|C:\\Windows\\SYSTEM32\\ntdll.dll+154f4"
+     },
+     "highlight": [
+      "Outflank-Dumpert.exe+134da"
+     ],
+     "note": "Dumpert makes the system call itself. The call trace starts in the tool instead of `ntdll.dll`."
+    },
+    {
+     "recording": "Credential Access/sysmon_10_11_lsass_memdump.evtx",
+     "record": 4442,
+     "event_id": 10,
+     "channel": "Microsoft-Windows-Sysmon/Operational",
+     "time": "2019-03-17T19:10:03.9914552Z",
+     "fields": {
+      "SourceImage": "C:\\Windows\\system32\\taskmgr.exe",
+      "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+      "GrantedAccess": "0x1fffff",
+      "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+4595c|C:\\Windows\\SYSTEM32\\ntdll.dll+1d4da|C:\\Windows\\system32\\kernel32.dll+3cc47|C:\\Windows\\system32\\kernel32.dll+3ff99|C:\\Windows\\system32\\dbghelp.dll+4c791|C:\\Windows\\system32\\dbghelp.dll+4dcab|C:\\Windows\\system32\\dbghelp.dll+4a1b8|C:\\Windows\\system32\\dbghelp.dll+45b81|C:\\Windows\\system32\\dbghelp.dll+45e2a|C:\\Windows\\system32\\taskmgr.exe+1360e|C:\\Windows\\system32\\kernel32.dll+4ef8c|C:\\Windows\\SYSTEM32\\ntdll.dll+6367a|C:\\Windows\\SYSTEM32\\ntdll.dll+6364d"
+     },
+     "highlight": [
+      "dbghelp.dll"
+     ],
+     "note": "Task Manager creating a dump file. The program is legitimate; `dbghelp.dll` in the trace shows what it is doing."
+    }
+   ],
+   "siem": {
+    "tuned_attack": {
+     "local": 17,
+     "elasticsearch": 17,
+     "identical": true
+    },
+    "tuned_clean": {
+     "local": 2,
+     "elasticsearch": 2,
+     "identical": true
+    },
+    "untuned_attack": {
+     "local": 26,
+     "elasticsearch": 26,
+     "identical": true
+    },
+    "untuned_clean": {
+     "local": 6439,
+     "elasticsearch": 6439,
+     "identical": true
+    },
+    "plain_mapping": {
+     "missed": 1,
+     "extra": 3
+    }
+   }
+  }
+ ]
+}

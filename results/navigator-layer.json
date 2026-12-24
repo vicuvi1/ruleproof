@@ -1,0 +1,34 @@
+{
+ "name": "ruleproof",
+ "versions": {
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ },
+ "domain": "enterprise-attack",
+ "description": "Techniques with at least one tested rule. The score is the share of recorded malicious events the rule catches in this dataset. It is not the share of the technique that is covered.",
+ "techniques": [
+  {
+   "techniqueID": "T1003.001",
+   "score": 68,
+   "comment": "LSASS memory read by a suspicious caller: 17 of 25 recorded malicious events caught",
+   "links": [
+    {
+     "label": "Proof",
+     "url": "https://github.com/vicuvi1/ruleproof/tree/main/detections/lsass-memory-access"
+    }
+   ]
+  }
+ ],
+ "gradient": {
+  "colors": [
+   "#f6c9b0",
+   "#7cc4b8",
+   "#0b6b60"
+  ],
+  "minValue": 0,
+  "maxValue": 100
+ },
+ "legendItems": [],
+ "showTacticRowBackground": false,
+ "selectTechniquesAcrossTactics": true
+}

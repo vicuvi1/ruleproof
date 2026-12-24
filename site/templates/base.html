@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<link rel="icon" href="{{ root }}icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{ root }}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="{{ root }}">rule<span>proof</span></a>
+  <nav aria-label="Main">
+    <a href="{{ root }}#rules">Rules</a>
+    <a href="{{ root }}#coverage">Coverage</a>
+    <a href="{{ root }}method/">Method</a>
+    <a href="{{ repo }}">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p>Attack recordings: <a href="{{ r.sources.attack.repo }}">EVTX-ATTACK-SAMPLES</a> by Samir Bousseaden, GPL-3.0. Clean logs: <a href="{{ r.sources.clean.repo }}">evtx-baseline</a> by Nextron Systems, Apache-2.0. This project did not run those attacks and does not redistribute the files.</p>
+  <p>Built with AI assistance. Every number on this site is generated from <a href="{{ root }}results.json">results.json</a>.</p>
+</footer>
+</body>
+</html>

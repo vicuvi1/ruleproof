@@ -1,0 +1,10 @@
+.cache/
+_site/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+lab/exports/
+*.evtx
+.env

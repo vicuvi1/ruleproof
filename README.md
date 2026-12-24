@@ -15,7 +15,8 @@ A detection rule tells a security team when something looks like an attack. Writ
 - **It finds real attacks.** Every rule is checked against 278 recordings of real attack techniques, down to the exact log record.
 - **It stays quiet.** Tuning took the rules from 1,802 alerts to 5 on three normal machines.
 - **It was tested fairly.** I locked the rules, then tried four more machines and a second attack lab. They caught 17 of 29 attacks there.
-- **It shows what broke.** One rule raised 6,246 alerts on the new machines. I left it that way and explain why below.
+- **It shows what broke.** One rule raised 6,246 alerts on the new machines. That result stays in.
+- **It got better.** [Version 2 of that rule](#round-two-fix-what-broke) went from 6,250 alerts to 2 on the same seven machines, and still catches 6 of 6 attacks in the second lab.
 
 ## One attack, from log to action
 
@@ -53,7 +54,7 @@ Attackers steal passwords by reading the memory of a Windows process called LSAS
 
 ![Bar chart. Process Explorer caused 3,750 LSASS alerts, an Avast installer 2,379, and 16 other programs 121 together.](docs/images/finding-lsass.png)
 
-Two harmless programs caused 98% of them, and neither was on my tuning machines. If I had tested only on the logs I tuned with, I would have called this rule finished. The rule is still locked, because changing it now would make the test meaningless. [Its page](https://vicuvi1.github.io/ruleproof/rules/lsass-memory-access.html) says what the next version needs.
+Two harmless programs caused 98% of them, and neither was on my tuning machines. If I had tested only on the logs I tuned with, I would have called this rule finished. That result stays as it is. I fixed the rule afterwards, as [a separate version](#round-two-fix-what-broke), so the first test still means something.
 
 ### 2. The noisy version also missed more
 
@@ -77,7 +78,32 @@ I converted the rules for Microsoft Defender. For the UAC rule, the converter ga
 RegistryKey =~ "HKEY_USERS*"
 ```
 
-In that language `=~` means "equals", so the `*` is just a star, and no registry key contains one. The query would run every day and never find anything. [The converter script](tools/convert_kql.py) now rejects queries like this. Five of the 12 rules have a usable Microsoft version, and [the reasons for the rest](results/kql.json) are saved.
+In that language `=~` means "equals", so the `*` is just a star, and no registry key contains one. The query would run every day and never find anything. [The converter script](tools/convert_kql.py) now rejects queries like this and builds a different one for Sentinel. Ten of the 12 rules have a usable Microsoft version, and [the reasons for the rest](results/kql.json) are saved.
+
+## Round two: fix what broke
+
+Version 1 of the LSASS rule trusted certain folders. Version 2 trusts nobody by name, because an attacker can copy a name. It looks at how the program asked for the memory. Normal software goes in through a Windows file called `ntdll.dll`, and password stealers often do not:
+
+```
+SourceImage   C:\Users\administrator\Desktop\x64\Outflank-Dumpert.exe
+TargetImage   C:\Windows\system32\lsass.exe
+CallTrace     C:\Users\administrator\Desktop\x64\Outflank-Dumpert.exe+134da|...
+```
+
+The call trace starts inside the tool itself, so it skipped Windows on the way in. Three new rules came with this round:
+
+<!-- next -->
+| Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |
+|---|---|---:|---:|---:|---:|
+| [LSASS memory access, version 2](rules/next/lsass-memory-access-v2.yml) | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | 9 | 6 of 6 | 6,250 | 2 |
+| [Suspicious scheduled task](rules/next/scheduled-task-creation.yml) | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | 5 | 3 of 4 | 32 | 6 |
+| [PsExec, even when renamed](rules/next/psexec-named-pipe.yml) | [T1021.002](https://attack.mitre.org/techniques/T1021/002/)<br>[T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 2 | 1 of 1 | 0 | 0 |
+| [BITS job starts a program](rules/next/bits-job-persistence.yml) | [T1197](https://attack.mitre.org/techniques/T1197/) | 3 | no attack to test | 547 | 0 |
+<!-- /next -->
+
+![Results for the four round two rules on two attack labs and seven normal machines.](docs/images/round-two.png)
+
+This is a weaker test than the first one. I had already seen all seven normal machines, so only the second lab is new data here. Version 2 also misses four recordings in the first lab that version 1 caught. I think that is a good trade, because nobody keeps a rule switched on that raises 6,246 alerts.
 
 ## What it misses
 
@@ -85,7 +111,7 @@ In that language `=~` means "equals", so the `*` is just a star, and no registry
 
 Eleven of the 12 misses are remote execution. My rule finds one toolkit, and this lab used two others. Having a rule for a technique is not the same as covering it, and a coverage chart alone would have hidden this.
 
-## The 12 rules
+## The 12 locked rules
 
 Each page on the website shows a real alert, how to investigate it, how an attacker could avoid the rule, and every recording it was tested on.
 
@@ -120,7 +146,7 @@ The rules are written in [Sigma](https://sigmahq.io), a format that converts to 
 
 | Folder | What is in it |
 |---|---|
-| [`rules/`](rules) | The final rules, and the first drafts in `rules/drafts/` |
+| [`rules/`](rules) | The 12 locked rules, their first drafts, and round two in `rules/next/` |
 | [`cases/`](cases) | For each rule: expected records, known misses, investigation steps |
 | [`queries/`](queries) | The same rules for Elasticsearch, Splunk and Microsoft |
 | [`results/`](results) | The measured numbers used on the website and in this file |
@@ -145,6 +171,7 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` command. The re
 | `ruleproof scan file.evtx` | Runs the rules on your own Windows logs |
 | `ruleproof holdout` | Scores the rules on the second lab |
 | `ruleproof measure` | Counts alerts on normal machines. Run `ruleproof fetch --all` first (620 MB, 9 GB unpacked) |
+| `ruleproof next` | Scores the round two rules |
 | `ruleproof elastic` | Compares with Elasticsearch. Start it with `docker compose up -d` |
 | `ruleproof site` | Builds the website |
 
@@ -153,7 +180,7 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` command. The re
 - The attacks are real techniques recorded in test labs, not break-ins at real companies.
 - The normal machines are lab computers, not an office. The real number of false alerts would be different.
 - Four rules have no matching attack in the second lab, so their attack side was only tested on recordings I had already seen.
-- Only Elasticsearch was tested live. The Splunk and Microsoft queries were converted but never run.
+- Only Elasticsearch was tested live, with the field names its own log shipper uses and an index that ignores upper and lower case. The Splunk and Microsoft queries were converted but never run.
 - I read the second lab's alerts and decided which ones were about the attack. Those decisions are in `cases/`, and all other matches are counted in [`results/holdout.json`](results/holdout.json).
 - I did not carry out these attacks. The recordings are public, and the authors are credited below.
 

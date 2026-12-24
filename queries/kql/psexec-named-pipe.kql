@@ -1,0 +1,4 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational")
+| extend PipeName = extract(@'<Data Name="PipeName">([^<]*)</Data>', 1, EventData)
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and ((EventID in (17, 18)) and (PipeName startswith "\\PSEXESVC" or (PipeName endswith "-stdin" or PipeName endswith "-stdout" or PipeName endswith "-stderr")))

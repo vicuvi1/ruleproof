@@ -1,8 +1,15 @@
 {
   "clean_machine": "win7-x86",
   "elasticsearch": "8.17.0",
-  "events": 337818,
+  "events": 339711,
   "rules": {
+    "bits-job-persistence": {
+      "elasticsearch": 5,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 5
+    },
     "dcsync": {
       "elasticsearch": 9,
       "only_elasticsearch": [],
@@ -44,6 +51,27 @@
       "only_sqlite": [],
       "same": true,
       "sqlite": 55
+    },
+    "lsass-memory-access-v2": {
+      "elasticsearch": 42,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 42
+    },
+    "psexec-named-pipe": {
+      "elasticsearch": 17,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 17
+    },
+    "scheduled-task-creation": {
+      "elasticsearch": 9,
+      "only_elasticsearch": [],
+      "only_sqlite": [],
+      "same": true,
+      "sqlite": 9
     },
     "script-proxy-execution": {
       "elasticsearch": 36,

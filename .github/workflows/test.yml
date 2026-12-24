@@ -36,7 +36,7 @@ jobs:
       - run: ruff check .
       - run: pytest -q
       - name: Check rules and ATT&CK tags with sigma-cli
-        run: sigma check --fail-on-error --fail-on-issues rules/*.yml
+        run: sigma check --fail-on-error --fail-on-issues rules/*.yml rules/next/*.yml
       - uses: actions/cache@v4
         with:
           path: .cache
@@ -46,6 +46,8 @@ jobs:
         run: ruleproof test
       - name: Attack recordings from the second lab
         run: ruleproof holdout
+      - name: Round two rules
+        run: ruleproof next
       - name: One normal machine
         run: ruleproof measure --machine win7-x86
       - name: Same results in Elasticsearch
@@ -76,3 +78,4 @@ jobs:
       - run: pip install -e .
       - run: ruleproof fetch --all
       - run: ruleproof measure --all
+      - run: ruleproof next --all

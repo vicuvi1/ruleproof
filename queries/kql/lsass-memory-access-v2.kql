@@ -1,0 +1,6 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational")
+| extend TargetImage = extract(@'<Data Name="TargetImage">([^<]*)</Data>', 1, EventData)
+| extend GrantedAccess = extract(@'<Data Name="GrantedAccess">([^<]*)</Data>', 1, EventData)
+| extend CallTrace = extract(@'<Data Name="CallTrace">([^<]*)</Data>', 1, EventData)
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and (EventID == 10 and (TargetImage endswith "\\lsass.exe" and ((GrantedAccess in~ ("0x1010", "0x1038", "0x1438", "0x143a")) or ((GrantedAccess in~ ("0x1410", "0x1418", "0x101ffb", "0x1f1fff", "0x1f3fff", "0x1fffff")) and (CallTrace contains "UNKNOWN(" or (CallTrace contains "\\dbghelp.dll+" or CallTrace contains "\\dbgcore.dll+") or (CallTrace contains "+" and (not(CallTrace startswith "C:\\Windows\\SYSTEM32\\ntdll.dll+"))))))))

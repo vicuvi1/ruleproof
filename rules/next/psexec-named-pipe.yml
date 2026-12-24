@@ -1,0 +1,31 @@
+title: PsExec-style remote command pipes
+id: 43c0c33d-4267-5a17-b7b2-cd4eb830f801
+status: experimental
+description: |
+    Detects the named pipes of PsExec. The three pipes for input, output and errors keep their
+    endings when the service is renamed.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1569/002/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    default_name:
+        PipeName|startswith: '\PSEXESVC'
+    renamed_service:
+        PipeName|endswith:
+            - '-stdin'
+            - '-stdout'
+            - '-stderr'
+    condition: default_name or renamed_service
+falsepositives:
+    - Administrators who use PsExec
+level: medium

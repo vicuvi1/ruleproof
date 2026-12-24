@@ -8,9 +8,12 @@ import urllib.request
 from itertools import islice
 
 from sigma.backends.elasticsearch import LuceneBackend
+from sigma.pipelines.elasticsearch.windows import ecs_windows
+from sigma.pipelines.sysmon import sysmon_pipeline
 
 from . import data, engine, events
-from .rules import Rule, load_rules, required_events, windows_pipeline
+from .ecs import to_document
+from .rules import Rule, load_next, load_rules, required_events
 
 INDEX = "ruleproof"
 CLEAN = "win7-x86"  # the smallest clean machine; the rules must stay equally quiet in both engines
@@ -19,7 +22,8 @@ MAX_CHARS = 8000
 
 
 def lucene(rule: Rule) -> list[str]:
-    return LuceneBackend(windows_pipeline()).convert(rule.collection())
+    """The query for logs shipped by Winlogbeat, which renames many Windows fields."""
+    return LuceneBackend(sysmon_pipeline() + ecs_windows()).convert(rule.collection())
 
 
 class Elastic:
@@ -54,9 +58,7 @@ class Elastic:
                 },
                 "mappings": {
                     "properties": {
-                        "EventID": {"type": "long"},
-                        "RecordID": {"type": "long"},
-                        "Time": {
+                        "@timestamp": {
                             "type": "date",
                             "format": "strict_date_optional_time||yyyy-MM-dd HH:mm:ss[.SSS]",
                         },
@@ -72,9 +74,10 @@ class Elastic:
         while batch := list(islice(rows, 4000)):
             lines = []
             for row in batch:
+                document = to_document({k: v for k, v in row.items() if k != "_uid"}) | {"_uid": row["_uid"]}
                 lines += [
                     '{"index":{}}',
-                    json.dumps({k: v[:MAX_CHARS] if isinstance(v, str) else v for k, v in row.items()}),
+                    json.dumps({k: v[:MAX_CHARS] if isinstance(v, str) else v for k, v in document.items()}),
                 ]
             answer = self.call("POST", f"{INDEX}/_bulk", ("\n".join(lines) + "\n").encode())
             if answer["errors"]:
@@ -98,7 +101,7 @@ class Elastic:
 
 def compare(url: str) -> dict:
     """Load the same events into both engines and check that each rule returns the same events."""
-    rules = load_rules()
+    rules = load_rules() + load_next()
     keep, rows = required_events(rules), []
 
     def add(source: str, found) -> None:

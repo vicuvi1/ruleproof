@@ -1,0 +1,6 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational", "System")
+| extend ImagePath = extract(@'<Data Name="ImagePath">([^<]*)</Data>', 1, EventData)
+| extend TargetObject = extract(@'<Data Name="TargetObject">([^<]*)</Data>', 1, EventData)
+| extend Details = extract(@'<Data Name="Details">([^<]*)</Data>', 1, EventData)
+| where (EventLog =~ "System" and EventID == 7045 and (ImagePath contains "cmd.exe" or ImagePath contains "%COMSPEC%" or ImagePath contains "powershell" or ImagePath contains "\\\\.\\pipe\\")) or (EventLog =~ "Microsoft-Windows-Sysmon/Operational" and EventID == 13 and TargetObject endswith "\\ImagePath" and (Details contains "cmd.exe" or Details contains "%COMSPEC%" or Details contains "powershell" or Details contains "\\\\.\\pipe\\"))

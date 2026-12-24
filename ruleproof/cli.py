@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from . import data, engine, events, queries, score, siem
-from .rules import load_rules, required_events
+from .rules import load_next, load_rules, required_events
 
 RESULTS = data.ROOT / "results"
 
@@ -74,6 +74,25 @@ def holdout(args) -> int:
     if args.save:
         _save("holdout", result)
     return _verdict(result["problems"], "nothing that was caught before is now missed")
+
+
+def second(args) -> int:
+    result = score.second_round()
+    names = data.baselines() if args.all else [siem.CLEAN]
+    result["clean"] = score.clean(names, second=True)
+    rows = []
+    for slug, r in result["rules"].items():
+        held, per = next(x for x in load_next() if x.slug == slug).case["heldout"], result["clean"]["rules"][slug]
+        total = len(held["caught"]) + len(held["missed"])
+        alerts = sum(m["alerts"] for m in per.values())
+        rows.append((slug, r["recordings"], f"{len(held['caught'])} of {total}" if total else "none", alerts))
+        known = _load("next")["clean"]["rules"][slug] if (RESULTS / "next.json").exists() else {}
+        if not args.save and alerts > sum(known.get(name, {}).get("alerts", 0) for name in names):
+            result["problems"].append(f"{slug}: {alerts} alerts, which is more than the recorded number")
+    _table(rows, ("rule", "first lab", "second lab", f"alerts on {len(names)} clean machine{'s' * (len(names) > 1)}"))
+    if args.save and args.all and not result["problems"]:
+        _save("next", result)
+    return _verdict(result["problems"], "round two matches its recorded results")
 
 
 def measure(args) -> int:
@@ -154,7 +173,9 @@ SHOW = (
 
 def scan(args) -> int:
     """Run the rules on any EVTX file or folder and explain each alert."""
-    rules, alerts = load_rules(), 0
+    newer = load_next()  # version 2 replaces the locked version 1 when you scan your own logs
+    old = {r.slug.removesuffix("-v2") for r in newer}
+    rules, alerts = [r for r in load_rules() if r.slug not in old] + newer, 0
     keep = required_events(rules)
     colour = sys.stdout.isatty() or "FORCE_COLOR" in os.environ
     bold, red, dim, off = ("\033[1m", "\033[31m", "\033[2m", "\033[0m") if colour else ("",) * 4
@@ -216,6 +237,8 @@ def main() -> int:
     sub.add_argument("--all", action="store_true", help="all seven machines")
     sub.add_argument("--machine", action="append", choices=data.baselines(), help="only this machine")
     sub.add_argument("--unseen", action="store_true", help="only the four that were not used for tuning")
+    sub = command("next", second, "check the round two rules, written after the locked test", save=True)
+    sub.add_argument("--all", action="store_true", help="on all seven clean machines")
     sub = command("elastic", elastic, "compare with a running Elasticsearch", save=True)
     sub.add_argument("--url", default="http://localhost:9200")
     command("convert", convert, "write the Elasticsearch and Splunk queries and the README table")

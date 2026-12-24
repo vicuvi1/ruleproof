@@ -1,0 +1,6 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational")
+| extend TargetImage = extract(@'<Data Name="TargetImage">([^<]*)</Data>', 1, EventData)
+| extend GrantedAccess = extract(@'<Data Name="GrantedAccess">([^<]*)</Data>', 1, EventData)
+| extend SourceImage = extract(@'<Data Name="SourceImage">([^<]*)</Data>', 1, EventData)
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and (EventID == 10 and ((TargetImage endswith "\\lsass.exe" and (GrantedAccess in~ ("0x1010", "0x1410", "0x1438", "0x143a", "0x1f1fff", "0x1fffff"))) and (not(((SourceImage in~ ("C:\\Windows\\Sysmon.exe", "C:\\Windows\\Sysmon64.exe", "C:\\Windows\\System32\\csrss.exe", "C:\\Windows\\System32\\MRT.exe", "C:\\Windows\\System32\\msiexec.exe", "C:\\Windows\\SysWOW64\\msiexec.exe", "C:\\Windows\\System32\\wininit.exe")) or ((SourceImage startswith "C:\\Program Files\\" or SourceImage startswith "C:\\Program Files (x86)\\") and GrantedAccess =~ "0x1410"))))))

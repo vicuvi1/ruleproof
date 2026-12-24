@@ -14,7 +14,7 @@ from markupsafe import Markup, escape
 
 from . import data
 from .queries import QUERIES
-from .rules import load_rules
+from .rules import DRAFTS, NEXT, RULES, Rule, load_next, load_rules
 
 HERE = Path(__file__).parent / "templates"
 REPO = os.environ.get("RULEPROOF_REPO", "https://github.com/vicuvi1/ruleproof")
@@ -42,6 +42,7 @@ ORDER = [
     "impacket-remote-exec",
     "server-process-spawns-shell",
 ]
+SECOND = ["lsass-memory-access-v2", "scheduled-task-creation", "psexec-named-pipe", "bits-job-persistence"]
 
 
 def _result(name: str) -> dict:
@@ -77,12 +78,16 @@ def _ordered(event: dict, fields: list[str]) -> dict:
     return {k: event[k] for k in ("Channel", "EventID", "Computer", "RecordID", "Time", *fields) if k in event}
 
 
-def context() -> dict:
-    development, holdout, clean, kql = (_result(n) for n in ("development", "holdout", "clean", "kql"))
-    attack = json.loads((data.ROOT / "data" / "attack.json").read_text())
-    titles = holdout["titles"]
+def _draft_path(rule: Rule) -> Path:
+    if rule.path.parent == RULES:
+        return DRAFTS / rule.path.name
+    # Version 2 of a rule replaces the locked version 1, so that is its "before".
+    return NEXT / "drafts" / rule.path.name if "-v2" not in rule.slug else RULES / f"{rule.slug[:-3]}.yml"
+
+
+def _rows(loaded: list[Rule], development: dict, clean: dict, titles: dict, attack: dict, kql: dict) -> dict:
     rules = {}
-    for rule in load_rules():
+    for rule in loaded:
         case, per = rule.case, clean["rules"][rule.slug]
         cells = [
             {
@@ -132,7 +137,7 @@ def context() -> dict:
             "eligible": sum(c["eligible"] for c in cells),
             "sources": sorted(sources.items(), key=lambda kv: -kv[1]),
             "yaml": yaml_colour(yaml_logic(rule.path.read_text())),
-            "draft_yaml": yaml_colour(yaml_logic((rule.path.parent / "drafts" / rule.path.name).read_text())),
+            "draft_yaml": yaml_colour(yaml_logic(_draft_path(rule).read_text())),
             "lucene": (QUERIES / "elasticsearch" / f"{rule.slug}.lucene").read_text(),
             "spl": (QUERIES / "splunk" / f"{rule.slug}.spl").read_text(),
             "kql": kql[rule.slug],
@@ -140,11 +145,23 @@ def context() -> dict:
             if kql[rule.slug]["status"] == "converted"
             else "",
         }
+    return rules
+
+
+def context() -> dict:
+    development, holdout, clean, kql, later = (
+        _result(n) for n in ("development", "holdout", "clean", "kql", "next")
+    )
+    attack = json.loads((data.ROOT / "data" / "attack.json").read_text())
+    rules = _rows(load_rules(), development, clean, holdout["titles"], attack, kql)
+    second = _rows(load_next(), later, later["clean"], later["titles"], attack, kql)
+    second["lsass-memory-access-v2"]["draft"] = rules["lsass-memory-access"]["alerts"]
     ordered = [rules[s] for s in ORDER]
     exam = holdout["exam"]
     split = {s: sum(m["events"] for m in clean["machines"].values() if m["split"] == s) for s in ("tuning", "unseen")}
     return {
         "rules": ordered,
+        "second": [second[s] for s in SECOND],
         "by": rules,
         "repo": REPO,
         "attack": attack,
@@ -175,7 +192,7 @@ def yaml_logic(text: str) -> str:
 def navigator(ctx: dict) -> dict:
     """An ATT&CK Navigator layer: open it at https://mitre-attack.github.io/attack-navigator/."""
     techniques: dict[str, list[str]] = {}
-    for rule in ctx["rules"]:
+    for rule in ctx["rules"] + ctx["second"]:
         for technique in rule["techniques"]:
             techniques.setdefault(technique["id"], []).append(rule["short"])
     return {
@@ -211,10 +228,10 @@ def build(out: Path) -> int:
     (out / "attack-navigator-layer.json").write_text(json.dumps(navigator(ctx), indent=2))
     (out / "index.html").write_text(env.get_template("index.html").render(ctx, root=""))
     (out / "rules").mkdir(exist_ok=True)
-    rules = ctx["rules"]
+    rules = ctx["rules"] + ctx["second"]
     for n, rule in enumerate(rules):
         page = env.get_template("rule.html").render(
-            ctx, root="../", r=rule, prev=rules[n - 1], next=rules[(n + 1) % len(rules)]
+            ctx, root="../", r=rule, later=rule in ctx["second"], prev=rules[n - 1], next=rules[(n + 1) % len(rules)]
         )
         (out / "rules" / f"{rule['slug']}.html").write_text(page)
     return len(rules) + 1
@@ -239,11 +256,27 @@ def readme_table(ctx: dict) -> str:
     return "\n".join(rows)
 
 
+def second_table(ctx: dict) -> str:
+    rows = [
+        "| Rule | ATT&CK | First lab | Second lab | Alerts before | Alerts after |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for r in ctx["second"]:
+        total = len(r["caught"]) + len(r["missed"])
+        techniques = "<br>".join(f"[{t['id']}]({t['url']})" for t in r["techniques"])
+        lab = f"{len(r['caught'])} of {total}" if total else "no attack to test"
+        rows.append(
+            f"| [{r['short']}](rules/next/{r['slug']}.yml) | {techniques} | {r['known']['recordings']} | {lab} | "
+            f"{r['draft']:,} | {r['alerts']:,} |"
+        )
+    return "\n".join(rows)
+
+
 def with_table(text: str) -> str:
-    """README.md with a fresh rule table."""
-    return re.sub(
-        r"(<!-- rules -->\n).*?(<!-- /rules -->)",
-        lambda m: m[1] + readme_table(context()) + "\n" + m[2],
-        text,
-        flags=re.S,
-    )
+    """README.md with fresh rule tables."""
+    ctx = context()
+    for name, table in (("rules", readme_table(ctx)), ("next", second_table(ctx))):
+        text = re.sub(
+            rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m, t=table: m[1] + t + "\n" + m[2], text, flags=re.S
+        )
+    return text

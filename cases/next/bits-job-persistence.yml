@@ -1,0 +1,53 @@
+# Evidence for rules/next/bits-job-persistence.yml, in the same format as the other cases.
+short: BITS job starts a program
+plain: BITS is the Windows service that downloads updates in the background. A download job can start a program
+  when it ends. Attackers make a job that never ends properly, so Windows keeps starting their program again, even
+  after a restart.
+signal: There are two moments to catch. First bitsadmin attaches the program to the job. Later the Windows service
+  itself starts it, so the process tree no longer leads back to the attacker.
+example:
+  recording: Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx
+  record: 17287
+  fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - ParentCommandLine
+  verdict: The BITS service starts regsvr32, which downloads a script from the internet and runs it.
+  highlight:
+  - regsvr32
+  - /i:https://raw.githubusercontent.com
+  - svchost.exe -k netsvcs
+tuning: Many Windows services share the same parent process, so the first draft alerted on Windows Update, scheduled
+  tasks and the administrator prompt. Newer Windows versions write the service name on the command line. When it
+  is missing, the final rule accepts only shells and script tools.
+lesson: All false alerts went away and every known attack stayed. But the second lab has no attack of this kind,
+  so it is only tested on recordings the rule was written for.
+evade:
+- Use a program that is not on the list, on an older Windows without the service name.
+- Use the job only to download, without starting anything.
+- Hide behind a service host with the extra -p option, which older low-memory machines use. The rule does not cover
+  it.
+triage:
+- Which program was started, and does its command line contain a web address?
+- List the jobs with bitsadmin /list /allusers /verbose. It shows the command and the download address.
+- Read the Bits-Client/Operational log to see who created the job and when.
+- On older systems, check first whether a scheduled task explains it. The parent is the same.
+- Save the job list as evidence before you cancel the job.
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 3661
+  - 3662
+- recording: Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx
+  records:
+  - 18851
+- recording: Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx
+  records:
+  - 17286
+  - 17287
+development_missed: []
+heldout:
+  caught: []
+  missed: []
+  none_because: The second lab uses BITS only to download a file, which this rule is not made to find.

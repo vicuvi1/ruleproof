@@ -9,12 +9,12 @@
   <p class="src">Record {{ e.RecordID }} in {{ source | file }}. The marked parts are what gives it away.</p>
 </figure>
 {% endmacro %}
-{% macro matrix(rows, machines, link) %}
+{% macro matrix(rows, machines, link, later=false) %}
 <div class="matrix" role="region" aria-label="Results for every rule" tabindex="0">
 <table>
   <thead>
-    <tr class="groups"><td></td><th colspan="2" scope="colgroup">Attacks found</th><th class="sum" colspan="2" scope="colgroup">Alerts on normal machines</th><th class="m" colspan="3" scope="colgroup">Alerts on normal machines<br>I tuned on</th><th class="m" colspan="4" scope="colgroup">Alerts on normal machines<br>the rules had never seen</th></tr>
-    <tr class="heads"><th scope="col">Rule</th><th scope="col">First lab</th><th scope="col">Second lab</th>{% for m in machines %}<th scope="col" class="m {{ m.split }}{{ ' first' if loop.index in (1, 4) }}">{{ m.short }}</th>{% endfor %}<th scope="col" class="sum">Tuned on</th><th scope="col" class="sum">Never seen</th></tr>
+    <tr class="groups"><td></td><th colspan="2" scope="colgroup">Attacks found</th>{% if later %}<th class="sum" scope="colgroup">Alerts</th><th class="m" colspan="7" scope="colgroup">Alerts on seven normal machines, all used for tuning this time</th>{% else %}<th class="sum" colspan="2" scope="colgroup">Alerts on normal machines</th><th class="m" colspan="3" scope="colgroup">Alerts on normal machines<br>I tuned on</th><th class="m" colspan="4" scope="colgroup">Alerts on normal machines<br>the rules had never seen</th>{% endif %}</tr>
+    <tr class="heads"><th scope="col">Rule</th><th scope="col">First lab</th><th scope="col">Second lab</th>{% for m in machines %}<th scope="col" class="m {{ m.split }}{{ ' first' if loop.index == 1 or (loop.index == 4 and not later) }}">{{ m.short }}</th>{% endfor %}{% if later %}<th scope="col" class="sum">Seven machines</th>{% else %}<th scope="col" class="sum">Tuned on</th><th scope="col" class="sum">Never seen</th>{% endif %}</tr>
   </thead>
   <tbody>
   {% for r in rows %}
@@ -25,12 +25,12 @@
       {% if total %}<td class="hit{{ ' part' if r.missed }}" data-tip="{{ r.caught | length }} caught, {{ r.missed | length }} missed in a lab the rule was not written for">{{ r.caught | length }}<i>/{{ total }}</i></td>
       {% else %}<td class="none" data-tip="{{ r.case.heldout.none_because }}"><span>none</span></td>{% endif %}
       {% for c in r.cells %}
-      {% set first = ' first' if loop.index in (1, 4) else '' %}
+      {% set first = ' first' if loop.index == 1 or (loop.index == 4 and not later) else '' %}
       {% if not c.eligible and not r.always %}<td class="m void{{ first }}" data-tip="{{ c.name }} recorded no events this rule reads, so this is untested"><span class="vh">no logs</span></td>
       {% elif c.alerts %}<td class="m noise{{ ' loud' if c.alerts >= 10 }}{{ first }}" data-tip="{{ c.name }}: {{ c.alerts | n }} alerts from {{ c.eligible | n }} events checked"><b>{{ c.alerts | n }}</b></td>
       {% else %}<td class="m quiet{{ first }}" data-tip="{{ c.name }}: silent on {{ c.eligible | n }} events checked"><span class="vh">0</span></td>{% endif %}
       {% endfor %}
-      {% for count in (r.tuned, r.unseen) %}
+      {% for count in ([r.alerts] if later else [r.tuned, r.unseen]) %}
       <td class="sum {{ 'void' if not r.eligible else 'quiet' if not count else 'noise loud' if count >= 10 else 'noise' }}">{% if not r.eligible %}<span class="vh">no logs</span>{% elif count %}<b>{{ count | n }}</b>{% else %}<span class="vh">0</span>{% endif %}</td>
       {% endfor %}
     </tr>

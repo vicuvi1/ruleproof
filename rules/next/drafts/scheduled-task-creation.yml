@@ -1,0 +1,24 @@
+title: Scheduled task created with schtasks (untuned)
+id: 48f5f807-32d8-557d-bdd8-b173052e3c70
+status: deprecated
+description: |
+    First version of the rule, kept so that the effect of tuning can be measured. Fires on every
+    schtasks /create.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+    condition: selection
+falsepositives:
+    - Installers and update programs
+level: medium

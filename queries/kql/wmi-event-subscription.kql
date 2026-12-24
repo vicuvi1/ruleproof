@@ -1,0 +1,6 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational")
+| extend Type = extract(@'<Data Name="Type">([^<]*)</Data>', 1, EventData)
+| extend Operation = extract(@'<Data Name="Operation">([^<]*)</Data>', 1, EventData)
+| extend Consumer = extract(@'<Data Name="Consumer">([^<]*)</Data>', 1, EventData)
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and ((EventID in (19, 20, 21)) and ((EventID == 21 or (EventID == 20 and (Type in~ ("Command Line", "Script")))) and (not((Operation =~ "Deleted" or Consumer contains "SCM Event Log Consumer")))))

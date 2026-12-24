@@ -4,23 +4,24 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from functools import cache
+from functools import cache, partial
 
 from . import data, engine, events
-from .rules import Rule, load_drafts, load_rules, required_events
+from .rules import DRAFTS, NEXT, Rule, load_drafts, load_next, load_rules, required_events
 
 
 @cache
-def _rules() -> tuple[list[Rule], list[Rule]]:
-    drafts = list(load_drafts().values())
+def _rules(second: bool = False) -> tuple[list[Rule], list[Rule]]:
+    """The rules and their drafts, for the frozen test or for round two."""
+    drafts = list(load_drafts(NEXT / "drafts" if second else DRAFTS).values())
     for draft in drafts:
         draft.slug = f"draft:{draft.slug}"
-    return load_rules(), drafts
+    return load_next() if second else load_rules(), drafts
 
 
 @cache
-def _keep() -> set[tuple[str, int]]:
-    rules, drafts = _rules()
+def _keep(second: bool = False) -> set[tuple[str, int]]:
+    rules, drafts = _rules(second)
     return required_events(rules + drafts)
 
 
@@ -28,16 +29,16 @@ def _hits(rows, rules) -> dict[str, list[dict]]:
     return {slug: found for slug, found in engine.run(rows, rules).items() if found}
 
 
-def _development(name: str) -> tuple[str, dict]:
-    rules, drafts = _rules()
-    found = _hits(events.read_evtx(data.recording(name), _keep()), rules + drafts)
+def _development(name: str, second: bool = False) -> tuple[str, dict]:
+    rules, drafts = _rules(second)
+    found = _hits(events.read_evtx(data.recording(name), _keep(second)), rules + drafts)
     return name, {slug: sorted(e["RecordID"] for e in rows) for slug, rows in found.items()}
 
 
-def _example(rule: Rule) -> dict:
+def _example(rule: Rule, second: bool) -> dict:
     """The event shown on the rule's page, copied from the recording and never typed by hand."""
     want = rule.case["example"]
-    for event in events.read_evtx(data.recording(want["recording"]), _keep()):
+    for event in events.read_evtx(data.recording(want["recording"]), _keep(second)):
         if event["RecordID"] == want["record"]:
             return {
                 f: event[f]
@@ -47,16 +48,16 @@ def _example(rule: Rule) -> dict:
     raise SystemExit(f"{rule.slug}: record {want['record']} is not in {want['recording']}")
 
 
-def development() -> dict:
+def development(second: bool = False) -> dict:
     """Compare every match in every development recording with cases/*.yml."""
     actual: dict[str, dict[str, list[int]]] = defaultdict(dict)
     names = data.recordings()
     with ProcessPoolExecutor() as pool:
-        for name, found in pool.map(_development, names, chunksize=4):
+        for name, found in pool.map(partial(_development, second=second), names, chunksize=4):
             for slug, records in found.items():
                 actual[slug][name] = records
     out = {"recordings": len(names), "rules": {}, "problems": [], "examples": {}}
-    for rule in load_rules():
+    for rule in _rules(second)[0]:
         expected = {item["recording"]: sorted(item["records"]) for item in rule.case["development"]}
         got = actual[rule.slug]
         for name in sorted(expected.keys() | got.keys()):
@@ -66,7 +67,7 @@ def development() -> dict:
                 out["problems"].append(f"{rule.slug}: missed {sorted(missing)} in {name}")
             if extra:
                 out["problems"].append(f"{rule.slug}: unexpected {sorted(extra)} in {name}")
-        out["examples"][rule.slug] = _example(rule)
+        out["examples"][rule.slug] = _example(rule, second)
         draft = actual[f"draft:{rule.slug}"]
         out["rules"][rule.slug] = {
             "recordings": len(got),
@@ -76,9 +77,9 @@ def development() -> dict:
     return out
 
 
-def _holdout(name: str) -> tuple[str, int, dict]:
+def _holdout(name: str, second: bool = False) -> tuple[str, int, dict]:
     stats: dict = {}
-    found = _hits(events.read_otrf(data.holdout_recording(name), stats), _rules()[0])
+    found = _hits(events.read_otrf(data.holdout_recording(name), stats), _rules(second)[0])
     return name, stats["events"], {slug: len(rows) for slug, rows in found.items()}
 
 
@@ -115,6 +116,31 @@ def holdout() -> dict:
     }
 
 
+def second_round() -> dict:
+    """Score the round two rules. The second lab was not used to write them; the clean machines were."""
+    out, actual = development(second=True), defaultdict(dict)
+    with ProcessPoolExecutor() as pool:
+        for name, _, found in pool.map(partial(_holdout, second=True), data.holdout_recordings(), chunksize=2):
+            for slug, count in found.items():
+                actual[slug][name] = count
+    labels = data.holdout_labels()
+    for rule in _rules(second=True)[0]:
+        held = rule.case["heldout"]
+        for name in held["caught"]:
+            if name not in actual[rule.slug]:
+                out["problems"].append(f"{rule.slug}: no longer caught in {name}")
+        for item in held["missed"]:
+            if item["recording"] in actual[rule.slug]:
+                out["problems"].append(f"{rule.slug}: listed as missed, but caught in {item['recording']}")
+        out["rules"][rule.slug]["other_matches"] = {
+            name: count for name, count in sorted(actual[rule.slug].items()) if name not in held["caught"]
+        }
+        for name in [*held["caught"], *(item["recording"] for item in held["missed"])]:
+            if name in labels:
+                out.setdefault("titles", {})[name] = labels[name]["title"]
+    return out
+
+
 _ACTOR = ("SourceImage", "ParentImage", "Image", "SubjectUserName", "ServiceName")
 
 
@@ -122,14 +148,14 @@ def _actor(event: dict) -> str:
     return next((event[f] for f in _ACTOR if event.get(f)), "unknown")
 
 
-def _clean(job: tuple[str, str]) -> tuple[str, dict, Counter, dict]:
+def _clean(job: tuple[str, str], second: bool = False) -> tuple[str, dict, Counter, dict]:
     baseline, path = job
-    rules, drafts = _rules()
+    rules, drafts = _rules(second)
     stats: dict = {}
     seen: Counter = Counter()
 
     def counted():
-        for event in events.read_evtx(path, _keep(), stats):
+        for event in events.read_evtx(path, _keep(second), stats):
             seen[f"{event['Channel']}|{event['EventID']}"] += 1
             yield event
 
@@ -137,7 +163,7 @@ def _clean(job: tuple[str, str]) -> tuple[str, dict, Counter, dict]:
     return baseline, stats, seen, {slug: Counter(_actor(e) for e in rows) for slug, rows in found.items()}
 
 
-def clean(names: list[str]) -> dict:
+def clean(names: list[str], second: bool = False) -> dict:
     """Count alerts on normal machines, and how many events each rule had a chance to alert on."""
     jobs = [(name, p) for name in names for p in data.baseline_files(name)]
     jobs.sort(key=lambda job: -job[1].stat().st_size)  # longest first keeps the workers busy
@@ -145,7 +171,7 @@ def clean(names: list[str]) -> dict:
     seen: dict[str, Counter] = defaultdict(Counter)
     actors: dict[tuple[str, str], Counter] = defaultdict(Counter)
     with ProcessPoolExecutor() as pool:
-        for name, stats, types, found in pool.map(_clean, jobs):
+        for name, stats, types, found in pool.map(partial(_clean, second=second), jobs):
             machines[name].update(stats)
             seen[name].update(types)
             for slug, who in found.items():
@@ -153,7 +179,7 @@ def clean(names: list[str]) -> dict:
     out = {"machines": {}, "rules": {}}
     for name in names:
         out["machines"][name] = {"split": data.split_of(name), **machines[name]}
-    for rule in _rules()[0]:
+    for rule in _rules(second)[0]:
         needs = {f"{c}|{i}" for c, i in required_events([rule])}
         out["rules"][rule.slug] = {
             name: {

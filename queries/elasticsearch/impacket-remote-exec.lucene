@@ -1,1 +1,1 @@
-Channel:Microsoft\-Windows\-Sysmon\/Operational AND (EventID:1 AND (CommandLine:*\/Q\ \/c\ * AND CommandLine:*\\\\127.0.0.1\\* AND CommandLine:*2\>\&1*))
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND (event.code:1 AND (process.command_line:*\/Q\ \/c\ * AND process.command_line:*\\\\127.0.0.1\\* AND process.command_line:*2\>\&1*))

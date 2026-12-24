@@ -1,1 +1,1 @@
-Channel:Microsoft\-Windows\-Sysmon\/Operational AND ((EventID:(19 OR 20 OR 21)) AND ((EventID:21 OR (EventID:20 AND (Type:("Command Line" OR Script)))) AND (NOT (Operation:Deleted OR Consumer:*SCM\ Event\ Log\ Consumer*))))
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND ((event.code:(19 OR 20 OR 21)) AND ((event.code:21 OR (event.code:20 AND (winlog.event_data.Type:("Command Line" OR Script)))) AND (NOT (winlog.event_data.Operation:Deleted OR winlog.event_data.Consumer:*SCM\ Event\ Log\ Consumer*))))

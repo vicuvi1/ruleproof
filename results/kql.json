@@ -21,8 +21,10 @@
     "target": "Defender XDR"
   },
   "lsass-memory-access": {
-    "status": "unsupported",
-    "reason": "Defender XDR: Unable to determine table name from rule.  The query table is determined in the following order of priority: | Sentinel: Unable to determine table name from rule.  The query table is determined in the following order of priority:"
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "no ready-made table"
   },
   "script-proxy-execution": {
     "status": "converted",
@@ -33,21 +35,47 @@
     "target": "Defender XDR"
   },
   "service-runs-shell": {
-    "status": "unsupported",
-    "reason": "Defender XDR: Invalid SigmaDetectionItem field name encountered: Channel. Please use valid fields for the DeviceRegistryEvents table, or the following fields that have keymap | Sentinel: Invalid SigmaDetectionItem field name encountered: ImagePath. Please use valid fields for the SecurityEvent table, or the following fields that have fieldmappin"
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "no ready-made table"
   },
   "uac-bypass-registry-hijack": {
-    "status": "rejected",
-    "target": "Defender XDR",
-    "reason": "can never match: =~ \"HKEY_USERS*\""
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "can never match: =~ \"HKEY_USERS*\""
   },
   "user-environment-hijack": {
-    "status": "rejected",
-    "target": "Defender XDR",
-    "reason": "can never match: =~ \"HKEY_USERS*\""
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "can never match: =~ \"HKEY_USERS*\""
   },
   "wmi-event-subscription": {
-    "status": "unsupported",
-    "reason": "Defender XDR: Unable to determine table name from rule.  The query table is determined in the following order of priority: | Sentinel: Unable to determine table name from rule.  The query table is determined in the following order of priority:"
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "no ready-made table"
+  },
+  "bits-job-persistence": {
+    "status": "converted",
+    "target": "Defender XDR"
+  },
+  "lsass-memory-access-v2": {
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "no ready-made table"
+  },
+  "psexec-named-pipe": {
+    "status": "converted",
+    "target": "Sentinel",
+    "table": "Event",
+    "instead_of": "no ready-made table"
+  },
+  "scheduled-task-creation": {
+    "status": "converted",
+    "target": "Defender XDR"
   }
 }

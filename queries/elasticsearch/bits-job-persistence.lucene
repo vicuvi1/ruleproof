@@ -1,0 +1,1 @@
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND (event.code:1 AND (process.command_line:*SetNotifyCmdLine* OR process.parent.command_line:*\-s\ BITS* OR (process.parent.command_line:*svchost.exe\ \-k\ netsvcs AND (process.executable:(*\\cmd.exe OR *\\powershell.exe OR *\\regsvr32.exe OR *\\rundll32.exe OR *\\mshta.exe OR *\\wscript.exe OR *\\cscript.exe)))))

@@ -1,1 +1,1 @@
-Channel:Microsoft\-Windows\-Sysmon\/Operational AND (EventID:13 AND (TargetObject:HKU\\* AND (TargetObject:(*Environment\\windir OR *Environment\\SystemRoot))))
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND (event.code:13 AND (registry.path:HKU\\* AND (registry.path:(*Environment\\windir OR *Environment\\SystemRoot))))

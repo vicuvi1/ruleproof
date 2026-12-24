@@ -1,1 +1,1 @@
-(Channel:Microsoft\-Windows\-Sysmon\/Operational AND EventID:13 AND TargetObject:*\\SAM\\Domains\\Account\\Users\\Names\\* AND TargetObject:*$\\\(Default\)) OR (Channel:Security AND EventID:4720 AND TargetUserName:*$)
+(winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND event.code:13 AND registry.path:*\\SAM\\Domains\\Account\\Users\\Names\\* AND registry.path:*$\\\(Default\)) OR (winlog.channel:Security AND event.code:4720 AND winlog.event_data.TargetUserName:*$)

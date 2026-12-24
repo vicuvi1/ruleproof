@@ -1,0 +1,4 @@
+Event
+| where EventLog in ("Microsoft-Windows-Sysmon/Operational")
+| extend TargetObject = extract(@'<Data Name="TargetObject">([^<]*)</Data>', 1, EventData)
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and (EventID == 13 and (TargetObject startswith "HKU\\" and (TargetObject endswith "Environment\\windir" or TargetObject endswith "Environment\\SystemRoot")))

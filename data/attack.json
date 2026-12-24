@@ -129,6 +129,24 @@
       "tactics": [
         "defense-impairment"
       ]
+    },
+    "T1053.005": {
+      "name": "Scheduled Task",
+      "parent": "Scheduled Task/Job",
+      "tactics": [
+        "execution",
+        "persistence",
+        "privilege-escalation"
+      ]
+    },
+    "T1197": {
+      "name": "BITS Jobs",
+      "parent": null,
+      "tactics": [
+        "stealth",
+        "persistence",
+        "execution"
+      ]
     }
   }
 }

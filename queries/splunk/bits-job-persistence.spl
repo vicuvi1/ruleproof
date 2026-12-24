@@ -1,0 +1,1 @@
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 (CommandLine="*SetNotifyCmdLine*" OR ParentCommandLine="*-s BITS*" OR (ParentCommandLine="*svchost.exe -k netsvcs" (Image IN ("*\\cmd.exe", "*\\powershell.exe", "*\\regsvr32.exe", "*\\rundll32.exe", "*\\mshta.exe", "*\\wscript.exe", "*\\cscript.exe"))))

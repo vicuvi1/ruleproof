@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where ProcessCommandLine contains "SetNotifyCmdLine" or InitiatingProcessCommandLine contains "-s BITS" or (InitiatingProcessCommandLine endswith "svchost.exe -k netsvcs" and (FolderPath endswith "\\cmd.exe" or FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\regsvr32.exe" or FolderPath endswith "\\rundll32.exe" or FolderPath endswith "\\mshta.exe" or FolderPath endswith "\\wscript.exe" or FolderPath endswith "\\cscript.exe"))

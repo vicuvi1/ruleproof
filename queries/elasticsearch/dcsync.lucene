@@ -1,1 +1,1 @@
-Channel:Security AND ((EventID:4662 AND AccessMask:0x100 AND (Properties:(*1131f6aa\-9c07\-11d1\-f79f\-00c04fc2dcd2* OR *1131f6ad\-9c07\-11d1\-f79f\-00c04fc2dcd2*))) AND (NOT SubjectUserName:*$))
+winlog.channel:Security AND ((event.code:4662 AND winlog.event_data.AccessMask:0x100 AND (winlog.event_data.Properties:(*1131f6aa\-9c07\-11d1\-f79f\-00c04fc2dcd2* OR *1131f6ad\-9c07\-11d1\-f79f\-00c04fc2dcd2*))) AND (NOT user.name:*$))

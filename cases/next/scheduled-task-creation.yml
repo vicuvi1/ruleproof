@@ -1,0 +1,65 @@
+# Evidence for rules/next/scheduled-task-creation.yml, in the same format as the other cases.
+short: Suspicious scheduled task
+plain: A scheduled task starts a program at a set time or when someone logs in. Attackers use one to come back after
+  a restart, or to download their code again every hour.
+signal: 'The command line of schtasks /create shows everything: /tr is the program, /sc is the schedule and /ru
+  is the account.'
+example:
+  recording: Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx
+  record: 4129
+  fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - User
+  verdict: Every 60 minutes this task downloads a script and runs it. The name MSOFFICE_ is meant to look like Microsoft
+    Office.
+  highlight:
+  - mshta.exe
+  - https://hotelesms.com/Injection.txt
+  - MSOFFICE_
+tuning: 'The first draft alerted on every new task, and most installers create one. The final rule wants a suspicious
+  action: a script tool or shell, a web address, a shadow copy, or a task file in a temporary folder.'
+lesson: Six false alerts remain, all from installers. Excluding their temporary folder by name would bring that
+  down to one, but an attacker can name a folder the same way. A few alerts on installation day are the lower price.
+evade:
+- Create the task with PowerShell or directly in the registry, without schtasks.exe.
+- Start an ordinary looking program from a normal folder.
+- Change an existing task instead of creating one. The second lab does this, and the rule misses it.
+triage:
+- Read the action after /tr. For /xml, export the task with schtasks /query /tn NAME /xml.
+- Look at the parent. An installer from a known vendor is probably harmless. mshta.exe or Word is not.
+- Check the account. /ru System from a normal user session is a warning sign.
+- See if the task already ran, and what it started.
+- If it downloads or decodes something, block the address and escalate.
+clean_note: 'All six alerts are installers that unpack a task file to a temporary folder: Avira and one
+  other.'
+development:
+- recording: AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx
+  records:
+  - 424079
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 4086
+  - 4090
+- recording: Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx
+  records:
+  - 4129
+- recording: Execution/sysmon_exec_from_vss_persistence.evtx
+  records:
+  - 6195
+- recording: Privilege Escalation/sysmon_1_11_exec_as_system_via_schedtask.evtx
+  records:
+  - 16243
+development_missed:
+- recording: AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx
+  why: 'Record 5002: The task starts calc.exe from System32. Nothing in the action is suspicious, only the test
+    itself is.'
+heldout:
+  caught:
+  - lateral_movement/host/schtask_create.zip
+  - persistence/host/empire_schtasks_creation_execution_elevated_user.zip
+  - persistence/host/empire_schtasks_creation_standard_user.zip
+  missed:
+  - recording: lateral_movement/host/schtask_modification.zip
+    why: It changes an existing task with /change, and the rule only looks for /create.

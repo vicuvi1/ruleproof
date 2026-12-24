@@ -17,7 +17,7 @@ from sigma.processing.pipeline import ProcessingPipeline
 
 from .data import ROOT
 
-RULES, DRAFTS, CASES = ROOT / "rules", ROOT / "rules" / "drafts", ROOT / "cases"
+RULES, DRAFTS, NEXT, CASES = ROOT / "rules", ROOT / "rules" / "drafts", ROOT / "rules" / "next", ROOT / "cases"
 
 
 def windows_pipeline() -> ProcessingPipeline:
@@ -54,15 +54,20 @@ def _load(path: Path) -> Rule:
     return Rule(path.stem, path, yaml.safe_load(text), sql)
 
 
-def load_rules() -> list[Rule]:
-    rules = [_load(p) for p in sorted(RULES.glob("*.yml"))]
+def load_rules(folder: Path = RULES, cases: Path = CASES) -> list[Rule]:
+    rules = [_load(p) for p in sorted(folder.glob("*.yml"))]
     for rule in rules:
-        rule.case = yaml.safe_load((CASES / f"{rule.slug}.yml").read_text())
+        rule.case = yaml.safe_load((cases / f"{rule.slug}.yml").read_text())
     return rules
 
 
-def load_drafts() -> dict[str, Rule]:
-    return {p.stem: _load(p) for p in sorted(DRAFTS.glob("*.yml"))}
+def load_drafts(folder: Path = DRAFTS) -> dict[str, Rule]:
+    return {p.stem: _load(p) for p in sorted(folder.glob("*.yml"))}
+
+
+def load_next() -> list[Rule]:
+    """Round two: rules written after the frozen test. They are scored separately and never mixed in."""
+    return load_rules(NEXT, CASES / "next")
 
 
 def required_events(rules: list[Rule]) -> set[tuple[str, int]]:

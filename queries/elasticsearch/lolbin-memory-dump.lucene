@@ -1,1 +1,1 @@
-Channel:Microsoft\-Windows\-Sysmon\/Operational AND (EventID:1 AND ((CommandLine:*comsvcs* AND CommandLine:*MiniDump*) OR (CommandLine:*rdrleakdiag* AND CommandLine:*fullmemdmp*) OR (CommandLine:*procdump* AND CommandLine:*lsass*)))
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND (event.code:1 AND ((process.command_line:*comsvcs* AND process.command_line:*MiniDump*) OR (process.command_line:*rdrleakdiag* AND process.command_line:*fullmemdmp*) OR (process.command_line:*procdump* AND process.command_line:*lsass*)))

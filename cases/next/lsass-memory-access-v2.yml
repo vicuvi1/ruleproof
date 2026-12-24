@@ -1,0 +1,102 @@
+# Evidence for rules/next/lsass-memory-access-v2.yml, in the same format as the other cases.
+short: LSASS memory access, version 2
+plain: The first version of this rule raised 6,250 alerts on seven normal machines. This one asks a better question.
+  Many programs open LSASS, so it also looks at how the program asked.
+signal: Sysmon event 10 has a CallTrace field. It lists the Windows files the request passed through. Normal software
+  goes in through ntdll.dll. Password dumpers often come from injected code, from a memory dump library, or skip
+  ntdll.dll to avoid security tools.
+example:
+  recording: Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx
+  record: 238374
+  fields:
+  - SourceImage
+  - TargetImage
+  - GrantedAccess
+  - CallTrace
+  verdict: Dumpert talks to Windows directly. The call trace starts inside the tool itself instead of ntdll.dll,
+    and normal software does not do that.
+  highlight:
+  - Outflank-Dumpert.exe+134da
+  - lsass.exe
+tuning: 'Version 1 excluded trusted folders and still failed. Version 2 excludes nobody by name or folder, because
+  an attacker can copy a name. It asks for one of four signs: an access value Mimikatz uses, a call from memory
+  that belongs to no file, a memory dump library, or a call that skips ntdll.dll.'
+lesson: This is the better rule, but it is not free. It misses four recordings in the first lab that version 1 caught,
+  because those tools look like normal software in the call trace. A quieter rule that people read is worth more
+  than one nobody can keep switched on.
+evade:
+- Ask for 0x1410 from an ordinary program and avoid the memory dump library. MalSeclogon does this and gets past.
+- Copy LSASS first and read the copy, as ProcDump can.
+- Read the memory from a vulnerable driver, so that no suspicious request appears.
+triage:
+- 'Look at the source program: is it a known tool, in its normal folder?'
+- Find out which user ran it, and whether an administrator was working there at that time.
+- Open the parent process. Word, a browser or wmiprvse.exe above it makes this urgent.
+- Look for a large new file or a .dmp file from the same process in the next minutes.
+- If nothing explains it, isolate the host and treat every account logged in there as exposed.
+clean_note: Both alerts are Process Explorer on one machine. In the second lab the rule also alerted on a log collector from
+  Azure in four recordings, so cloud servers would need one more look.
+development:
+- recording: AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx
+  records:
+  - 4112
+- recording: Credential Access/CA_sysmon_hashdump_cmd_meterpreter.evtx
+  records:
+  - 9065
+- recording: Credential Access/babyshark_mimikatz_powershell.evtx
+  records:
+  - 22
+  - 30
+- recording: Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx
+  records:
+  - 564598
+- recording: Credential Access/sysmon_10_11_lsass_memdump.evtx
+  records:
+  - 4434
+  - 4442
+- recording: Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx
+  records:
+  - 238374
+  - 238376
+  - 238379
+  - 238381
+  - 238382
+  - 238384
+  - 238388
+- recording: Credential Access/sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx
+  records:
+  - 4807
+- recording: Credential Access/sysmon_3_10_Invoke-Mimikatz_hosted_Github.evtx
+  records:
+  - 10273
+- recording: Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx
+  records:
+  - 8341
+development_missed:
+- recording: Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx
+  why: 'Record 238386: AndrewSpecial''s first handle: a WOW64 process, so the call starts in ntdll.dll like normal
+    software. Its second handle (238388) is caught.'
+- recording: Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx
+  why: 'Record 2125126: ProcDump opens LSASS with full access, but no minidump library is in the call trace.'
+- recording: Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx
+  why: 'Record 2125128: ProcDump64 opens LSASS with full access, but no minidump library is in the call trace.'
+- recording: Credential Access/sysmon_2x10_lsass_with_different_pid_RtlCreateProcessReflection.evtx
+  why: 'Record 2125129: ProcDump64 clones LSASS (RtlCreateProcessReflection) and dumps the clone.'
+- recording: Credential Access/tutto_malseclogon.evtx
+  why: 'Record 619520: MalSeclogon asks for 0x1410 from an ordinary executable, the same pattern as many installers.'
+- recording: Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx
+  why: 'Record 20013: The tool uses a vulnerable driver; the visible call looks like a normal OpenProcess.'
+- recording: Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx
+  why: 'Record 16118: python.exe asks for 0x1410 through ctypes; nothing in the call trace separates it from normal
+    software.'
+- recording: Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx
+  why: 'Record 16149: python.exe opens LSASS to inherit its SYSTEM token, not to read its memory.'
+heldout:
+  caught:
+  - credential_access/host/cmd_lsass_memory_dumpert_syscalls.zip
+  - credential_access/host/psh_lsass_memory_dump_comsvcs.zip
+  - credential_access/host/rdp_interactive_taskmanager_lsass_dump.zip
+  - credential_access/host/empire_mimikatz_logonpasswords.zip
+  - credential_access/host/empire_mimikatz_lsadump_patch.zip
+  - credential_access/host/empire_over_pth_patch_lsass.zip
+  missed: []

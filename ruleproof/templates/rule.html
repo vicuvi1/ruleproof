@@ -7,6 +7,8 @@
   <div class="wrap">
     <h1>{{ r.short }}</h1>
     <p class="big">{{ r.case.plain }}</p>
+    {% if later %}<p>Written in round two, after the locked test.</p>{% endif %}
+    {% if r.slug == 'lsass-memory-access' %}<p>This is the locked version that failed. <a href="lsass-memory-access-v2.html">Version 2 fixes it</a>.</p>{% endif %}
     <p class="tech">{% for t in r.techniques %}<a href="{{ t.url }}">{{ t.id }} {{ t.name }}</a>{% endfor %}<span>Severity: {{ r.level }}</span></p>
   </div>
 </section>
@@ -39,7 +41,7 @@
       <div class="prose">
         <p>{{ r.case.tuning }}</p>
         <p>{{ r.case.lesson }}</p>
-        <details><summary>Show the first draft</summary><figure class="code"><pre tabindex="0"><code>{{ r.draft_yaml }}</code></pre></figure></details>
+        <details><summary>{{ 'Show version 1' if '-v2' in r.slug else 'Show the first draft' }}</summary><figure class="code"><pre tabindex="0"><code>{{ r.draft_yaml }}</code></pre></figure></details>
       </div>
     </div>
   </div>
@@ -47,7 +49,7 @@
 
 <section class="wrap">
   <h2>Results</h2>
-  {{ matrix([r], machines, false) }}
+  {{ matrix([r], machines, false, later) }}
   {% if r.case.clean_note is defined %}<p class="note">{{ r.case.clean_note }}</p>{% endif %}
   {% if r.sources %}
   <details class="wide"><summary>Which programs or users caused the {{ r.alerts | n }} alerts on normal machines</summary>
@@ -73,7 +75,7 @@
 
 <section class="wrap queries">
   <h2>In your SIEM</h2>
-  <details><summary>Elasticsearch, tested on {{ elastic.events | n }} events</summary><figure class="code"><pre tabindex="0"><code>{{ r.lucene }}</code></pre></figure></details>
+  <details><summary>Elasticsearch with Winlogbeat field names, tested on {{ elastic.events | n }} events</summary><figure class="code"><pre tabindex="0"><code>{{ r.lucene }}</code></pre></figure></details>
   <details><summary>Splunk, converted but not run</summary><figure class="code"><pre tabindex="0"><code>{{ r.spl }}</code></pre></figure></details>
   {% if r.kql_text %}<details><summary>Microsoft {{ r.kql.target }}, converted but not run</summary><figure class="code"><pre tabindex="0"><code>{{ r.kql_text }}</code></pre></figure></details>
   {% elif r.kql.status == 'rejected' %}<p>No Microsoft version. The converter produced a query with <code>{{ r.kql.reason | replace('can never match: ', '') }}</code>, which can never match, so it was rejected.</p>

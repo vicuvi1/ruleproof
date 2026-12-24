@@ -107,7 +107,7 @@ def test_dead_kql_is_recognised(kql):
 
 
 def test_site_builds_and_every_link_works(tmp_path):
-    assert site.build(tmp_path) == 13
+    assert site.build(tmp_path) == 17
     for page in tmp_path.rglob("*.html"):
         for link in re.findall(r'(?:href|src)="([^"#]+)', page.read_text()):
             if not link.startswith("http"):
@@ -127,6 +127,7 @@ def test_readme_matches_the_results():
         f"Process Explorer caused {top[0]:,} LSASS alerts, an Avast installer {top[1]:,}",
         f"{ctx['by']['uac-bypass-registry-hijack']['draft']:,} false alerts",
         f"{ctx['recordings']} recordings",
+        f"from {lsass['alerts']:,} alerts to {ctx['second'][0]['alerts']} on the same seven",
     ]
     assert [f for f in facts if f not in text] == []
     for link in re.findall(r"\]\(([^)#]+)\)", text):

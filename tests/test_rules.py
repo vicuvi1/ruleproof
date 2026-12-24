@@ -11,10 +11,11 @@ from sigma.plugins import InstalledSigmaPlugins
 from sigma.validation import SigmaValidator
 
 from ruleproof import data
-from ruleproof.rules import CASES, load_drafts, load_rules, logic_hash
+from ruleproof.rules import CASES, load_drafts, load_next, load_rules, logic_hash
 
 RULES = load_rules()
-each_rule = pytest.mark.parametrize("rule", RULES, ids=lambda r: r.slug)
+each_rule = pytest.mark.parametrize("rule", RULES + load_next(), ids=lambda r: r.slug)
+locked_rule = pytest.mark.parametrize("rule", RULES, ids=lambda r: r.slug)
 
 
 @each_rule
@@ -45,7 +46,7 @@ def test_sigma_validators_find_nothing(rule):
     assert [str(i) for i in issues] == []
 
 
-@each_rule
+@locked_rule
 def test_logic_is_unchanged_since_the_freeze(rule):
     frozen = json.loads((data.ROOT / "data" / "frozen.json").read_text())["rules"]
     assert logic_hash(rule) == frozen[rule.slug], "changing a rule means the unseen results no longer describe it"

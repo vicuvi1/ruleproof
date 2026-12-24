@@ -1,0 +1,51 @@
+# Evidence for rules/next/psexec-named-pipe.yml, in the same format as the other cases.
+short: PsExec, even when renamed
+plain: PsExec is a Microsoft tool that runs commands on another computer. Attackers like it because it is signed
+  and often allowed, and they rename it so that a search for its name finds nothing.
+signal: PsExec sends input and output through three named pipes, a way for programs to talk to each other. Sysmon
+  event 17 records them. Renaming the tool changes the start of the pipe name, but not the endings -stdin, -stdout
+  and -stderr.
+example:
+  recording: Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx
+  record: 409647
+  fields:
+  - Image
+  - PipeName
+  - ProcessId
+  verdict: Someone renamed the PsExec service to svchost, a normal Windows name. The pipe still ends in -stdin.
+  highlight:
+  - -stdin
+  - svchost
+tuning: The first draft only looked for the default name. It was silent on normal machines, but it missed the renamed
+  copy completely. Here tuning did not mean less noise, it meant finding one more attack.
+lesson: Zero false alerts needs a warning. Nobody used PsExec on these seven machines. In a company where administrators
+  use it every day, this rule alerts every day.
+evade:
+- Use another tool, such as Impacket, which has its own pipe names.
+- Change the pipe names in an open source copy of the tool.
+- Use remote desktop, WinRM or scheduled tasks instead.
+triage:
+- Which program made the pipe? A svchost.exe directly in C:\Windows is a lie, because the real one is in System32.
+- Find the network logon (event 4624, type 3) in the same second. It gives the account and the source address.
+- Ask whether that administrator was working on this host. If the service was renamed, assume an attack.
+- Read the commands that the service started.
+- Check whether the same source reached other machines.
+development:
+- recording: Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx
+  records:
+  - 409647
+  - 409648
+  - 409649
+  - 409650
+  - 409651
+  - 409652
+- recording: Privilege Escalation/sysmon_privesc_psexec_dwell.evtx
+  records:
+  - 549481
+  - 549483
+  - 549486
+development_missed: []
+heldout:
+  caught:
+  - credential_access/host/cmd_psexec_lsa_secrets_dump.zip
+  missed: []

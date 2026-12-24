@@ -1,0 +1,53 @@
+title: LSASS memory read by a suspicious caller
+id: 7c1d8f1e-52a4-4c1c-9a0e-2d1f6c9b8e01
+status: experimental
+description: |
+    Detects a process that opens LSASS with rights to read its memory AND shows how the handle was
+    obtained: an access mask used by Mimikatz, a call from memory that belongs to no DLL, a call
+    through the Windows minidump libraries, or a system call that did not go through ntdll.dll.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon#event-id-10-processaccess
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    lsass:
+        TargetImage|endswith: '\lsass.exe'
+    mask_mimikatz:
+        GrantedAccess:
+            - '0x1010'
+            - '0x1038'
+            - '0x1438'
+            - '0x143a'
+    mask_can_read_memory:
+        GrantedAccess:
+            - '0x1410'
+            - '0x1418'
+            - '0x101ffb'
+            - '0x1f1fff'
+            - '0x1f3fff'
+            - '0x1fffff'
+    call_from_unbacked_memory:
+        CallTrace|contains: 'UNKNOWN('
+    call_through_minidump_library:
+        CallTrace|contains:
+            - '\dbghelp.dll+'
+            - '\dbgcore.dll+'
+    call_trace_present:
+        CallTrace|contains: '+'
+    call_starts_in_ntdll:
+        CallTrace|startswith: 'C:\Windows\SYSTEM32\ntdll.dll+'
+    condition: >-
+        lsass and (mask_mimikatz or (mask_can_read_memory and
+        (call_from_unbacked_memory or call_through_minidump_library or
+        (call_trace_present and not call_starts_in_ntdll))))
+falsepositives:
+    - Administrators who create a memory dump of LSASS with Task Manager or ProcDump
+    - Process viewers such as Process Explorer, rarely
+level: high

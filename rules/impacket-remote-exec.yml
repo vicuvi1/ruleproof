@@ -1,0 +1,29 @@
+title: Impacket-style Remote Command Execution
+id: 80825121-d5f2-5fed-80b6-ac6454bf0bcf
+status: experimental
+description: >
+  A command shell sent its output to an administrative share on its own machine. Impacket tools such as wmiexec read results back this way.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://github.com/fortra/impacket
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.execution
+  - attack.lateral-movement
+  - attack.t1047
+  - attack.t1021.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains|all:
+      - '/Q /c '
+      - '\\\\127.0.0.1\\'
+      - '2>&1'
+  condition: selection
+falsepositives:
+  - None known. Normal administration has no reason to send output through a loopback share
+level: critical

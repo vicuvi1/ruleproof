@@ -1,0 +1,35 @@
+title: UAC Bypass Through a Per-user Registry Hijack
+id: 45f70bfb-aa1d-556b-9d27-5714baa6ddc3
+status: experimental
+description: >
+  A user-level registry value was set that some auto-elevating Windows programs read and run, giving administrator rights without a UAC prompt.
+references:
+  - https://attack.mitre.org/techniques/T1548/002/
+  - https://github.com/hfiref0x/UACME
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.privilege-escalation
+  - attack.defense-evasion
+  - attack.t1548.002
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  # HKU is the user's own hive. Installers register file types in HKLM, which already needs admin.
+  selection_user_hive:
+    TargetObject|startswith: 'HKU\'
+  selection_abused_key:
+    TargetObject|contains:
+      - '\ms-settings\shell\open\command\'
+      - '\mscfile\shell\open\command\'
+      - '\exefile\shell\open\command\'
+      - '\exefile\shell\runas\command\'
+      - '\Folder\shell\open\command\'
+      - '\Launcher.SystemSettings\shell\open\command\'
+      - '\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\shell\open\command\'
+      - '\App Paths\control.exe\'
+  condition: all of selection_*
+falsepositives:
+  - None seen in the clean logs. Some shell customisation tools may set the Folder key
+level: high

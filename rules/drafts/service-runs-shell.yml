@@ -1,0 +1,13 @@
+title: Service That Runs a Shell (first draft)
+id: 4dd46dc1-7f19-5938-b0b1-bfe3c9025327
+status: experimental
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains:
+      - 'cmd'
+      - 'powershell'
+  condition: selection

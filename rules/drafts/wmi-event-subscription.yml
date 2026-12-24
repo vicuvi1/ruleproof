@@ -1,0 +1,10 @@
+title: WMI Event Subscription Persistence (first draft)
+id: 4072e5cc-66ed-5d21-b847-02d87ba78d79
+status: experimental
+logsource:
+  product: windows
+  category: wmi_event
+detection:
+  selection:
+    EventID: 21
+  condition: selection

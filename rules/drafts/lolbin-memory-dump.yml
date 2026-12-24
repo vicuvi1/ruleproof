@@ -1,0 +1,13 @@
+title: Memory Dump With Built-in Tools (first draft)
+id: 2c5a8021-ab1b-5a93-8265-f7fd8b834a59
+status: experimental
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - 'comsvcs'
+      - 'rdrleakdiag'
+      - 'procdump'
+  condition: selection

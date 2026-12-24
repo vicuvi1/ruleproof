@@ -1,0 +1,10 @@
+title: Hidden Local Account (first draft)
+id: a50ab918-a958-5901-b5e1-cf7245995e48
+status: experimental
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains: '\SAM\Domains\Account\Users\Names\'
+  condition: selection

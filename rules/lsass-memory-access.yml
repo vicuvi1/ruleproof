@@ -1,0 +1,46 @@
+title: LSASS Memory Opened With Credential-Dumping Rights
+id: d3e623f0-7966-5093-a304-7d451265ee2f
+status: experimental
+description: >
+  A process opened LSASS with access rights that allow its memory to be read. Password dumpers need this step.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1f1fff'
+      - '0x1fffff'
+  # Exact paths, not file names: msiexec.exe in a user's Downloads folder still alerts.
+  filter_windows:
+    SourceImage:
+      - 'C:\Windows\Sysmon.exe'
+      - 'C:\Windows\Sysmon64.exe'
+      - 'C:\Windows\System32\csrss.exe'
+      - 'C:\Windows\System32\MRT.exe'
+      - 'C:\Windows\System32\msiexec.exe'
+      - 'C:\Windows\SysWOW64\msiexec.exe'
+      - 'C:\Windows\System32\wininit.exe'
+  # Installed software may query LSASS, but does not need full control of it.
+  filter_installed_software:
+    SourceImage|startswith:
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+    GrantedAccess: '0x1410'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Antivirus and EDR agents outside Program Files
+  - Updaters that run from a temporary folder
+level: high

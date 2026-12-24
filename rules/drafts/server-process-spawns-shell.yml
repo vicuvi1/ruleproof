@@ -1,0 +1,12 @@
+title: Web or Database Server Starts a Shell (first draft)
+id: 1e6b5e08-dcd4-5d5e-b670-eac1dc8f92ed
+status: experimental
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith:
+      - '\w3wp.exe'
+      - '\sqlservr.exe'
+  condition: selection

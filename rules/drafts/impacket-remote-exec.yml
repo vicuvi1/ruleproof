@@ -1,0 +1,11 @@
+title: Remote Command Execution in the Impacket Style (first draft)
+id: a9e8474c-d2d0-54c4-9381-20f41043e3e8
+status: experimental
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    ParentImage|endswith: '\WmiPrvSE.exe'
+    Image|endswith: '\cmd.exe'
+  condition: selection

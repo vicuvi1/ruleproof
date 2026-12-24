@@ -1,0 +1,10 @@
+title: Per-user Override of windir or SystemRoot (first draft)
+id: 61ffc444-334e-5091-9b5d-b7634909e67b
+status: experimental
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains: '\Environment\'
+  condition: selection

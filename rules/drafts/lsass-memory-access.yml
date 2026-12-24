@@ -1,0 +1,17 @@
+title: LSASS Memory Access (first draft)
+id: 87ecae48-91bd-5320-9900-def9bbad7a77
+status: experimental
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1f1fff'
+      - '0x1fffff'
+  condition: selection

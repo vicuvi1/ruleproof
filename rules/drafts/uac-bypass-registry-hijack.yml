@@ -1,0 +1,10 @@
+title: UAC Bypass Through a Per-user Shell Command (first draft)
+id: 5e2ff96d-3255-53c0-af34-573459498208
+status: experimental
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains: '\shell\open\command'
+  condition: selection

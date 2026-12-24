@@ -1,0 +1,13 @@
+title: Signed Windows Binary Runs a Remote or Inline Script (first draft)
+id: 1334c2ca-7c51-5686-83fb-b4cebcd9c1e0
+status: experimental
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '\regsvr32.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+  condition: selection

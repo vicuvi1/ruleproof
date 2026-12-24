@@ -1,0 +1,35 @@
+title: Web or Database Server Starts a Shell
+id: f291b7fc-6d31-58fb-a2c2-f7e2d918dd9f
+status: experimental
+description: >
+  IIS or SQL Server started a command shell. This is what a web shell or xp_cmdshell abuse looks like from the operating system.
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+  - https://attack.mitre.org/techniques/T1190/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.persistence
+  - attack.initial-access
+  - attack.t1505.003
+  - attack.t1190
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_server:
+    ParentImage|endswith:
+      - '\w3wp.exe'
+      - '\sqlservr.exe'
+  selection_shell:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cscript.exe'
+      - '\wscript.exe'
+  condition: all of selection_*
+falsepositives:
+  - Web applications that call command-line tools
+  - SQL Agent jobs that use xp_cmdshell
+level: high

@@ -1,0 +1,54 @@
+title: Trusted Windows Binary Runs a Remote or Inline Script
+id: 2a2e16cb-b71c-5019-8aaf-4435d77564db
+status: experimental
+description: >
+  A signed Windows program was used to run a script or start another program, which can get past application allow-lists.
+references:
+  - https://attack.mitre.org/techniques/T1218/
+  - https://lolbas-project.github.io/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.defense-evasion
+  - attack.execution
+  - attack.t1218.005
+  - attack.t1218.010
+  - attack.t1218.011
+  - attack.t1220
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  # No image name here, so a renamed copy of regsvr32 is still caught.
+  selection_scriptlet:
+    CommandLine|contains:
+      - '/i:http'
+      - 'scrobj.dll'
+  selection_mshta:
+    Image|endswith: '\mshta.exe'
+    CommandLine|contains:
+      - 'http'
+      - 'javascript:'
+      - 'vbscript:'
+      - '\Temporary Internet Files\'
+      - '\Users\Public\'
+  selection_rundll32:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains:
+      - 'javascript:'
+      - 'url.dll,OpenURL'
+      - 'url.dll,FileProtocolHandler'
+      - 'ieframe.dll,OpenURL'
+      - 'shdocvw.dll,OpenURL'
+      - 'zipfldr.dll,RouteTheCall'
+      - 'advpack.dll,RegisterOCX'
+      - 'pcwutl.dll,LaunchApplication'
+  selection_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all:
+      - '/format:'
+      - 'http'
+  condition: 1 of selection_*
+falsepositives:
+  - Old line-of-business applications built as HTA files
+level: high

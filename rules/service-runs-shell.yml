@@ -1,0 +1,40 @@
+title: Service That Runs a Command Shell or Named Pipe
+id: 4cb02baf-af8f-5953-8238-53d9ff2253eb
+status: experimental
+description: >
+  A new service launches a shell or writes to a named pipe, a pattern used for remote execution and for becoming SYSTEM.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.execution
+  - attack.t1543.003
+  - attack.t1569.002
+logsource:
+  product: windows
+detection:
+  selection_installed:
+    Channel: 'System'
+    EventID: 7045
+    ImagePath|contains:
+      - 'cmd.exe'
+      - '%COMSPEC%'
+      - 'powershell'
+      - '\\\\.\\pipe\\'
+  selection_registry:
+    Channel: 'Microsoft-Windows-Sysmon/Operational'
+    EventID: 13
+    TargetObject|endswith: '\ImagePath'
+    Details|contains:
+      - 'cmd.exe'
+      - '%COMSPEC%'
+      - 'powershell'
+      - '\\\\.\\pipe\\'
+  condition: 1 of selection_*
+falsepositives:
+  - Older management software that wraps a script in a service
+level: high

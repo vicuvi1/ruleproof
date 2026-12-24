@@ -1,0 +1,29 @@
+title: DCSync by a Non-machine Account
+id: 78429575-55f3-5d6b-b4c7-ab4daa55e56f
+status: experimental
+description: >
+  An account that is not a domain controller used directory replication rights. DCSync uses them to copy password hashes from Active Directory.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    AccessMask: '0x100'
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'  # DS-Replication-Get-Changes
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'  # DS-Replication-Get-Changes-All
+  # Domain controllers replicate all day, using their own machine accounts.
+  filter_machine_account:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_account
+falsepositives:
+  - Directory sync service accounts such as Microsoft Entra Connect
+level: critical

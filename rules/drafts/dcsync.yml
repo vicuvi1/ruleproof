@@ -1,0 +1,13 @@
+title: DCSync (first draft)
+id: a0266377-e65c-5c99-91a0-07f57aed850e
+status: experimental
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+  condition: selection

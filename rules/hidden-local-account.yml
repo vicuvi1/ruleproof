@@ -1,0 +1,32 @@
+title: Local User Account With a Hidden-style Name
+id: 64a65b56-6db8-5d2a-a770-fd827aa8d8b0
+status: experimental
+description: >
+  A normal user account was created with a name ending in a dollar sign. Windows uses that ending for machine accounts and "net user" does not list it.
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+  - https://attack.mitre.org/techniques/T1564/002/
+author: Victor Barbuta
+date: 2026-12-24
+tags:
+  - attack.persistence
+  - attack.defense-evasion
+  - attack.t1136.001
+  - attack.t1564.002
+logsource:
+  product: windows
+detection:
+  selection_registry:
+    Channel: 'Microsoft-Windows-Sysmon/Operational'
+    EventID: 13
+    TargetObject|contains: '\SAM\Domains\Account\Users\Names\'
+    TargetObject|endswith: '$\(Default)'
+  # Event 4720 is for user accounts. Real machine accounts are logged as 4741.
+  selection_security:
+    Channel: 'Security'
+    EventID: 4720
+    TargetUserName|endswith: '$'
+  condition: 1 of selection_*
+falsepositives:
+  - None seen in the clean logs
+level: high
